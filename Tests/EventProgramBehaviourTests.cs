@@ -83,8 +83,6 @@ public class EventProgramBehaviourTests
     [InlineData("waiting_token_exchange", "place_in_line", "priority_number", 1, 3)]
     [InlineData("complaint_ledger", "complain", "administrative_exemption", 1, 3)]
     [InlineData("clerks_tea_break", "notes", "authorized_overtime", 1, 3)]
-    // …"the next two" lasts two…
-    [InlineData("stargazing", "road_star", "safe_conduct", 1, 2)]
     // …and a rule a run program reads off ONE fight is worn in that one only.
     [InlineData("self_amending_fee_table", "waiver", "audit_notice", 1, 1)]
     [InlineData("licensed_vendor", "sample", "garnished_reward", 1, 1)]

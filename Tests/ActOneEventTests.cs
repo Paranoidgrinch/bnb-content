@@ -106,6 +106,8 @@ public class ActOneEventTests
 
         // …except the bailiff, which is installed by the garnishment rather than by an event.
         installed.Add(ActOneEventPrograms.GarnishThePurse);
+        // …and the folded map's second copy, no longer installed (its opening covers both fights) but kept for saves.
+        installed.Add(ActOneEventPrograms.WrongFormAgain);
         // The document carries BOTH acts' promises now, so the city is measured against the city's own names.
         var city = Game.Programs!.Keys.Where(k => k.StartsWith("act_one_", StringComparison.Ordinal));
         Assert.Equal(city.OrderBy(k => k), installed.OrderBy(k => k));
