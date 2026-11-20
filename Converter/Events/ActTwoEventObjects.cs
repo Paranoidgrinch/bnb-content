@@ -288,7 +288,7 @@ public static class ActTwoEventObjects
     // The Leaf's own rule: while it is held, the start of the turn redacts one other card and spends it.
     public static readonly StatusData RedactedLeafRule = Rule(
         "redacted_leaf_rule", "Redacted Leaf",
-        "A loose leaf of black ink. What it touches in your hand comes out half-erased.",
+        "At the start of your turn, one card in your hand is Redacted.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
@@ -341,8 +341,7 @@ public static class ActTwoEventObjects
     // that sees exactly 4 is the fourth one, and no card after it sees 4 again.
     public static readonly StatusData FourthCardRule = Rule(
         FourthCard, "Read Under Supervision",
-        "Every fourth card you play in a turn is read over your shoulder, and one other card in your hand "
-        + "comes back half-erased.",
+        "The 4th card you play each turn Redacts another card in your hand.",
         [
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
                 new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
@@ -366,8 +365,8 @@ public static class ActTwoEventObjects
     // read one beat later, at the next turn's draw: a card still carrying the register's mark then is misfiled.
     public static readonly StatusData RegisteredElsewhereRule = Rule(
         RegisteredElsewhere, "Entered Under Another Name",
-        "One card in your opening hand is registered to somebody else. It cannot be filed until you have filed "
-        + "something else, and if you never do, it is misfiled.",
+        "One card in your opening hand cannot be played until you play another card. Play nothing in turn 1 "
+        + "and it is Misfiled.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
@@ -510,8 +509,7 @@ public static class ActTwoEventObjects
     // exactly the True Name's shape, but over ANY card rather than the one that knows its own name.
     public static readonly StatusData ReadersPassRule = Rule(
         ReadersPass, "Temporary Reader's Pass",
-        "You are a reader here, for now: the first thing the archive writes on one of your cards is struck off "
-        + "again at the start of your next turn.",
+        "The first archive mark put on one of your cards is removed at the start of your next turn.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
@@ -524,7 +522,7 @@ public static class ActTwoEventObjects
     // counter off the finished fight (Act I's Receipt of Prior Effort is the same trick).
     public static readonly StatusData AmendmentWatchRule = Rule(
         AmendmentWatch, "The Whispered Amendment",
-        "File the amendment while it is still half-erased and the correction is made permanent afterwards.",
+        "Play the amended card while it is Redacted and win: it is upgraded for good.",
         [
             OpensAt(AmendmentPlayed, 0),
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
@@ -541,7 +539,7 @@ public static class ActTwoEventObjects
     // the rule does not stop anything — it only writes down that the vow was broken, and the run reads that.
     public static readonly StatusData VowRule = Rule(
         Vow, "The Vow of Silent Scholarship",
-        "Three filings a turn, no more. Nothing stops a fourth; the table simply notices.",
+        "Play at most 3 cards each turn (Junk does not count) and win: gain the Vow Bead.",
         [
             OpensAt(VowHeld, 1),
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(

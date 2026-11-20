@@ -170,7 +170,7 @@ public static class ActOneEventObjects
     // "Playing the same primary card type twice consecutively gives 1 Doubt."
     public static readonly StatusData WitnessedProcedureRule = Rule(
         WitnessedProcedure, "Witnessed Procedure",
-        "Repeat a card type and the witness files 1 Doubt against you.",
+        "Play a card of the same type as the one before it: gain 1 Doubt.",
         [
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
                 new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
@@ -188,7 +188,7 @@ public static class ActOneEventObjects
     // "Round 1: −1 Energy; Round 2: +1 Energy; then ends."
     public static readonly StatusData RestrictedPublicHoursRule = Rule(
         RestrictedPublicHours, "Restricted Public Hours",
-        "The counter opens late: 1 Energy less this round, 1 more the next.",
+        "Turn 1: 1 less Energy. Turn 2: 1 extra Energy once you run out.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
@@ -217,7 +217,7 @@ public static class ActOneEventObjects
     {
         Id = AdministrativeExemption,
         NameKey = "Administrative Exemption",
-        DescriptionKey = "The first thing filed against you this fight is refused.",
+        DescriptionKey = "The first debuff put on you this fight is blocked.",
         Polarity = StatusPolarity.Buff,
         StackingBehavior = StatusStackingBehavior.MergeWithExistingInstance,
         UsesStacks = true,
@@ -231,7 +231,7 @@ public static class ActOneEventObjects
     // more the first time the fight actually reaches the player.
     public static readonly StatusData WitnessProtectionRule = Rule(
         WitnessProtection, "Witness Protection",
-        "10 Block, and 10 more the first time you are hurt.",
+        "Start with 10 Block. The first time you lose HP, gain 10 Block.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
@@ -264,7 +264,7 @@ public static class ActOneEventObjects
     // "Turn 1: +1 Energy, draw +2."
     public static readonly StatusData PriorityNumberRule = Rule(
         PriorityNumber, "Priority Number",
-        "Your number is called first: an extra Energy and two extra cards.",
+        "Turn 1: +1 Energy and draw 2 more cards.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
@@ -282,7 +282,7 @@ public static class ActOneEventObjects
     // "Once in combat, unused Energy carries to the next turn."
     public static readonly StatusData AuthorizedOvertimeRule = Rule(
         AuthorizedOvertime, "Authorized Overtime",
-        "Once this fight, what you do not spend is carried into your next turn.",
+        "Once this fight: Energy you do not spend carries over to your next turn.",
         [
             Trigger(new EffectProgram<TurnEndedTriggeredEffectContext>(
                 new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(
@@ -306,7 +306,7 @@ public static class ActOneEventObjects
     // inner state — so it rotates predictably instead: Deeds, then Workings, then Rites, by round.
     public static readonly StatusData CorrectWindowRule = Rule(
         CorrectWindow, "Correct Window",
-        "One counter is open each round: Deeds, then Workings, then Rites. Its first card costs 1 less.",
+        "Your first Deed costs 1 less in turn 1, your first Working in turn 2, your first Rite in turn 3, then again from Deeds.",
         FirstPlayPrice(new CounterId("correct_window_priced"), -1,
             new OrExpression<CardsDrawnTriggeredEffectContext>(
                 new OrExpression<CardsDrawnTriggeredEffectContext>(
@@ -316,7 +316,7 @@ public static class ActOneEventObjects
     // The Fine Print's tax, while the card sits in hand.
     public static readonly StatusData FinePrintTax = Rule(
         "fine_print_tax", "Fine Print",
-        "While the Fine Print is in your hand, the first card you play each turn costs 1 more.",
+        "While Fine Print is in your hand: your first card each turn costs 1 more.",
         FirstPlayPrice(new CounterId("fine_print_priced"), 1,
             new AndExpression<CardsDrawnTriggeredEffectContext>(
                 new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
@@ -337,15 +337,15 @@ public static class ActOneEventObjects
 
     public static readonly StatusData AuditNoticeNote = Note(
         AuditNotice, "Audit Notice",
-        "This fight is audited: afterwards you lose 4 Gold for every point of health it cost you, up to 80.");
+        "After this fight: lose 4 Gold for every HP you lost in it (at most 80).");
 
     public static readonly StatusData GarnishedRewardNote = Note(
         GarnishedReward, "Garnished Reward",
-        "Your fee for this fight has already been claimed by someone else. It pays no Gold.");
+        "This fight pays no Gold.");
 
     public static readonly StatusData ExpeditedRouteNote = Note(
         ExpeditedRoute, "Expedited Route",
-        "You were sent the short way round: your opposition arrived diminished, and unpaid work pays no Gold.");
+        "Enemies start at 70% HP. This fight pays no Gold.");
 
     // "Next combat visibly pays 125 Gold if won by end of round 3, otherwise 25." The fight cannot pay anything
     // — the purse is the run's — so it writes down how long it took and the run reads that off the result.

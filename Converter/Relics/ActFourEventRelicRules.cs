@@ -605,8 +605,8 @@ public static class ActFourEventRelicRules
         Id = SpareId,
         NameKey = "Spare Hand",
         DescriptionKey =
-            "A card in hand you were not going to be able to afford. One card costs 1 less Energy, and "
-            + "playing it spends the spare; what is left goes at the end of your turn.",
+            "While you hold Spare Hand, your cards cost 1 less Energy; each card played uses one up. Unused "
+            + "ones are lost at the end of your turn.",
         Polarity = StatusPolarity.Buff,
         StackingBehavior = StatusStackingBehavior.MergeWithExistingInstance,
         UsesStacks = true,

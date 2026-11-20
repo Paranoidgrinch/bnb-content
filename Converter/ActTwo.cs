@@ -148,7 +148,7 @@ public static class ActTwo
             ]));
 
         return Rule(ArchiveRegulationsId, "Archive Regulations",
-            "A misfiled card is taken back as it reaches you, and something else is fetched in its place.",
+            "When you draw a Misfiled card, it is set aside and you draw another card instead.",
             [new StatusTriggerData("CardsDrawn", JsonSerializer.SerializeToElement(
                 program, CombatJson.CreateOptions<CardsDrawnTriggeredEffectContext>()))]);
     }

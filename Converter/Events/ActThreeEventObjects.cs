@@ -239,8 +239,8 @@ public static class ActThreeEventObjects
     // "Every player turn must end with exactly 1 or 3 non-Junk cards played; 0 is failure."
     public static readonly StatusData QuorumVowRule = Rule(
         QuorumVowId, "Wait for Quorum",
-        "The circle is watching how many things you do: end each turn having played exactly one real card, "
-        + "or exactly three. Nothing stops a second or a fourth; the ring simply notices.",
+        "End every turn having played exactly 1 or exactly 3 cards (Junk does not count) and win: gain the "
+        + "Dissenting Spore.",
         [
             OpensAt(QuorumHeld),
             Trigger(new EffectProgram<TurnEndedTriggeredEffectContext>(
@@ -258,8 +258,8 @@ public static class ActThreeEventObjects
     // "Played non-Junk base costs may never decrease within a turn."
     public static readonly StatusData AntLineVowRule = Rule(
         AntLineVowId, "Walk with the Proper Line",
-        "Within a turn, no real card may be cheaper than the one you played before it. Nothing stops you; "
-        + "the line simply notices.",
+        "Each card you play in a turn must cost at least as much as the one before (Junk does not count). "
+        + "Keep it and win: gain the Antway Marker.",
         [
             OpensAt(AntLineHeld),
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
