@@ -299,3 +299,17 @@ public class EventMarkerBehaviourTests
         Assert.Equal(0, d.Stacks("spare_hand"));
     }
 }
+
+public class EventMarkerTagTests
+{
+    [Fact]
+    public void Every_event_marker_is_a_status_of_the_game_and_carries_its_tag()
+    {
+        var game = FightProbe.Shipped;
+        foreach (var id in BnbContent.Converter.EventMarkers.Ids)
+        {
+            Assert.Contains(game.Statuses, s => s.Id == id);
+            Assert.Contains(BnbContent.Converter.EventMarkers.Tag, game.Presentation.Statuses[id].Tags);
+        }
+    }
+}

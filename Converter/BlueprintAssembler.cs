@@ -410,6 +410,9 @@ public static class BlueprintAssembler
                 // their tags are merged, not replaced.
                 .Concat(ActFive.LiveStatuses().Select(id => KeyValuePair.Create(
                     id, new EntityPresentation { Tags = [ActFive.LiveTag] })))
+                // …and what an event left on the hero (EventMarkers), most of it authored with its event, not ported.
+                .Concat(EventMarkers.Ids.Select(id => KeyValuePair.Create(
+                    id, new EntityPresentation { Tags = [EventMarkers.Tag] })))
                 .GroupBy(e => e.Key)
                 .ToDictionary(g => g.Key, g => g.Last().Value with
                 {
