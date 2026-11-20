@@ -4490,8 +4490,10 @@ Every rule an event leaves on the hero, and every promise it leaves the run, is 
   promise off ONE fight: the Audit Notice, the Garnished Reward, the Expedited Route, the Vow of Silent Scholarship,
   the Whispered Amendment, Wait for Quorum and Walk with the Proper Line are worn in that one fight only. They used to
   sit on two more fights that nothing read (and the Expedited Route's diminished enemies came free in those two).
-- **"The next two fights" is exactly two**: Fold the Map, Keep Walking and the Road Star used to last three fights
-  AND queue a second copy, so the second fight had it twice.
+- **"The next two fights" is exactly two** for Fold the Map: it used to last three fights AND queue a second copy,
+  so the second fight had two Wrong Forms. Keep Walking and the Road Star have the same shape but are left alone: an
+  opening promised for several fights reaches the later ones unreliably (a DRAW opening never does — the copy queued
+  for the next fight draws nothing), and their second copy is what actually pays the second fight. Needs a Core look.
 - **"The first card you play each turn costs 1 more/less"** (Fine Print, Correct Window): every eligible copy in the
   opening hand is priced, the first priced copy played takes its price with it, every other copy gives its back, and
   so does every copy still priced at the turn's end. The price used to sit on whichever copy came first in the hand

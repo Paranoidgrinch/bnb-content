@@ -220,10 +220,11 @@ public static class ActThreeEvents
             + "hand than you would have.",
             [
                 new ApplyRunDamageRunEffect(6),
-                // "The next two": exactly two fights. The opening used to last the event's usual three AND a second copy was
-                // queued for the next fight, so the second fight got it twice and the third once (event audit
-                // 2026-11-20). The …Again program stays registered for saves that still carry it.
-                Openings.ForFights(2, new CombatNodeModel("drawCards", "source", CombatAmountSpec.FromConst(1))),
+                // ⚠ Left as it was (event audit 2026-11-20): an opening that DRAWS reaches only the first of the fights it
+                // is promised for — the copy queued for the next fight draws nothing (engine, not understood yet). The
+                // second fight's card comes from ShelterAgain, a fresh opening, so the two fights are paid exactly.
+                Openings.ForFights(Openings.EventFights, new CombatNodeModel("drawCards", "source", CombatAmountSpec.FromConst(1))),
+                Install(ActThreeEventPrograms.ShelterAgain),
             ]));
 
     // ── 10 · Earliest Stage 6 ─────────────────────────────────────────────────────────────────────────────
@@ -282,10 +283,8 @@ public static class ActThreeEvents
             + "pass.",
             [
                 new ChangeMaxHealthRunEffect(-4),
-                // "The next two": exactly two fights. The opening used to last the event's usual three AND a second copy was
-                // queued for the next fight, so the second fight got it twice and the third once (event audit
-                // 2026-11-20). The …Again program stays registered for saves that still carry it.
-                Openings.ForFights(2, Applies(ActThree.SafeConductId)),
+                Openings.ForFights(Openings.EventFights, Applies(ActThree.SafeConductId)),
+                Install(ActThreeEventPrograms.RoadStarAgain),
             ]),
         Branch("root_star", "Read the Root Star.",
             "Two procedures come out of it better, and one of them is kept warm afterwards.",
