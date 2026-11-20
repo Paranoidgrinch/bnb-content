@@ -383,7 +383,10 @@ public static class ActTwoEventObjects
                             Price(CardZone.Hand, RegisteredMark, 9),
                         ])),
                     // A later turn, with the register never released: the card goes where a card nobody could
-                    // file goes.
+                    // file goes — wherever it is standing, and its impossible price goes with the register.
+                    // ⚠ Both halves used to look in the HAND only: a registered card that had been discarded
+                    // unplayed kept its nine-Energy price and its register for the rest of the fight, unpayable
+                    // and never misfiled (event audit 2026-11-20).
                     new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
                         new AndExpression<CardsDrawnTriggeredEffectContext>(
                             new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
@@ -391,21 +394,26 @@ public static class ActTwoEventObjects
                                 ComparisonOperator.GreaterOrEqual,
                                 new ConstantExpression<CardsDrawnTriggeredEffectContext>(2)),
                             Unspent<CardsDrawnTriggeredEffectContext>(RegisterReleased)),
-                        new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
-                            CombatantTargetSelectors.Source, CardZone.Hand,
-                            new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
-                            [
-                                new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(
-                                    CombatantTargetSelectors.Source,
-                                    new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(),
-                                    new TagId(ActTwo.MisfiledMark)),
-                                new MoveCardToZoneNode<CardsDrawnTriggeredEffectContext>(
-                                    CombatantTargetSelectors.Source,
-                                    new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(),
-                                    CardZone.DiscardPile),
-                                Spend<CardsDrawnTriggeredEffectContext>(RegisterReleased),
-                            ]),
-                            markFilter: new TagId(RegisteredMark))),
+                        new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+                        [
+                            .. Everywhere.Select(zone => (IEffectNode<CardsDrawnTriggeredEffectContext>)
+                                new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
+                                    CombatantTargetSelectors.Source, zone,
+                                    new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+                                    [
+                                        Release<CardsDrawnTriggeredEffectContext>(),
+                                        new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(
+                                            CombatantTargetSelectors.Source,
+                                            new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(),
+                                            new TagId(ActTwo.MisfiledMark)),
+                                        new MoveCardToZoneNode<CardsDrawnTriggeredEffectContext>(
+                                            CombatantTargetSelectors.Source,
+                                            new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(),
+                                            CardZone.DiscardPile),
+                                    ]),
+                                    markFilter: new TagId(RegisteredMark))),
+                            Spend<CardsDrawnTriggeredEffectContext>(RegisterReleased),
+                        ])),
                 ])),
                 nameof(TriggerEvent.CardsDrawn)),
             // Filing anything at all releases the register. The registered card cannot be that card — nobody can
@@ -415,20 +423,27 @@ public static class ActTwoEventObjects
                     Unspent<CardPlayedTriggeredEffectContext>(RegisterReleased),
                     new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
                     [
-                        new ForEachCardInZoneNode<CardPlayedTriggeredEffectContext>(
-                            CombatantTargetSelectors.Source, CardZone.Hand,
-                            new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
-                            [
-                                Discount<CardPlayedTriggeredEffectContext>(9),
-                                new MarkCardInstanceNode<CardPlayedTriggeredEffectContext>(
-                                    CombatantTargetSelectors.Source,
-                                    new IteratedCardExpression<CardPlayedTriggeredEffectContext>(),
-                                    new TagId(RegisteredMark), remove: true),
-                            ]),
-                            markFilter: new TagId(RegisteredMark)),
+                        .. Everywhere.Select(zone => (IEffectNode<CardPlayedTriggeredEffectContext>)
+                            new ForEachCardInZoneNode<CardPlayedTriggeredEffectContext>(
+                                CombatantTargetSelectors.Source, zone, Release<CardPlayedTriggeredEffectContext>(),
+                                markFilter: new TagId(RegisteredMark))),
                         Spend<CardPlayedTriggeredEffectContext>(RegisterReleased),
                     ]))),
                 nameof(TriggerEvent.CardPlayed)),
+        ]);
+
+    // A property, not a field: the rules above read it while the static fields are still being initialised.
+    private static CardZone[] Everywhere =>
+        [CardZone.Hand, CardZone.DrawPile, CardZone.DiscardPile, CardZone.ExhaustPile];
+
+    // The register let go of a copy: its impossible price and its mark both come off.
+    private static IEffectNode<TContext> Release<TContext>() where TContext : class =>
+        new CausalSequenceEffectNode<TContext>(
+        [
+            Discount<TContext>(9),
+            new MarkCardInstanceNode<TContext>(
+                CombatantTargetSelectors.Source, new IteratedCardExpression<TContext>(),
+                new TagId(RegisteredMark), remove: true),
         ]);
 
     // "The primary enemy's first lethal event instead returns it once at 30% Max HP."

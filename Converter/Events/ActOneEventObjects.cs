@@ -243,15 +243,21 @@ public static class ActOneEventObjects
             // ⚠ The one hurt is the event's TARGET; the source of a blow is the enemy that dealt it. The rule used to
             // give the attacker the 10 Block and try to take the protection off it — so it never came off you, and
             // every hit you took gave the enemy 10 Block (playtest 2026-11-19, rule scan).
+            // ⚠ "Hurt" is health lost: a blow the Block swallows whole is not the first time you are hurt, and used
+            // to spend the protection on nothing (event audit 2026-11-20).
             Trigger(new EffectProgram<DamageReceivedTriggeredEffectContext>(
-                new CausalSequenceEffectNode<DamageReceivedTriggeredEffectContext>(
-                [
-                    new GainBlockNode<DamageReceivedTriggeredEffectContext>(
-                        CombatantTargetSelectors.EventTarget,
-                        new ConstantExpression<DamageReceivedTriggeredEffectContext>(10)),
-                    new RemoveStatusNode<DamageReceivedTriggeredEffectContext>(
-                        CombatantTargetSelectors.EventTarget, new StatusDefinitionId(WitnessProtection)),
-                ])),
+                new ConditionalEffectNode<DamageReceivedTriggeredEffectContext>(
+                    new ComparisonExpression<DamageReceivedTriggeredEffectContext>(
+                        new EventAmountExpression<DamageReceivedTriggeredEffectContext>(),
+                        ComparisonOperator.Greater, new ConstantExpression<DamageReceivedTriggeredEffectContext>(0)),
+                    new CausalSequenceEffectNode<DamageReceivedTriggeredEffectContext>(
+                    [
+                        new GainBlockNode<DamageReceivedTriggeredEffectContext>(
+                            CombatantTargetSelectors.EventTarget,
+                            new ConstantExpression<DamageReceivedTriggeredEffectContext>(10)),
+                        new RemoveStatusNode<DamageReceivedTriggeredEffectContext>(
+                            CombatantTargetSelectors.EventTarget, new StatusDefinitionId(WitnessProtection)),
+                    ]))),
                 nameof(TriggerEvent.DamageTaken)),
         ]);
 
@@ -301,37 +307,26 @@ public static class ActOneEventObjects
     public static readonly StatusData CorrectWindowRule = Rule(
         CorrectWindow, "Correct Window",
         "One counter is open each round: Deeds, then Workings, then Rites. Its first card costs 1 less.",
-        [
-            Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
-                new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
-                [
-                    CheapenWindow(1, DeedTag), CheapenWindow(2, WorkingTag), CheapenWindow(0, RiteTag),
-                ])),
-                nameof(TriggerEvent.CardsDrawn)),
-        ]);
+        FirstPlayPrice(new CounterId("correct_window_priced"), -1,
+            new OrExpression<CardsDrawnTriggeredEffectContext>(
+                new OrExpression<CardsDrawnTriggeredEffectContext>(
+                    InWindow(1, DeedTag), InWindow(2, WorkingTag)),
+                InWindow(0, RiteTag))));
 
     // The Fine Print's tax, while the card sits in hand.
     public static readonly StatusData FinePrintTax = Rule(
         "fine_print_tax", "Fine Print",
         "While the Fine Print is in your hand, the first card you play each turn costs 1 more.",
-        [
-            Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
-                new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
-                    new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
-                        new CombatantZoneCardCountExpression<CardsDrawnTriggeredEffectContext>(
-                            CombatantTargetSelectors.Source, CardZone.Hand, new TagId("fine_print")),
-                        ComparisonOperator.Greater,
-                        new ConstantExpression<CardsDrawnTriggeredEffectContext>(0)),
-                    new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
-                        CombatantTargetSelectors.Source, CardZone.Hand,
-                        new SetCardInstanceMarkCounterNode<CardsDrawnTriggeredEffectContext>(
-                            CombatantTargetSelectors.Source,
-                            new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(),
-                            StandardCombatIds.CardCostDeltaCounter,
-                            new ConstantExpression<CardsDrawnTriggeredEffectContext>(1), relative: true),
-                        takeFirst: 1))),
-                nameof(TriggerEvent.CardsDrawn)),
-        ]);
+        FirstPlayPrice(new CounterId("fine_print_priced"), 1,
+            new AndExpression<CardsDrawnTriggeredEffectContext>(
+                new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
+                    new CombatantZoneCardCountExpression<CardsDrawnTriggeredEffectContext>(
+                        CombatantTargetSelectors.Source, CardZone.Hand, new TagId("fine_print")),
+                    ComparisonOperator.Greater,
+                    new ConstantExpression<CardsDrawnTriggeredEffectContext>(0)),
+                new NotExpression<CardsDrawnTriggeredEffectContext>(
+                    new CardInstanceHasTagExpression<CardsDrawnTriggeredEffectContext>(
+                        new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), new TagId("fine_print"))))));
 
     // ── what the run does after the fight, announced inside it ────────────────────────────────────────────
     //
@@ -440,21 +435,85 @@ public static class ActOneEventObjects
         UsesStacks = true,
     };
 
-    private static IEffectNode<CardsDrawnTriggeredEffectContext> CheapenWindow(int remainder, string tag) =>
-        new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
+    // Whether the iterated hand card is of the type whose counter is open this round.
+    private static ICombatExpression<CardsDrawnTriggeredEffectContext, bool> InWindow(int remainder, string tag) =>
+        new AndExpression<CardsDrawnTriggeredEffectContext>(
             new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
                 new RemainderExpression<CardsDrawnTriggeredEffectContext>(
                     new RoundNumberExpression<CardsDrawnTriggeredEffectContext>(),
                     new ConstantExpression<CardsDrawnTriggeredEffectContext>(3)),
                 ComparisonOperator.Equal, new ConstantExpression<CardsDrawnTriggeredEffectContext>(remainder)),
+            new CardInstanceHasTagExpression<CardsDrawnTriggeredEffectContext>(
+                new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), new TagId(tag)));
+
+    // "THE FIRST CARD YOU PLAY (of a kind) THIS TURN costs N more/less" (event audit 2026-11-20). The engine has no
+    // turn-scoped price, only a price written on a COPY — and that price used to be written on whichever copy came
+    // first in the hand, so the first card PLAYED was often not the one priced, and a priced copy that went to the
+    // discard pile unplayed kept its price into every later turn (the Correct Window's Deed stayed cheap all fight,
+    // the Fine Print's tax piled up on one card). Now every eligible copy in the opening hand is priced and the
+    // copy remembers what it was given; the first priced copy played takes its price with it and every other copy
+    // gives its back, and so does every copy still priced when the turn ends.
+    private static IReadOnlyList<StatusTriggerData> FirstPlayPrice(
+        CounterId priced, int delta, ICombatExpression<CardsDrawnTriggeredEffectContext, bool> eligible) =>
+    [
+        Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
             new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
                 CombatantTargetSelectors.Source, CardZone.Hand,
-                new SetCardInstanceMarkCounterNode<CardsDrawnTriggeredEffectContext>(
-                    CombatantTargetSelectors.Source,
-                    new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(),
-                    StandardCombatIds.CardCostDeltaCounter,
-                    new ConstantExpression<CardsDrawnTriggeredEffectContext>(-1), relative: true),
-                tagFilter: new TagId(tag), takeFirst: 1));
+                new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(eligible,
+                    new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+                    [
+                        PriceIterated<CardsDrawnTriggeredEffectContext>(StandardCombatIds.CardCostDeltaCounter,
+                            new ConstantExpression<CardsDrawnTriggeredEffectContext>(delta)),
+                        PriceIterated<CardsDrawnTriggeredEffectContext>(priced,
+                            new ConstantExpression<CardsDrawnTriggeredEffectContext>(delta)),
+                    ])))),
+            nameof(TriggerEvent.CardsDrawn)),
+        Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
+            new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
+                new ComparisonExpression<CardPlayedTriggeredEffectContext>(
+                    new CardInstanceMarkCounterExpression<CardPlayedTriggeredEffectContext>(
+                        new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(), priced),
+                    ComparisonOperator.NotEqual, new ConstantExpression<CardPlayedTriggeredEffectContext>(0)),
+                new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
+                [
+                    new SetCardInstanceMarkCounterNode<CardPlayedTriggeredEffectContext>(
+                        CombatantTargetSelectors.Source,
+                        new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(), priced,
+                        new ConstantExpression<CardPlayedTriggeredEffectContext>(0), relative: false),
+                    GiveBack<CardPlayedTriggeredEffectContext>(priced),
+                ]))),
+            nameof(TriggerEvent.CardPlayed)),
+        Trigger(new EffectProgram<TurnEndedTriggeredEffectContext>(GiveBack<TurnEndedTriggeredEffectContext>(priced)),
+            nameof(TriggerEvent.TurnEnded)),
+    ];
+
+    private static IEffectNode<TContext> PriceIterated<TContext>(CounterId counter, ICombatExpression<TContext, int> by)
+        where TContext : class =>
+        new SetCardInstanceMarkCounterNode<TContext>(
+            CombatantTargetSelectors.Source, new IteratedCardExpression<TContext>(), counter, by, relative: true);
+
+    // Every copy still carrying a price from `priced` gives it back, wherever it stands.
+    private static IEffectNode<TContext> GiveBack<TContext>(CounterId priced) where TContext : class =>
+        new CausalSequenceEffectNode<TContext>(
+        [
+            .. new[] { CardZone.Hand, CardZone.DrawPile, CardZone.DiscardPile, CardZone.ExhaustPile }.Select(zone =>
+                (IEffectNode<TContext>)new ForEachCardInZoneNode<TContext>(
+                    CombatantTargetSelectors.Source, zone,
+                    new ConditionalEffectNode<TContext>(
+                        new ComparisonExpression<TContext>(
+                            new CardInstanceMarkCounterExpression<TContext>(new IteratedCardExpression<TContext>(), priced),
+                            ComparisonOperator.NotEqual, new ConstantExpression<TContext>(0)),
+                        new CausalSequenceEffectNode<TContext>(
+                        [
+                            PriceIterated<TContext>(StandardCombatIds.CardCostDeltaCounter,
+                                new NegateExpression<TContext>(
+                                    new CardInstanceMarkCounterExpression<TContext>(
+                                        new IteratedCardExpression<TContext>(), priced))),
+                            new SetCardInstanceMarkCounterNode<TContext>(
+                                CombatantTargetSelectors.Source, new IteratedCardExpression<TContext>(), priced,
+                                new ConstantExpression<TContext>(0), relative: false),
+                        ])))),
+        ]);
 
     private static ICombatExpression<CardPlayedTriggeredEffectContext, bool> SameTypeAsLast()
     {

@@ -4480,3 +4480,23 @@ Every relic of the general Normal pool and all nineteen of the Lieutenant's are 
 - **Sootglass Lens** counts a fresh debuff as landing on "one already there" when the enemy now carries more debuff
   stacks than it just received.
 
+
+## The event-marker audit of 2026-11-20
+
+Every rule an event leaves on the hero, and every promise it leaves the run, is held to its text
+(EventMarkerBehaviourTests, EventProgramBehaviourTests). Decisions taken:
+
+- **An event's "next fight" lasts three fights** (playtest feedback G1) — except where a run program reads the
+  promise off ONE fight: the Audit Notice, the Garnished Reward, the Expedited Route, the Vow of Silent Scholarship,
+  the Whispered Amendment, Wait for Quorum and Walk with the Proper Line are worn in that one fight only. They used to
+  sit on two more fights that nothing read (and the Expedited Route's diminished enemies came free in those two).
+- **"The next two fights" is exactly two**: Fold the Map, Keep Walking and the Road Star used to last three fights
+  AND queue a second copy, so the second fight had it twice.
+- **"The first card you play each turn costs 1 more/less"** (Fine Print, Correct Window): every eligible copy in the
+  opening hand is priced, the first priced copy played takes its price with it, every other copy gives its back, and
+  so does every copy still priced at the turn's end. The price used to sit on whichever copy came first in the hand
+  and stay there if it went unplayed — a cheap Deed for the whole fight, a Fine Print tax that piled up.
+- **Witness Protection's second 10 Block waits for a blow that costs health**; a blow the Block swallowed whole used
+  to spend it. The 10 arrive after that blow and stand for the rest of the enemy turn.
+- **Entered Under Another Name** releases, or misfiles, the registered card wherever it is standing; it used to look
+  in the hand only, and a registered card discarded unplayed stayed unpayable for the rest of the fight.

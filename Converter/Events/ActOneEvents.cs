@@ -106,7 +106,8 @@ public static class ActOneEvents
             + "scheduled.",
             [
                 Gold(75),
-                NextFightRule(ActOneEventObjects.AuditNotice),
+                // The audit is ONE fight's: the program charges the first fight only (event audit 2026-11-20).
+                Openings.NextCombat(Applies(ActOneEventObjects.AuditNotice)),
                 Install(ActOneEventPrograms.AuditNotice),
             ]));
 
@@ -286,8 +287,10 @@ public static class ActOneEvents
             + "you the wrong form.",
             [
                 .. Grant(EventRelics.ActI, "crossed_out_map"),
-                Openings.ForFights(Openings.EventFights, AddCard(ActOneEventObjects.WrongForm.Id, CardZone.DrawPile)),
-                Install(ActOneEventPrograms.WrongFormAgain),
+                // "The next two": exactly two fights. The opening used to last the event's usual three AND a second copy was
+                // queued for the next fight, so the second fight got it twice and the third once (event audit
+                // 2026-11-20). The …Again program stays registered for saves that still carry it.
+                Openings.ForFights(2, AddCard(ActOneEventObjects.WrongForm.Id, CardZone.DrawPile)),
             ]));
 
     // ── 15 ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -383,7 +386,8 @@ public static class ActOneEvents
                         new EventChoice("sample",
                             [
                                 RandomRelic(pools, "licensed_vendor"),
-                                NextFightRule(ActOneEventObjects.GarnishedReward),
+                                // ONE fight's purse is garnished, so the note is one fight's too (audit 2026-11-20).
+                                Openings.NextCombat(Applies(ActOneEventObjects.GarnishedReward)),
                                 Install(ActOneEventPrograms.GarnishedReward),
                                 Openings.ForFights(Openings.EventFights, 
                                     AddCard(ActOneEventObjects.FinePrint.Id, CardZone.DrawPile),
@@ -494,9 +498,12 @@ public static class ActOneEvents
     // ADAPTATION: max health cannot be lowered from outside a fight, so the shortfall is paid as unblockable
     // damage at the opening bell — 30% of each enemy's own maximum, read per body rather than as one flat
     // number. A body that would have started at 70% of its HP starts there.
+    // ONE fight, the one whose purse the garnishment takes: the note says both halves at once, so both halves
+    // are that fight's (event audit 2026-11-20 — the note and the diminished enemies used to last three fights
+    // while only the first purse was taken).
     private static IReadOnlyList<IRunEffectRequest> ExpeditedRoute() =>
     [
-        Openings.ForFights(Openings.EventFights, 
+        Openings.NextCombat(
             Applies(ActOneEventObjects.ExpeditedRoute),
             CombatNodeModel.ForEach("allEnemies",
                 new CombatNodeModel("dealDamage", "iterationTarget",

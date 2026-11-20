@@ -286,7 +286,8 @@ public static class ActTwoEvents
                         new RunCardTagId(ActTwoEventObjects.WhisperedAmendment)),
                     RunEffectTemplates.TagThisCard(new RunCardTagId(ActTwo.RedactedMark)),
                 ]),
-                Openings.ForFights(Openings.EventFights, 
+                // ONE fight: the amendment is read off the first and then forgotten (event audit 2026-11-20).
+                Openings.NextCombat(
                     Applies(ActTwoEventObjects.ArchiveMarkings),
                     Applies(ActTwo.ArchiveRegulationsId),
                     Applies(ActTwoEventObjects.AmendmentWatch)),
@@ -312,7 +313,8 @@ public static class ActTwoEvents
             "Three filings a turn, no more, until the next piece of work is done. Nothing enforces it. That "
             + "is rather the point.",
             [
-                NextFightRule(ActTwoEventObjects.Vow),
+                // The vow is read off ONE fight (VowKept/VowLapsed), so it is worn in one (event audit 2026-11-20).
+                Openings.NextCombat(Applies(ActTwoEventObjects.Vow)),
                 Install(ActTwoEventPrograms.VowKept),
                 Install(ActTwoEventPrograms.VowLapsed),
             ]),

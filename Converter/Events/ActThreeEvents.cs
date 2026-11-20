@@ -129,7 +129,8 @@ public static class ActThreeEvents
             "You will be counted at the end of every turn of the next ordinary fight: one real card, or "
             + "three. Get through it without failing the count and the ring will give you a voice.",
             [
-                Openings.ForFights(Openings.EventFights, Applies(ActThreeEventObjects.QuorumVowId)),
+                // "the next ordinary fight": ONE, the one the programs read (event audit 2026-11-20).
+                Openings.NextCombat(Applies(ActThreeEventObjects.QuorumVowId)),
                 Install(ActThreeEventPrograms.QuorumKept),
                 Install(ActThreeEventPrograms.QuorumLapsed),
             ]));
@@ -172,7 +173,8 @@ public static class ActThreeEvents
             "You are in the procession now, and it has an order: nothing cheaper after something dear, "
             + "within a turn. Win an ordinary fight without stepping out of it and they will mark you.",
             [
-                Openings.ForFights(Openings.EventFights, Applies(ActThreeEventObjects.AntLineVowId)),
+                // "an ordinary fight": ONE, the one the programs read (event audit 2026-11-20).
+                Openings.NextCombat(Applies(ActThreeEventObjects.AntLineVowId)),
                 Install(ActThreeEventPrograms.AntLineKept),
                 Install(ActThreeEventPrograms.AntLineLapsed),
             ]));
@@ -218,8 +220,10 @@ public static class ActThreeEvents
             + "hand than you would have.",
             [
                 new ApplyRunDamageRunEffect(6),
-                Openings.ForFights(Openings.EventFights, new CombatNodeModel("drawCards", "source", CombatAmountSpec.FromConst(1))),
-                Install(ActThreeEventPrograms.ShelterAgain),
+                // "The next two": exactly two fights. The opening used to last the event's usual three AND a second copy was
+                // queued for the next fight, so the second fight got it twice and the third once (event audit
+                // 2026-11-20). The …Again program stays registered for saves that still carry it.
+                Openings.ForFights(2, new CombatNodeModel("drawCards", "source", CombatAmountSpec.FromConst(1))),
             ]));
 
     // ── 10 · Earliest Stage 6 ─────────────────────────────────────────────────────────────────────────────
@@ -278,8 +282,10 @@ public static class ActThreeEvents
             + "pass.",
             [
                 new ChangeMaxHealthRunEffect(-4),
-                Openings.ForFights(Openings.EventFights, Applies(ActThree.SafeConductId)),
-                Install(ActThreeEventPrograms.RoadStarAgain),
+                // "The next two": exactly two fights. The opening used to last the event's usual three AND a second copy was
+                // queued for the next fight, so the second fight got it twice and the third once (event audit
+                // 2026-11-20). The …Again program stays registered for saves that still carry it.
+                Openings.ForFights(2, Applies(ActThree.SafeConductId)),
             ]),
         Branch("root_star", "Read the Root Star.",
             "Two procedures come out of it better, and one of them is kept warm afterwards.",
