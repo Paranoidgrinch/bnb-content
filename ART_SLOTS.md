@@ -316,38 +316,38 @@ The catalogue number is the design canon's, and it is not part of the file name:
 
 | # | code | title | rarity | the object |
 |---:|---|---|---|---|
-| 169 | `case_that_climbed` | The Case That Climbed | elite | A brass document clip holding a sheaf worn through at the top sheet. Three notches are cut into the clip's spine, one deeper than the other two. |
-| 172 | `thrice_struck_appointment` | Thrice-Struck Appointment Card | elite | A stiff card ruled into three fields, each stamped with a different hour and each struck through with one pen line. |
-| 173 | `shutter_key_late_hour` | Shutter Key of the Late Hour | elite | A heavy iron shutter key with a hinged brass plate reading OPEN on one face and CLOSED on the other. |
-| 174 | `chair_of_the_ninth_hour` | Chair of the Ninth Hour | elite | A waiting-room chair whose seat is hollowed by centuries of sitting, a numeral nine burnt into the backrest. |
-| 175 | `contempt_ledger_nail` | Contempt Ledger Nail | elite | An iron nail driven through a folded warrant into a scrap of oak. |
-| 176 | `inventory_lantern_glass` | Inventory Lantern Glass | elite | A single pane of smoked lantern glass in a pewter mount. |
-| 177 | `gate_chain_counterweight` | Gate-Chain Counterweight | elite | A lead counterweight cast in the shape of a gatehouse, hanging from three chain links. |
-| 179 | `cracked_bell_lip` | Cracked Bell-Lip | elite | A curved fragment of bronze bell lip, its strike point worn into a shallow dish. |
-| 180 | `roller_pin_of_the_stacks` | Roller Pin of the Stacks | elite | A short stone roller on a pewter axle. |
-| 181 | `blank_line_black_book` | Blank Line in the Black Book | elite | A black catalogue open at a page of three ruled lines — two filled with names scratched out to illegibility, the third still empty. |
-| 183 | `strip_of_censoring_ink` | Strip of Censoring Ink | elite | A single strip of lacquered black ink laid across a line of text on a catalogue plaque. |
-| 184 | `line_between_the_volumes` | The Line Between the Volumes | elite | A red thread strung taut between two brass book-clasps. |
-| 185 | `drawer_within_a_drawer` | Drawer Within a Drawer | elite | A small oak drawer front with a second, smaller drawer front carved into its face, and a third begun inside that. |
-| 187 | `the_third_ending` | The Third Ending | elite | A single obituary column set in three parallel strips of type. |
-| 188 | `pre_approved_antler_tine` | Pre-Approved Antler Tine | elite | A single antler tine sawn flat at the base and drilled for a cord. |
-| 189 | `mended_thread` | Mended Thread of the Grandmother | elite | A length of white spider-silk repaired in three places with darker household thread. |
-| 190 | `toll_stone_wrong_bank` | Toll-Stone from the Wrong Bank | elite | A flat river stone with a toll mark chiselled into one face. |
-| 191 | `coin_left_in_the_throat` | Coin Left in the Throat | elite | A swollen bronze coin, its face worn blank on one side by something that held it a long time. |
-| 192 | `head_of_the_line` | The Head of the Line | elite | Three white bark strips laid end to end on a pewter tray, each notched at exactly the same interval. |
-| 194 | `obsolete_boundary_cord` | Obsolete Boundary Cord | elite | A coil of tarred measuring cord with three brass tags, two of them struck through. |
-| 196 | `thorn_chosen_from_three` | Thorn Chosen From Three | elite | Three long blackthorns mounted in a pewter clasp like a set of pen nibs. |
-| 198 | `broken_granary_seal` | Broken Granary Seal | elite | A fired-clay granary seal split cleanly in two. |
-| 199 | `cut_corvee_rope` | Cut Corvée Rope | elite | A thick hemp rope cut through and whipped at both ends with linen. |
-| 201 | `overseers_linen_shears` | Overseer's Linen Shears | elite | Long bronze linen shears with **one blade wrapped in its own bandage**. |
-| 203 | `riddles_third_answer` | The Riddle's Third Answer | elite | A limestone tablet with three answers cut into it. |
-| 204 | `lamp_thiefs_wick` | The Lamp Thief's Wick | elite | A brass lamp wick-holder with a length of unburnt wick still in it, the reservoir dry and the glass long gone. |
-| 205 | `decan_star_table_chip` | Decan Star-Table Chip | elite | A broken corner of a star-table in dark schist, six decan glyphs running down it in a column. |
-| 206 | `processional_step_stone` | Processional Step-Stone | elite | A single flagstone from a processional way, worn into a shallow footprint **exactly at its centre**. |
+| — | `case_that_climbed` | Docket Clip | elite | The first time an enemy falls each fight, gain 1 Energy and draw a card. |
+| — | `thrice_struck_appointment` | Appointment Card | elite | Every third turn, draw one more card. |
+| — | `shutter_key_late_hour` | Shutter Key | elite | End a turn having played nothing and the shutter pays for it: 12 Block and 1 Energy at your next hand. |
+| — | `chair_of_the_ninth_hour` | Waiting Chair | elite | Two more cards in your opening hand, and one fewer on the turn after. |
+| — | `contempt_ledger_nail` | Ledger Nail | elite | Every negative status you take is filed against the weakest enemy: 1 Doubt. |
+| — | `inventory_lantern_glass` | Lantern Glass | elite | Every shop will strike one card from your deck for nothing. |
+| — | `gate_chain_counterweight` | Gate Weight | elite | Deal 20 or more damage in one turn and your first card next turn costs 1 less. |
+| — | `cracked_bell_lip` | Bell Shard | elite | The first Overdue filed against you each fight: 10 Block and a card. |
+| — | `roller_pin_of_the_stacks` | Stack Roller | elite | The first card misfiled against you each fight is replaced. |
+| — | `blank_line_black_book` | Black Book | elite | Every card reward shows one more card to choose from. |
+| — | `strip_of_censoring_ink` | Censor's Strip | elite | Every fight opens with 8 Block: the first blow is blacked out. |
+| — | `line_between_the_volumes` | Volume Clasps | elite | The second card you play each turn strikes 4 harder. |
+| — | `drawer_within_a_drawer` | Nested Drawer | elite | The first card you exhaust each fight comes back to your discard pile. |
+| — | `the_third_ending` | Third Obituary | elite | Once each fight, the blow that would end you is struck through instead: you stand at 8. |
+| — | `pre_approved_antler_tine` | Antler Tine | elite | The first Safe-Conduct you spend each fight is not spent. |
+| — | `mended_thread` | Mended Silk | elite | Every fight opens with 1 Safe-Conduct, and spending one gives 3 Block. |
+| — | `toll_stone_wrong_bank` | Toll Stone | elite | The first Claim laid on you each fight also gives 6 Block. |
+| — | `coin_left_in_the_throat` | Throat Coin | elite | Every Claim laid on you leaves 2 Block behind, and every victory leaves 10 Gold. |
+| — | `head_of_the_line` | Notched Bark | elite | Play three cards in a turn and the line is kept: draw 2. |
+| — | `obsolete_boundary_cord` | Boundary Cord | elite | Every turn in which something on you lapsed of its own accord: 3 Block. |
+| — | `thorn_chosen_from_three` | Three Thorns | elite | At every opening hand, choose: 10 Block, a card and 1 Energy, or 6 damage to every enemy. |
 | — | `libation_bowl` | Libation Bowl | elite | Every fight opens with a Feather on you: your first attack deals 5 more. |
 | — | `sekhmets_claw` | Sekhmet's Claw | elite | The first time you lose HP each fight, gain 2 Strength. |
-| — | `a_ring_put_back` | A Ring Put Back | elite | What you did not keep keeps paying: every victory leaves 15 Gold. |
-| — | `heart_lighter_than_the_feather` | Heart Lighter Than the Feather | elite | Not devoured: every victory heals 4. |
+| — | `broken_granary_seal` | Granary Seal | elite | The first time each fight you strike an enemy that is behind Block: 8 more damage. |
+| — | `cut_corvee_rope` | Cut Rope | elite | Every third Burdened surcharge you pay gives 1 Energy back. |
+| — | `a_ring_put_back` | Returned Ring | elite | What you did not keep keeps paying: every victory leaves 15 Gold. |
+| — | `heart_lighter_than_the_feather` | Light Heart | elite | Not devoured: every victory heals 4. |
+| — | `overseers_linen_shears` | Linen Shears | elite | The first thing that fades from you each fight: heal 3 and gain 3 Block. |
+| — | `riddles_third_answer` | Riddle Tablet | elite | Every fight opens with 2 Ward Wax on you and 1 Seal on the enemy with the least health. |
+| — | `lamp_thiefs_wick` | Stolen Wick | elite | When an enemy falls, gain 2 Block for every enemy still standing. |
+| — | `decan_star_table_chip` | Star Table | elite | Every sixth turn, one affliction leaves you. |
+| — | `processional_step_stone` | Step Stone | elite | Every third turn, your first card costs nothing. |
 
 ### Mimic relics — 4
 
