@@ -155,6 +155,8 @@ public static class BureaucratHistory
             Polarity = StatusPolarity.Neutral,
             StackingBehavior = StatusStackingBehavior.MergeWithExistingInstance,
             UsesStacks = true,
+            // Installed, not counted: a halved play never halves an installation (Core WholeStatusTag).
+            Tags = [StandardCombatIds.WholeStatusTag.value],
             Triggers = triggers,
         };
 

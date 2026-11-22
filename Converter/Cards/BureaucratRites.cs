@@ -424,7 +424,8 @@ public static class BureaucratRites
             Polarity = StatusPolarity.Neutral,
             StackingBehavior = StatusStackingBehavior.MergeWithExistingInstance,
             UsesStacks = true,
-            Tags = tags ?? [],
+            // Installed, not counted: a halved play never halves an installation (Core WholeStatusTag).
+            Tags = [StandardCombatIds.WholeStatusTag.value, .. tags ?? []],
             Triggers = triggers,
         };
 

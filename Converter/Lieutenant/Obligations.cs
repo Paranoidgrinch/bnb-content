@@ -429,8 +429,19 @@ public static class Obligations
             OrderKind.ExactlyMore => TE.If(TE.Is(Since("played"), order.N), kept, failed),
             OrderKind.EndWithNoEnergy => TE.If(TE.Is(TE.Energy(her), 0), kept, failed),
             OrderKind.Restraint => TE.If(TE.AtLeast(TE.Energy(her), 1), kept, failed),
-            OrderKind.EndWithBlock => TE.If(TE.AtLeast(TE.BlockOf(her), order.N), kept, failed),
-            OrderKind.EndExposed => TE.If(TE.And(TE.AtLeast(TE.BlockOf(her), order.N), TE.Wears(her, OpenGuard)), kept, failed),
+            // ⚠ Judged a beat late: the Block other rules raise at this same turn end (Backlog Counterseal, Vigil Lamp)
+            // is still waiting in the queue when this trigger runs, and an Order judged at once failed at 10 Block
+            // that stood at 18 when the turn was over (run 2026-11-22). The no-op lets the queue drain first.
+            OrderKind.EndWithBlock => new CausalSequenceEffectNode<TurnEndedTriggeredEffectContext>(
+            [
+                new NoOpEffectNode<TurnEndedTriggeredEffectContext>(),
+                TE.If(TE.AtLeast(TE.BlockOf(her), order.N), kept, failed),
+            ]),
+            OrderKind.EndExposed => new CausalSequenceEffectNode<TurnEndedTriggeredEffectContext>(
+            [
+                new NoOpEffectNode<TurnEndedTriggeredEffectContext>(),
+                TE.If(TE.And(TE.AtLeast(TE.BlockOf(her), order.N), TE.Wears(her, OpenGuard)), kept, failed),
+            ]),
             // Next turn's first card: a turn that ends in a later round without one has failed it.
             OrderKind.OpenNextTurn => TE.If(TE.Above(TE.Round, TE.Counter(her, ArmedRound(order.Id))), failed),
             // Into the enemy phase exposed, or not at all.
