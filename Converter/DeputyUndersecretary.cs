@@ -458,29 +458,46 @@ public static class DeputyUndersecretary
             new CombatantStatusStacksExpression<TurnStartedTriggeredEffectContext>(
                 self, new StatusDefinitionId(statusId));
 
-        var onTurnStart = new EffectProgram<TurnStartedTriggeredEffectContext>(
-            new ConditionalEffectNode<TurnStartedTriggeredEffectContext>(
-                new ComparisonExpression<TurnStartedTriggeredEffectContext>(
-                    Stacks(ExecutiveId), ComparisonOperator.Equal,
-                    new ConstantExpression<TurnStartedTriggeredEffectContext>(0)),
-                // Phase I: is the Desk full?
-                new ConditionalEffectNode<TurnStartedTriggeredEffectContext>(
-                    new AndExpression<TurnStartedTriggeredEffectContext>(
-                        new ComparisonExpression<TurnStartedTriggeredEffectContext>(
-                            Stacks(DeskFullId), ComparisonOperator.Equal,
-                            new ConstantExpression<TurnStartedTriggeredEffectContext>(0)),
-                        new OrExpression<TurnStartedTriggeredEffectContext>(
-                            new ComparisonExpression<TurnStartedTriggeredEffectContext>(
-                                new CombatantCounterExpression<TurnStartedTriggeredEffectContext>(self, BacklogTotalCounter),
-                                ComparisonOperator.GreaterOrEqual,
-                                new ConstantExpression<TurnStartedTriggeredEffectContext>(BacklogTransition)),
-                            new ComparisonExpression<TurnStartedTriggeredEffectContext>(
-                                new CombatantCurrentHealthExpression<TurnStartedTriggeredEffectContext>(self),
-                                ComparisonOperator.LessOrEqual,
-                                new ConstantExpression<TurnStartedTriggeredEffectContext>(58)))),
-                    new ApplyStatusNode<TurnStartedTriggeredEffectContext>(
-                        self, new StatusDefinitionId(DeskFullId),
-                        new ConstantExpression<TurnStartedTriggeredEffectContext>(1)))));
+        // ⚠ Declared on the PLAYER's turn, so the plate shows it before it happens. It used to be raised at the
+        // Deputy's own turn start and acted on at once: the plate promised "Come Back Later · 10 dmg" and the Deputy
+        // declared the matter urgent instead (run 2026-11-22, the blow that took it under 58). Now the Desk fills
+        // the moment a blow takes it to 58 or under, and at the player's draw once the Backlog stands at 4 — and the
+        // declaration comes on the Deputy's next turn, with its plate showing it the whole player turn before.
+        IEffectNode<T> FillTheDesk<T>(ICombatantTargetSelector deputies) where T : class =>
+            new ForEachTargetEffectNode<T>(deputies,
+                new ConditionalEffectNode<T>(
+                    new AndExpression<T>(
+                        new AndExpression<T>(
+                            new ComparisonExpression<T>(
+                                new IterationTargetStatusStacksExpression<T>(new StatusDefinitionId(ExecutiveId)),
+                                ComparisonOperator.Equal, new ConstantExpression<T>(0)),
+                            new ComparisonExpression<T>(
+                                new IterationTargetStatusStacksExpression<T>(new StatusDefinitionId(DeskFullId)),
+                                ComparisonOperator.Equal, new ConstantExpression<T>(0))),
+                        new OrExpression<T>(
+                            new ComparisonExpression<T>(
+                                new CombatantCounterExpression<T>(CombatantTargetSelectors.IterationTarget, BacklogTotalCounter),
+                                ComparisonOperator.GreaterOrEqual, new ConstantExpression<T>(BacklogTransition)),
+                            new ComparisonExpression<T>(
+                                new CombatantCurrentHealthExpression<T>(CombatantTargetSelectors.IterationTarget),
+                                ComparisonOperator.LessOrEqual, new ConstantExpression<T>(58)))),
+                    new ApplyStatusNode<T>(
+                        CombatantTargetSelectors.IterationTarget, new StatusDefinitionId(DeskFullId),
+                        new ConstantExpression<T>(1))));
+
+        var deputies = CombatantTargetSelectors.WithStatus(
+            CombatantTargetSelectors.AllCombatants, new StatusDefinitionId(DeputyId));
+        var atTheDraw = new EffectProgram<CardsDrawnTriggeredEffectContext>(
+            FillTheDesk<CardsDrawnTriggeredEffectContext>(deputies));
+        // A blow the player lands: only on the player's turn, so a Desk filled by a blow on the Deputy's own turn
+        // waits for the player's draw and is still shown a whole turn ahead.
+        var atTheBlow = new EffectProgram<DamageReceivedTriggeredEffectContext>(
+            new ConditionalEffectNode<DamageReceivedTriggeredEffectContext>(
+                new ComparisonExpression<DamageReceivedTriggeredEffectContext>(
+                    new CombatantStatusStacksExpression<DamageReceivedTriggeredEffectContext>(
+                        CombatantTargetSelectors.Source, new StatusDefinitionId(PassiveStatuses.ApplicantId)),
+                    ComparisonOperator.Greater, new ConstantExpression<DamageReceivedTriggeredEffectContext>(0)),
+                FillTheDesk<DamageReceivedTriggeredEffectContext>(deputies)));
 
         // The declaration has been handed down this turn: the Desk is cleared, the Backlog becomes Executive
         // Files, and everything that belonged to Phase I is taken off the table.
@@ -566,8 +583,10 @@ public static class DeputyUndersecretary
             PassiveModifiers = [],
             Triggers =
             [
-                new StatusTriggerData("TurnStarted", JsonSerializer.SerializeToElement(
-                    onTurnStart, CombatJson.CreateOptions<TurnStartedTriggeredEffectContext>())),
+                new StatusTriggerData("CardsDrawn", JsonSerializer.SerializeToElement(
+                    atTheDraw, CombatJson.CreateOptions<CardsDrawnTriggeredEffectContext>()), StatusTriggerScope.Anywhere),
+                new StatusTriggerData("DamageTaken", JsonSerializer.SerializeToElement(
+                    atTheBlow, CombatJson.CreateOptions<DamageReceivedTriggeredEffectContext>())),
                 new StatusTriggerData("TurnEnded", JsonSerializer.SerializeToElement(
                     onTurnEnd, CombatJson.CreateOptions<TurnEndedTriggeredEffectContext>())),
             ],

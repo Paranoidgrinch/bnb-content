@@ -587,7 +587,10 @@ public static class ActTwo
                     E<CardsDrawnTriggeredEffectContext>.Applicant,
                     E<CardsDrawnTriggeredEffectContext>.Present(EntryReferenceId),
                     E<CardsDrawnTriggeredEffectContext>.Is(
-                        E<CardsDrawnTriggeredEffectContext>.InZone(self, CardZone.DiscardPile), ComparisonOperator.Greater, 0)),
+                        E<CardsDrawnTriggeredEffectContext>.InZone(self, CardZone.DiscardPile), ComparisonOperator.Greater, 0),
+                    // Once a turn: a card that draws must not have a second card cited and a second slip laid
+                    // (the Drawer's fault, run 2026-11-22). Claimed last, so a turn with nothing to cite keeps it.
+                    new ClaimLatchExpression<CardsDrawnTriggeredEffectContext>(self, new CounterId("entry_cited_round"), new RoundNumberExpression<CardsDrawnTriggeredEffectContext>())),
                 E<CardsDrawnTriggeredEffectContext>.Seq(
                     E<CardsDrawnTriggeredEffectContext>.Mark(
                         new RandomCardInOwnerZoneExpression<CardsDrawnTriggeredEffectContext>(self, CardZone.DiscardPile),
@@ -953,9 +956,11 @@ public static class ActTwo
                 Watch("CardPlayed", WhenPlayedCardIs(ChainReferenceMark,
                     new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
                     [
+                        // A fixed 8, not a blow of the player's: Strength must not ride on it (run 2026-11-22: it
+                        // hit for 10 with 2 Strength). The kind Strength does not touch, as the Hill's answer.
                         new DealDamageNode<CardPlayedTriggeredEffectContext>(
                             Choir, new ConstantExpression<CardPlayedTriggeredEffectContext>(8),
-                            ignoresBlock: true),
+                            ignoresBlock: true, kind: DamageKind.DamageOverTime),
                         new MarkCardInstanceNode<CardPlayedTriggeredEffectContext>(
                             CombatantTargetSelectors.Source,
                             new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(),

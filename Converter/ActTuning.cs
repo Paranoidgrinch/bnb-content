@@ -56,6 +56,10 @@ public static class ActTuning
             ["multi"] = new(115, 105),
             ["elite"] = new(150, 160),
             ["boss"] = new(220, 230),
+            // The Cairn of Stray Paths also stands in the act's mimic room, so its body was read as a mimic, which had no
+            // factor: its stones flew for 3 everywhere, not the 5 its badge promises (run 2026-11-22). A mimic's blows
+            // take the normal factor; its health stays as authored.
+            ["mimic"] = new(100, 155),
         },
         // RESCALED in the content cut of 2026-10-30 to about Act III's level (user): a normal body was ~400 HP
         // and a boss ~1000; now a normal body is ~150-200 and a boss ~750-850.

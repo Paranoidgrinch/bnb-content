@@ -75,7 +75,7 @@ public static class DrawerOfInfiniteReturns
             Id = TheDrawerId,
             NameKey = "The Drawer",
             DescriptionKey = "From your second turn it demands a card each turn. Play it and it is fed: the drawer opens and "
-                + "takes double damage. Keep it: 1 Overdue. It holds three; a fourth pushes the oldest back out. It gives everything back when it dies.",
+                + "takes double damage. Keep it: you take 6 damage. It holds three; a fourth pushes the oldest back out. It gives everything back when it dies.",
             Polarity = StatusPolarity.Neutral,
             StackingBehavior = StatusStackingBehavior.MergeWithExistingInstance,
             UsesStacks = false,
@@ -88,6 +88,8 @@ public static class DrawerOfInfiniteReturns
             ],
         };
     }
+
+    private static CounterId DemandRound => new("drawer_demand_round");
 
     // After your draw, one card in hand is demanded — the first one, as every Act II mark reads "one card".
     private static EncounterTriggerData TheDemand()
@@ -102,16 +104,22 @@ public static class DrawerOfInfiniteReturns
                         new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
                             new RoundNumberExpression<CardsDrawnTriggeredEffectContext>(),
                             ComparisonOperator.GreaterOrEqual, Const<CardsDrawnTriggeredEffectContext>(2))),
-                    // Once a turn: no card already demanded.
+                    // Once a turn. ⚠ Not "no card demanded in hand": a card that draws (First Orders) fires another
+                    // draw after the demanded card was fed, and the drawer demanded a second one (run 2026-11-22).
+                    // The round of the last demand is written down and asked.
                     new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
-                        new CombatantZoneCardCountExpression<CardsDrawnTriggeredEffectContext>(
-                            player, CardZone.Hand, new TagId(DemandedMark)),
-                        ComparisonOperator.Equal, Const<CardsDrawnTriggeredEffectContext>(0))),
-                new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
-                    player, CardZone.Hand,
-                    new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(
-                        player, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), new TagId(DemandedMark)),
-                    takeFirst: 1)));
+                        new CombatantCounterExpression<CardsDrawnTriggeredEffectContext>(player, DemandRound),
+                        ComparisonOperator.NotEqual, new RoundNumberExpression<CardsDrawnTriggeredEffectContext>())),
+                new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+                [
+                    new SetCombatantCounterNode<CardsDrawnTriggeredEffectContext>(
+                        player, DemandRound, new RoundNumberExpression<CardsDrawnTriggeredEffectContext>(), relative: false),
+                    new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
+                        player, CardZone.Hand,
+                        new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(
+                            player, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), new TagId(DemandedMark)),
+                        takeFirst: 1),
+                ])));
         return Encounter("CardsDrawn", program);
     }
 
