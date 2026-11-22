@@ -24,8 +24,11 @@ public static class HeldEnergy
     {
         Id = Id,
         NameKey = "Held Energy",
-        DescriptionKey = "Energy kept in reserve. It arrives the moment you run out.",
+        DescriptionKey = "Energy kept in reserve. It pays for cards your Energy cannot cover, and arrives the moment you run out.",
         Polarity = StatusPolarity.Buff,
+        // A reserve of Energy (Core: StandardCombatIds.ReserveTagPrefix): a card the pool and the held points can
+        // pay together is playable, the pool paying first (user, 2026-11-22).
+        Tags = [StandardCombatIds.ReserveTag(StandardCombatIds.EnergyResource).value],
         StackingBehavior = StatusStackingBehavior.MergeWithExistingInstance,
         UsesStacks = true,
         Triggers =
