@@ -60,7 +60,7 @@ public static class EliteRelicRules
     private static CounterId ClimbedUsed => new("case_that_climbed_used");
 
     public static StatusData CaseThatClimbed => Rule(
-        ClimbedId, "The Case That Climbed",
+        ClimbedId, "Docket Clip",
         "The first time an enemy falls each fight, the case moves up a step: 1 Energy and a card.",
         [
             // Anywhere, because the death being listened for is somebody else's. A relic on the player that
@@ -95,7 +95,7 @@ public static class EliteRelicRules
     private static CounterId AppointmentTurn => new("thrice_struck_turn");
 
     public static StatusData ThriceStruckAppointment => Rule(
-        ThriceStruckId, "Thrice-Struck Appointment Card",
+        ThriceStruckId, "Appointment Card",
         "Every third turn, one more card is drawn.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
@@ -110,7 +110,7 @@ public static class EliteRelicRules
     private static CounterId ShutterOwed => new("shutter_key_owed");
 
     public static StatusData ShutterKeyLateHour => Rule(
-        ShutterKeyId, "Shutter Key of the Late Hour",
+        ShutterKeyId, "Shutter Key",
         "End a turn having played nothing and the shutter pays for it: 12 Block and 1 Energy at your next "
         + "hand.",
         [
@@ -152,7 +152,7 @@ public static class EliteRelicRules
     private static CounterId ChairTurn => new("chair_ninth_hour_turn");
 
     public static StatusData ChairOfTheNinthHour => Rule(
-        ChairId, "Chair of the Ninth Hour",
+        ChairId, "Waiting Chair",
         "Two more cards in your opening hand, and one fewer on the turn after.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
@@ -187,7 +187,7 @@ public static class EliteRelicRules
     public static string ContemptNailId => "contempt_ledger_nail";
 
     public static StatusData ContemptLedgerNail => Rule(
-        ContemptNailId, "Contempt Ledger Nail",
+        ContemptNailId, "Ledger Nail",
         "Every negative status you take is filed against the weakest enemy: 1 Doubt.",
         [
             Trigger(new EffectProgram<StatusAppliedTriggeredEffectContext>(
@@ -210,7 +210,7 @@ public static class EliteRelicRules
     private static CounterId GateDamage => new("gate_chain_damage");
 
     public static StatusData GateChainCounterweight => Rule(
-        GateChainId, "Gate-Chain Counterweight",
+        GateChainId, "Gate Weight",
         "Deal 20 or more damage in one turn and your first card next turn costs 1 less.",
         [
             Trigger(new EffectProgram<DamageDealtTriggeredEffectContext>(
@@ -242,7 +242,7 @@ public static class EliteRelicRules
     private static CounterId BellUsed => new("cracked_bell_lip_used");
 
     public static StatusData CrackedBellLip => Rule(
-        BellLipId, "Cracked Bell-Lip",
+        BellLipId, "Bell Shard",
         "The first Overdue filed against you each fight: 10 Block and a card.",
         [
             Trigger(new EffectProgram<StatusAppliedTriggeredEffectContext>(
@@ -268,7 +268,7 @@ public static class EliteRelicRules
     private static CounterId RollerUsed => new("roller_pin_used");
 
     public static StatusData RollerPinOfTheStacks => Rule(
-        RollerPinId, "Roller Pin of the Stacks",
+        RollerPinId, "Stack Roller",
         "The first card misfiled against you each fight is not misfiled.",
         [
             // A misfiling is a MARK on a card instance in this port, so the pin takes the mark off the first
@@ -290,7 +290,7 @@ public static class EliteRelicRules
     private static CounterId InkUsed => new("strip_of_censoring_ink_used");
 
     public static StatusData StripOfCensoringInk => Rule(
-        CensoringInkId, "Strip of Censoring Ink",
+        CensoringInkId, "Censor's Strip",
         "Once each fight, the first blow that gets through is blacked out: 8 of it does not happen.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
@@ -314,7 +314,7 @@ public static class EliteRelicRules
     public static string ConcordanceId => "line_between_the_volumes";
 
     public static StatusData ConcordanceThread => Rule(
-        ConcordanceId, "The Line Between the Volumes",
+        ConcordanceId, "Volume Clasps",
         "The second card you play each turn strikes 4 harder.",
         [
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
@@ -345,7 +345,7 @@ public static class EliteRelicRules
     private static CounterId DrawerUsed => new("drawer_within_a_drawer_used");
 
     public static StatusData DrawerWithinADrawer => Rule(
-        DrawerId, "Drawer Within a Drawer",
+        DrawerId, "Nested Drawer",
         "The first card you exhaust each fight comes back to your discard pile.",
         [
             // ⚠ The engine builds no "card exhausted" context: a program written for one ran on EVERY card move, so
@@ -374,7 +374,7 @@ public static class EliteRelicRules
     private static CounterId TineUsed => new("pre_approved_antler_tine_used");
 
     public static StatusData PreApprovedAntlerTine => Rule(
-        AntlerTineId, "Pre-Approved Antler Tine",
+        AntlerTineId, "Antler Tine",
         "The first Safe-Conduct you spend each fight is not spent.",
         [
             // ⚠ Only a Safe-Conduct that is SPENT (loses a stack). The rule used to answer the first stack change of
@@ -408,7 +408,7 @@ public static class EliteRelicRules
     public static string MendedThreadId => "mended_thread";
 
     public static StatusData MendedThread => Rule(
-        MendedThreadId, "Mended Thread of the Grandmother",
+        MendedThreadId, "Mended Silk",
         "Every fight opens with 1 Safe-Conduct, and spending one gives 3 Block.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
@@ -439,7 +439,7 @@ public static class EliteRelicRules
     private static CounterId TollUsed => new("toll_stone_used");
 
     public static StatusData TollStoneWrongBank => Rule(
-        TollStoneId, "Toll-Stone from the Wrong Bank",
+        TollStoneId, "Toll Stone",
         "The first restitution you pay each fight also gives 6 Block.",
         [
             // ⚠ A Claim is laid on the ENEMY party that claims against you, never on you: under Bearer scope the
@@ -479,7 +479,7 @@ public static class EliteRelicRules
     public static string ThroatCoinId => "coin_left_in_the_throat";
 
     public static StatusData CoinLeftInTheThroat => Rule(
-        ThroatCoinId, "Coin Left in the Throat",
+        ThroatCoinId, "Throat Coin",
         "Every Claim laid on you leaves 2 Block behind.",
         [
             // ADAPTATION: the design's "gain 2 Gold" cannot be paid inside a fight — Gold is a RUN resource
@@ -496,7 +496,7 @@ public static class EliteRelicRules
     public static string ProperLineId => "head_of_the_line";
 
     public static StatusData TheProperLine => Rule(
-        ProperLineId, "The Head of the Line",
+        ProperLineId, "Notched Bark",
         "Play three cards in a turn and the line is kept: draw 2.",
         [
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
@@ -526,7 +526,7 @@ public static class EliteRelicRules
     private static CounterId CordRead => new("obsolete_boundary_cord_read");
 
     public static StatusData ObsoleteBoundaryCord => Rule(
-        BoundaryCordId, "Obsolete Boundary Cord",
+        BoundaryCordId, "Boundary Cord",
         "Every turn in which something on you lapsed of its own accord: 3 Block.",
         [
             // Fading is not an engine event in this port — it is a convention. Every status that sheds a
@@ -554,7 +554,7 @@ public static class EliteRelicRules
     public static string ThornId => "thorn_chosen_from_three";
 
     public static StatusData ThornChosenFromThree => Rule(
-        ThornId, "Thorn Chosen From Three",
+        ThornId, "Three Thorns",
         "At every opening hand, choose: 10 Block, a card and 1 Energy, or 6 damage to every enemy.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
@@ -637,7 +637,7 @@ public static class EliteRelicRules
     private static CounterId SealUsed => new("broken_granary_seal_used");
 
     public static StatusData BrokenGranarySeal => Rule(
-        GranarySealId, "Broken Granary Seal",
+        GranarySealId, "Granary Seal",
         "The first time each fight you strike an enemy that is behind Block, the seal breaks: 8 more damage.",
         [
             Trigger(new EffectProgram<DamageDealtTriggeredEffectContext>(
@@ -665,7 +665,7 @@ public static class EliteRelicRules
     private static CounterId RopePaid => new("cut_corvee_rope_paid");
 
     public static StatusData CutCorveeRope => Rule(
-        CorveeRopeId, "Cut Corvée Rope",
+        CorveeRopeId, "Cut Rope",
         "Every third Burdened surcharge you pay, the rope gives back: 1 Energy.",
         [
             Trigger(new EffectProgram<CardCostPaidTriggeredEffectContext>(
@@ -686,7 +686,7 @@ public static class EliteRelicRules
     private static CounterId ShearsUsed => new("overseers_linen_shears_used");
 
     public static StatusData OverseersLinenShears => Rule(
-        ShearsId, "Overseer's Linen Shears",
+        ShearsId, "Linen Shears",
         "The first thing that fades from you each fight is breath given back: heal 3 and 3 Block.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
@@ -722,7 +722,7 @@ public static class EliteRelicRules
     public static string RiddleId => "riddles_third_answer";
 
     public static StatusData RiddlesThirdAnswer => Rule(
-        RiddleId, "The Riddle's Third Answer",
+        RiddleId, "Riddle Tablet",
         "Every fight opens with 2 Ward Wax on you and 1 Seal on the enemy with the least health.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
@@ -742,7 +742,7 @@ public static class EliteRelicRules
     public static string WickId => "lamp_thiefs_wick";
 
     public static StatusData LampThiefsWick => Rule(
-        WickId, "The Lamp Thief's Wick",
+        WickId, "Stolen Wick",
         "When an enemy falls, 2 Block for every enemy still standing.",
         [
             // ⚠ The one who fell is the SOURCE here: the rule used to count the fallen enemy's enemies (you) and give
@@ -766,7 +766,7 @@ public static class EliteRelicRules
     private static CounterId DecanTurn => new("decan_star_table_turn");
 
     public static StatusData DecanStarTableChip => Rule(
-        DecanChipId, "Decan Star-Table Chip",
+        DecanChipId, "Star Table",
         "Every sixth turn, one affliction leaves you.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
@@ -784,7 +784,7 @@ public static class EliteRelicRules
     private static CounterId StepTurn => new("processional_step_turn");
 
     public static StatusData ProcessionalStepStone => Rule(
-        StepStoneId, "Processional Step-Stone",
+        StepStoneId, "Step Stone",
         "Every third turn, your first card costs nothing.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
@@ -804,7 +804,7 @@ public static class EliteRelicRules
     public static StatusData TheThirdEnding => new()
     {
         Id = ThirdEndingId,
-        NameKey = "The Third Ending",
+        NameKey = "Third Obituary",
         DescriptionKey = "The blow that would end you is struck through, once each fight. You stand at 8.",
         Polarity = StatusPolarity.Buff,
         StackingBehavior = StatusStackingBehavior.MergeWithExistingInstance,
