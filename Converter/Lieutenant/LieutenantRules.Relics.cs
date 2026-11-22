@@ -255,7 +255,10 @@ public static partial class LieutenantRules
                 AR.Set(AR.Self, marked, 0), AR.Set(AR.Self, ready, 0),
                 AR.If(AR.AtLeast(AR.Count(CombatantTargetSelectors.WithStatus(CombatantTargetSelectors.AllAliveCombatants,
                         new StatusDefinitionId(EpauletteTarget))), 1),
-                    AR.Hit(target, AR.Half(AR.Minus(AR.Counter(AR.Self, size), AR.Max(AR.C(0), AR.Stacks(AR.Self, Strength)))))),
+                    // Never below nothing: a blow cut down below the Strength it carried (Doubt, an Act IV ward) left
+                    // a negative half, and the engine refuses a negative hit (golden run 2026-11-22).
+                    AR.Hit(target, AR.Half(AR.Max(AR.C(0),
+                        AR.Minus(AR.Counter(AR.Self, size), AR.Max(AR.C(0), AR.Stacks(AR.Self, Strength))))))),
                 AR.Each(Obligations.Bearers(EpauletteTarget), AR.Remove(AR.It, EpauletteTarget))))),
             On(TriggerEvent.TurnEnded, TE.Set(TE.Self, ready, 0)),
         ]);
