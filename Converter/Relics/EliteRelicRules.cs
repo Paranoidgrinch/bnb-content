@@ -291,7 +291,7 @@ public static class EliteRelicRules
 
     public static StatusData StripOfCensoringInk => Rule(
         CensoringInkId, "Censor's Strip",
-        "Once each fight, the first blow that gets through is blacked out: 8 of it does not happen.",
+        "Every fight opens with 8 Block: the first blow is blacked out.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
@@ -377,31 +377,26 @@ public static class EliteRelicRules
         AntlerTineId, "Antler Tine",
         "The first Safe-Conduct you spend each fight is not spent.",
         [
-            // ⚠ Only a Safe-Conduct that is SPENT (loses a stack). The rule used to answer the first stack change of
-            // ANY status in the fight — a Doubt wearing off spent the tine and handed out a Safe-Conduct
-            // (playtest 2026-11-19, rule scan). The program is written for the stacks-change event it hears.
-            Trigger(new EffectProgram<StatusStacksChangedTriggeredEffectContext>(
-                new ConditionalEffectNode<StatusStacksChangedTriggeredEffectContext>(
-                    new AndExpression<StatusStacksChangedTriggeredEffectContext>(
-                        new AndExpression<StatusStacksChangedTriggeredEffectContext>(
-                            new TriggerEventStatusIsExpression<StatusStacksChangedTriggeredEffectContext>(
-                                new StatusDefinitionId(ActThree.SafeConductId)),
-                            new ComparisonExpression<StatusStacksChangedTriggeredEffectContext>(
-                                new EventAmountExpression<StatusStacksChangedTriggeredEffectContext>(),
-                                ComparisonOperator.Less,
-                                new ConstantExpression<StatusStacksChangedTriggeredEffectContext>(0))),
-                        new ComparisonExpression<StatusStacksChangedTriggeredEffectContext>(
-                            new CombatantCounterExpression<StatusStacksChangedTriggeredEffectContext>(Wearer(AntlerTineId), TineUsed),
-                            ComparisonOperator.Equal, new ConstantExpression<StatusStacksChangedTriggeredEffectContext>(0))),
-                    new CausalSequenceEffectNode<StatusStacksChangedTriggeredEffectContext>(
+            // ⚠ Only a Safe-Conduct that is SPENT. The rule used to answer the first stack change of ANY status
+            // (playtest 2026-11-19), and then a stack change of Safe-Conduct — which never comes: each Safe-Conduct
+            // is its own one-stack instance, so spending it REMOVES it (run 2026-11-22: the tine never paid). It
+            // now hears the refusal itself, and only one made by a Safe-Conduct on the wearer.
+            Trigger(new EffectProgram<StatusApplicationBlockedTriggeredEffectContext>(
+                new ConditionalEffectNode<StatusApplicationBlockedTriggeredEffectContext>(
+                    new AndExpression<StatusApplicationBlockedTriggeredEffectContext>(
+                        SpentSafeConduct(AntlerTineId),
+                        new ComparisonExpression<StatusApplicationBlockedTriggeredEffectContext>(
+                            new CombatantCounterExpression<StatusApplicationBlockedTriggeredEffectContext>(Wearer(AntlerTineId), TineUsed),
+                            ComparisonOperator.Equal, new ConstantExpression<StatusApplicationBlockedTriggeredEffectContext>(0))),
+                    new CausalSequenceEffectNode<StatusApplicationBlockedTriggeredEffectContext>(
                     [
-                        new SetCombatantCounterNode<StatusStacksChangedTriggeredEffectContext>(
-                            Wearer(AntlerTineId), TineUsed, new ConstantExpression<StatusStacksChangedTriggeredEffectContext>(1)),
-                        new ApplyStatusNode<StatusStacksChangedTriggeredEffectContext>(
+                        new SetCombatantCounterNode<StatusApplicationBlockedTriggeredEffectContext>(
+                            Wearer(AntlerTineId), TineUsed, new ConstantExpression<StatusApplicationBlockedTriggeredEffectContext>(1), relative: false),
+                        new ApplyStatusNode<StatusApplicationBlockedTriggeredEffectContext>(
                             Wearer(AntlerTineId), new StatusDefinitionId(ActThree.SafeConductId),
-                            new ConstantExpression<StatusStacksChangedTriggeredEffectContext>(1)),
+                            new ConstantExpression<StatusApplicationBlockedTriggeredEffectContext>(1)),
                     ]))),
-                nameof(TriggerEvent.StatusStacksChanged)),
+                nameof(TriggerEvent.StatusApplicationPrevented), StatusTriggerScope.Anywhere),
         ]);
 
     // The web mends. So does this, and the mending is worth something.
@@ -419,19 +414,14 @@ public static class EliteRelicRules
                         new ConstantExpression<CardsDrawnTriggeredEffectContext>(1)))),
                 nameof(TriggerEvent.CardsDrawn)),
             // ⚠ Only a Safe-Conduct SPENT: the rule used to pay 3 Block on every stack change of every status the
-            // wearer carried (playtest 2026-11-19, rule scan).
-            Trigger(new EffectProgram<StatusStacksChangedTriggeredEffectContext>(
-                new ConditionalEffectNode<StatusStacksChangedTriggeredEffectContext>(
-                    new AndExpression<StatusStacksChangedTriggeredEffectContext>(
-                        new TriggerEventStatusIsExpression<StatusStacksChangedTriggeredEffectContext>(
-                            new StatusDefinitionId(ActThree.SafeConductId)),
-                        new ComparisonExpression<StatusStacksChangedTriggeredEffectContext>(
-                            new EventAmountExpression<StatusStacksChangedTriggeredEffectContext>(),
-                            ComparisonOperator.Less,
-                            new ConstantExpression<StatusStacksChangedTriggeredEffectContext>(0))),
-                    new GainBlockNode<StatusStacksChangedTriggeredEffectContext>(
-                        Wearer(MendedThreadId), new ConstantExpression<StatusStacksChangedTriggeredEffectContext>(3)))),
-                nameof(TriggerEvent.StatusStacksChanged)),
+            // wearer carried (playtest 2026-11-19), then waited for a stack change Safe-Conduct never makes (it is
+            // removed when spent; see the Antler Tine). It hears the refusal itself.
+            Trigger(new EffectProgram<StatusApplicationBlockedTriggeredEffectContext>(
+                new ConditionalEffectNode<StatusApplicationBlockedTriggeredEffectContext>(
+                    SpentSafeConduct(MendedThreadId),
+                    new GainBlockNode<StatusApplicationBlockedTriggeredEffectContext>(
+                        Wearer(MendedThreadId), new ConstantExpression<StatusApplicationBlockedTriggeredEffectContext>(3)))),
+                nameof(TriggerEvent.StatusApplicationPrevented), StatusTriggerScope.Anywhere),
         ]);
 
     // A debt means something else on the far bank.
@@ -868,6 +858,12 @@ public static class EliteRelicRules
                 body),
         ]);
 
+    // A refusal made by a Safe-Conduct worn by the relic's wearer. In a refusal the SOURCE is the one who refused.
+    private static ICombatExpression<StatusApplicationBlockedTriggeredEffectContext, bool> SpentSafeConduct(string ruleId) =>
+        new AndExpression<StatusApplicationBlockedTriggeredEffectContext>(
+            new TriggerEventPreventerIsExpression<StatusApplicationBlockedTriggeredEffectContext>(new StatusDefinitionId(ActThree.SafeConductId)),
+            new TargetHasStatusExpression<StatusApplicationBlockedTriggeredEffectContext>(CombatantTargetSelectors.Source, new StatusDefinitionId(ruleId)));
+
     private static ICombatExpression<TContext, bool> IsStatus<TContext>(string statusId) where TContext : class =>
         new TriggerEventStatusIsExpression<TContext>(new StatusDefinitionId(statusId));
 
@@ -884,7 +880,9 @@ public static class EliteRelicRules
         Set<TContext>(latch, 1);
 
     private static IEffectNode<TContext> Set<TContext>(CounterId id, int value) where TContext : class =>
-        new SetCombatantCounterNode<TContext>(You, id, new ConstantExpression<TContext>(value));
+        // ⚠ Absolute: the node ADDS by default, so "set to 0" used to add 0 and no counter ever reset (run
+        // 2026-11-22: Gate Weight paid every turn after its first, Shutter Key never paid again).
+        new SetCombatantCounterNode<TContext>(You, id, new ConstantExpression<TContext>(value), relative: false);
 
     private static IEffectNode<TContext> Draw<TContext>(int cards) where TContext : class =>
         new DrawCardsNode<TContext>(You, new ConstantExpression<TContext>(cards));

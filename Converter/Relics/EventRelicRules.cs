@@ -57,7 +57,14 @@ public static class EventRelicRules
         "uncalled_ticket_rule", "Uncalled Ticket",
         "A card you never got to play is called first next turn.",
         [
+            // ⚠ Only a turn that ends with a card in hand spends the ticket, and the card goes on TOP of the draw
+            // pile (run 2026-11-22: an empty-hand turn end used it up, and the card went to the bottom).
             Trigger(new EffectProgram<TurnEndedTriggeredEffectContext>(
+                new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(
+                    new ComparisonExpression<TurnEndedTriggeredEffectContext>(
+                        new CombatantZoneCardCountExpression<TurnEndedTriggeredEffectContext>(
+                            CombatantTargetSelectors.Source, CardZone.Hand),
+                        ComparisonOperator.Greater, new ConstantExpression<TurnEndedTriggeredEffectContext>(0)),
                 Once<TurnEndedTriggeredEffectContext>("uncalled_ticket",
                     new ForEachCardInZoneNode<TurnEndedTriggeredEffectContext>(
                         CombatantTargetSelectors.Source, CardZone.Hand,
@@ -66,13 +73,13 @@ public static class EventRelicRules
                             new MoveCardToZoneNode<TurnEndedTriggeredEffectContext>(
                                 CombatantTargetSelectors.Source,
                                 new IteratedCardExpression<TurnEndedTriggeredEffectContext>(),
-                                CardZone.DrawPile),
+                                CardZone.DrawPile, placement: ZonePlacement.Top),
                             new ApplyStatusNode<TurnEndedTriggeredEffectContext>(
                                 CombatantTargetSelectors.Source,
                                 new StatusDefinitionId("uncalled_ticket_boon"),
                                 new ConstantExpression<TurnEndedTriggeredEffectContext>(1)),
                         ]),
-                        takeFirst: 1))),
+                        takeFirst: 1)))),
                 nameof(TriggerEvent.TurnEnded)),
         ]);
 

@@ -244,20 +244,16 @@ public static partial class BossRelicRules
             markFilter: PremiseDiscountMark);
 
     // The Warden's two: one card held back in hand, and returned free the turn after.
-    private static IEffectNode<TContext> TakeIntoCustody<TContext>() where TContext : class =>
-        new ForEachCardInZoneNode<TContext>(
-            Self, CardZone.Hand,
-            new CausalSequenceEffectNode<TContext>(
-            [
-                new MarkCardInstanceNode<TContext>(
-                    Self, new IteratedCardExpression<TContext>(), CustodyMark),
-                new MarkCardInstanceNode<TContext>(
-                    Self, new IteratedCardExpression<TContext>(), StandardCombatIds.RetainedCardMark),
-            ]),
-            takeFirst: 1);
+    //
+    // ⚠ Both halves answer the TURN's draw only. They used to answer every draw: a card that draws (First Orders)
+    // released the card just taken (free at once) and took another, and the retain mark outlived custody, so two
+    // and three cards stayed in hand turn after turn (run 2026-11-22). A latch stamped with the round lets each
+    // run once a round; the release goes first, and the card it lets go is not taken straight back.
+    private static readonly TagId FreedMark = new("custody_freed");
 
-    private static StatusTriggerData ReleaseFromCustody() =>
-        Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
+    private static IEffectNode<CardsDrawnTriggeredEffectContext> ReleaseFromCustody(string latch) =>
+        new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
+            new ClaimLatchExpression<CardsDrawnTriggeredEffectContext>(Self, new CounterId(latch), new RoundNumberExpression<CardsDrawnTriggeredEffectContext>()),
             new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
                 Self, CardZone.Hand,
                 new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
@@ -268,15 +264,62 @@ public static partial class BossRelicRules
                         StandardCombatIds.CardCostDeltaCounter,
                         new NegateExpression<CardsDrawnTriggeredEffectContext>(
                             new CardInstanceBaseCostExpression<CardsDrawnTriggeredEffectContext>(
-                                new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(),
-                                StandardCombatIds.EnergyResource)),
+                                new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), StandardCombatIds.EnergyResource)),
                         relative: false),
+                    new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), CustodyMark, remove: true),
                     new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(
-                        Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(),
-                        CustodyMark, remove: true),
+                        Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), StandardCombatIds.RetainedCardMark, remove: true),
+                    new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), FreedMark),
                 ]),
-                markFilter: CustodyMark)),
-            nameof(TriggerEvent.CardsDrawn));
+                markFilter: CustodyMark));
+
+    // The first non-Junk card in hand that was not just let go is taken into custody (held, retained).
+    private static IEffectNode<CardsDrawnTriggeredEffectContext> TakeIntoCustody() =>
+        new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+        [
+            new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
+                Self, CardZone.Hand,
+                new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
+                    new AndExpression<CardsDrawnTriggeredEffectContext>(
+                        new AndExpression<CardsDrawnTriggeredEffectContext>(
+                            new NotExpression<CardsDrawnTriggeredEffectContext>(new CardInstanceHasMarkExpression<CardsDrawnTriggeredEffectContext>(
+                                new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), FreedMark)),
+                            new NotExpression<CardsDrawnTriggeredEffectContext>(new CardInstanceHasTagExpression<CardsDrawnTriggeredEffectContext>(
+                                new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), new TagId(CardAuthoring.JunkTag)))),
+                        new ClaimLatchExpression<CardsDrawnTriggeredEffectContext>(
+                            Self, new CounterId("custody_taken_round"), new RoundNumberExpression<CardsDrawnTriggeredEffectContext>())),
+                    new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+                    [
+                        new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), CustodyMark),
+                        new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(
+                            Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), StandardCombatIds.RetainedCardMark),
+                    ]))),
+            Unfreeze(),
+        ]);
+
+    private static IEffectNode<CardsDrawnTriggeredEffectContext> Unfreeze() =>
+        new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
+            Self, CardZone.Hand,
+            new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), FreedMark, remove: true),
+            markFilter: FreedMark);
+
+    // A card in custody that is played anyway is out of custody: its marks go with it into the discard pile
+    // otherwise, and come back retained the next time it is drawn.
+    private static StatusTriggerData PlayedOutOfCustody() =>
+        Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
+            new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
+                new CardInstanceHasMarkExpression<CardPlayedTriggeredEffectContext>(
+                    new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(), CustodyMark),
+                new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
+                [
+                    new MarkCardInstanceNode<CardPlayedTriggeredEffectContext>(
+                        Self, new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(),
+                        CustodyMark, remove: true),
+                    new MarkCardInstanceNode<CardPlayedTriggeredEffectContext>(
+                        Self, new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(),
+                        StandardCombatIds.RetainedCardMark, remove: true),
+                ]))),
+            nameof(TriggerEvent.CardPlayed));
 
     private static ICardInstanceExpression<TContext> InCustody<TContext>() where TContext : class =>
         new FirstMarkedCardInOwnerZoneExpression<TContext>(Self, CardZone.Hand, CustodyMark);
@@ -477,8 +520,22 @@ public static partial class BossRelicRules
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 RecordHand<CardsDrawnTriggeredEffectContext>()), nameof(TriggerEvent.CardsDrawn)),
+            // ⚠ The card being played is still in the hand when its play is heard, so it is taken off the count
+            // (run 2026-11-22: the last card played left an empty hand and still paid 4 Block). Junk was never
+            // counted, so a Junk card played takes nothing off.
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
-                RecordHand<CardPlayedTriggeredEffectContext>()), nameof(TriggerEvent.CardPlayed)),
+                new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
+                    new TriggerEventSourceCardHasTagExpression<CardPlayedTriggeredEffectContext>(new TagId(CardAuthoring.JunkTag)),
+                    RecordHand<CardPlayedTriggeredEffectContext>(),
+                    new SetCombatantCounterNode<CardPlayedTriggeredEffectContext>(
+                        Self, Backlog,
+                        new MaxExpression<CardPlayedTriggeredEffectContext>(
+                            new ConstantExpression<CardPlayedTriggeredEffectContext>(0),
+                            new SubtractExpression<CardPlayedTriggeredEffectContext>(
+                                NonJunkInHand<CardPlayedTriggeredEffectContext>(),
+                                new ConstantExpression<CardPlayedTriggeredEffectContext>(1))),
+                        relative: false))),
+                nameof(TriggerEvent.CardPlayed)),
             Trigger(new EffectProgram<TurnEndedTriggeredEffectContext>(
                 new GainBlockNode<TurnEndedTriggeredEffectContext>(
                     Self,
@@ -955,9 +1012,11 @@ public static partial class BossRelicRules
             // Counterseal), so the candidate goes into custody at the DRAW — and is let go again the moment
             // the turn turns out to be a busy one, which is the condition the design states.
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
-                new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
-                    HoldsACard<CardsDrawnTriggeredEffectContext>(),
-                    TakeIntoCustody<CardsDrawnTriggeredEffectContext>())),
+                new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+                [
+                    ReleaseFromCustody("custody_release_round"),
+                    TakeIntoCustody(),
+                ])),
                 nameof(TriggerEvent.CardsDrawn)),
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
                 new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
@@ -967,7 +1026,7 @@ public static partial class BossRelicRules
                         new ConstantExpression<CardPlayedTriggeredEffectContext>(3)),
                     ReleaseCustody<CardPlayedTriggeredEffectContext>())),
                 nameof(TriggerEvent.CardPlayed)),
-            ReleaseFromCustody(),
+            PlayedOutOfCustody(),
         ]);
 
     // "After opening draw choose 1 non-Junk card and Seal it; turn 2 return it to hand costing 0 that turn."
@@ -975,7 +1034,10 @@ public static partial class BossRelicRules
         "master_release_key", "Master Release Key",
         "On the first turn, one card of your choice is held back — and comes back free.",
         [
-            Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
+            Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+            [
+                ReleaseFromCustody("master_key_release_round"),
+                Unfreeze(),
                 new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
                     new AndExpression<CardsDrawnTriggeredEffectContext>(
                         Counter<CardsDrawnTriggeredEffectContext>(KeyUsed, ComparisonOperator.Equal, 0),
@@ -991,9 +1053,10 @@ public static partial class BossRelicRules
                             Self, InCustody<CardsDrawnTriggeredEffectContext>(),
                             StandardCombatIds.RetainedCardMark),
                         SetCounter<CardsDrawnTriggeredEffectContext>(KeyUsed, 1),
-                    ]))),
+                    ])),
+            ])),
                 nameof(TriggerEvent.CardsDrawn)),
-            ReleaseFromCustody(),
+            PlayedOutOfCustody(),
         ]);
 
     // "After normal draw mark a random playable base-cost-1+ non-Junk card as Evidence: cost −1 that turn and
