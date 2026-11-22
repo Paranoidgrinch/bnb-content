@@ -220,11 +220,9 @@ public static class ActThreeEvents
             + "hand than you would have.",
             [
                 new ApplyRunDamageRunEffect(6),
-                // ⚠ Left as it was (event audit 2026-11-20): an opening that DRAWS reaches only the first of the fights it
-                // is promised for — the copy queued for the next fight draws nothing (engine, not understood yet). The
-                // second fight's card comes from ShelterAgain, a fresh opening, so the two fights are paid exactly.
-                Openings.ForFights(Openings.EventFights, new CombatNodeModel("drawCards", "source", CombatAmountSpec.FromConst(1))),
-                Install(ActThreeEventPrograms.ShelterAgain),
+                // "The next two": exactly two fights. (Until 2026-11-22 a save taken inside a fight dropped the rest of a
+                // multi-fight opening, so this leaned on a second copy, ShelterAgain — still registered for old saves.)
+                Openings.ForFights(2, new CombatNodeModel("drawCards", "source", CombatAmountSpec.FromConst(1))),
             ]));
 
     // ── 10 · Earliest Stage 6 ─────────────────────────────────────────────────────────────────────────────
@@ -283,8 +281,8 @@ public static class ActThreeEvents
             + "pass.",
             [
                 new ChangeMaxHealthRunEffect(-4),
-                Openings.ForFights(Openings.EventFights, Applies(ActThree.SafeConductId)),
-                Install(ActThreeEventPrograms.RoadStarAgain),
+                // "The next two": exactly two fights (RoadStarAgain stays registered for old saves).
+                Openings.ForFights(2, Applies(ActThree.SafeConductId)),
             ]),
         Branch("root_star", "Read the Root Star.",
             "Two procedures come out of it better, and one of them is kept warm afterwards.",

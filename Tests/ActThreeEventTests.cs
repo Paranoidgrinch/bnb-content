@@ -118,6 +118,10 @@ public class ActThreeEventTests
         installed.Add(ActThreeEventPrograms.GarnishedReward);
         installed.Add(ActThreeEventPrograms.ExtraCardReward);
         installed.Add(ActThreeEventPrograms.RareCardReward);
+        // …and the two second halves nothing installs any more, kept registered so a save that still carries one
+        // loads (the two-fight openings last two fights on their own since 2026-11-22).
+        installed.Add(ActThreeEventPrograms.ShelterAgain);
+        installed.Add(ActThreeEventPrograms.RoadStarAgain);
 
         var road = Game.Programs!.Keys.Where(k => k.StartsWith("act_three_", StringComparison.Ordinal));
         Assert.Equal(road.OrderBy(k => k), installed.OrderBy(k => k));
