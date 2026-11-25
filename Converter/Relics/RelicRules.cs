@@ -771,18 +771,45 @@ public static class RelicRules
                 nameof(TriggerEvent.CardMovedToZone)),
         ]);
 
-    // "At the end of your turn, each card you Retain costs 1 less until it is played." The hand at the turn's
-    // end is exactly what was retained. A card kept turn after turn grows cheaper each time.
+    // "At the end of your turn, each card you Retain costs 1 less until it is played." The rule runs before the
+    // hand is discarded, so it picks out the cards that will STAY: a card whose text says Retain (RetainTag), a
+    // copy marked to be kept, or the whole hand under the Oilcloth Wrap. (Run review 2026-11-25: it priced every
+    // card left in hand, the ones about to be discarded too, and they reached the next draw for free.)
+    private static readonly TagId RemembranceKept = new("remembrance_string_kept");
+
     public static readonly StatusData RemembranceString = Rule("remembrance_string", "Remembrance String",
         "What you keep becomes easier to do.",
         [
-            Trigger(Model<TurnEndedTriggeredEffectContext>(
-                CombatNodeModel.ForEachCard(CardAuthoring.You, CardZone.Hand,
-                    new CombatNodeModel("setCardInstanceMarkCounter", CardAuthoring.You, CombatAmountSpec.FromConst(-1),
-                        Card: new CombatCardSpec("iterated"),
-                        CounterId: StandardCombatIds.CardCostDeltaCounter.value, Relative: true))),
+            Trigger(new EffectProgram<TurnEndedTriggeredEffectContext>(RememberTheKept()),
                 nameof(TriggerEvent.TurnEnded)),
         ]);
+
+    private static IEffectNode<TurnEndedTriggeredEffectContext> RememberTheKept()
+    {
+        var me = CombatantTargetSelectors.Source;
+        var it = new IteratedCardExpression<TurnEndedTriggeredEffectContext>();
+        IEffectNode<TurnEndedTriggeredEffectContext> Keep() =>
+            new MarkCardInstanceNode<TurnEndedTriggeredEffectContext>(me, it, RemembranceKept);
+        return new CausalSequenceEffectNode<TurnEndedTriggeredEffectContext>(
+        [
+            new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(
+                new TargetHasStatusExpression<TurnEndedTriggeredEffectContext>(me, new StatusDefinitionId("oilcloth_wrap")),
+                new ForEachCardInZoneNode<TurnEndedTriggeredEffectContext>(me, CardZone.Hand, Keep())),
+            new ForEachCardInZoneNode<TurnEndedTriggeredEffectContext>(me, CardZone.Hand, Keep(),
+                tagFilter: new TagId(CardAuthoring.RetainTag)),
+            new ForEachCardInZoneNode<TurnEndedTriggeredEffectContext>(me, CardZone.Hand, Keep(),
+                markFilter: StandardCombatIds.RetainedCardMark),
+            new ForEachCardInZoneNode<TurnEndedTriggeredEffectContext>(me, CardZone.Hand,
+                new CausalSequenceEffectNode<TurnEndedTriggeredEffectContext>(
+                [
+                    new SetCardInstanceMarkCounterNode<TurnEndedTriggeredEffectContext>(me, it,
+                        StandardCombatIds.CardCostDeltaCounter, new ConstantExpression<TurnEndedTriggeredEffectContext>(-1),
+                        relative: true),
+                    new MarkCardInstanceNode<TurnEndedTriggeredEffectContext>(me, it, RemembranceKept, remove: true),
+                ]),
+                markFilter: RemembranceKept),
+        ]);
+    }
 
     // Ember Box and Charnel Ledger are markers: Held Energy (HeldEnergy) and the Unread rule (GeneralPoolRules)
     // look for them.
