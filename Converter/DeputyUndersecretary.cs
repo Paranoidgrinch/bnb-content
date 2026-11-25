@@ -25,6 +25,7 @@ public static class DeputyUndersecretary
     public const string FileDefectiveId = "file_defective_filing";
     public const string FilingNotedId = "filing_noted";          // once-per-turn latch, on the player
     public const string ReviewCardId = "file_the_request";
+    public const string EnemyId = "deputy_undersecretary";
 
     public static CounterId OpenMattersCounter => new("open_matters");
     public static CounterId MatterIndexCounter => new("matter_index");
@@ -124,7 +125,7 @@ public static class DeputyUndersecretary
     {
         Id = ReviewCardId,
         NameKey = "File the Request",
-        DescriptionKey = "Resolve the Request for Additional Review.",
+        DescriptionKey = "Retain. Resolve the Request for Additional Review.",
         Costs = [new ResourceCost(StandardCombatIds.EnergyResource, 1)],
         Tags = [new TagId("form"), new TagId("matter")],
         Program = new EffectProgram<CardPlayContext>(
@@ -143,8 +144,17 @@ public static class DeputyUndersecretary
                         new ConstantExpression<CardPlayContext>(-1), relative: true),
                 }))),
         PlayedCardDestinationZone = CardZone.ExhaustPile,
+        // It stays in hand for as long as the review is open: the Matter gives two turns, and the card used to be
+        // exhausted after the first (run review 2026-11-25). The Desk burns it when the review lapses.
+        RetainInHandOnTurnEnd = true,
         TurnEndHandDestinationZone = CardZone.ExhaustPile,
     };
+
+    // The review's card leaves with the review: lapsed, or the Desk closed.
+    private static IEffectNode<T> BurnReviewCards<T>(ICombatantTargetSelector player) where T : class =>
+        new ForEachCardInZoneNode<T>(player, CardZone.Hand,
+            new MoveCardToZoneNode<T>(player, new IteratedCardExpression<T>(), CardZone.ExhaustPile),
+            definitionFilter: new CardDefinitionId(ReviewCardId));
 
     public static IReadOnlyList<EncounterTriggerData> Triggers() =>
     [
@@ -338,11 +348,15 @@ public static class DeputyUndersecretary
 
         IEffectNode<TurnEndedTriggeredEffectContext> Judge(Matter matter)
         {
-            var overdue = new SequenceEffectNode<TurnEndedTriggeredEffectContext>(new IEffectNode<TurnEndedTriggeredEffectContext>[]
-            {
+            IEffectNode<TurnEndedTriggeredEffectContext>[] burn = matter.Resolved is null
+                ? [BurnReviewCards<TurnEndedTriggeredEffectContext>(player)]
+                : [];
+            var overdue = new SequenceEffectNode<TurnEndedTriggeredEffectContext>(
+            [
                 Close(matter),
                 Bank(matter.Backlog),
-            });
+                .. burn,
+            ]);
 
             // Due 1 → this tick makes it Overdue; anything higher simply moves one closer.
             var tick = new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(
@@ -540,6 +554,7 @@ public static class DeputyUndersecretary
                         new SetCombatantCounterNode<TurnEndedTriggeredEffectContext>(
                             applicant, OpenMattersCounter,
                             new ConstantExpression<TurnEndedTriggeredEffectContext>(0), relative: false),
+                        BurnReviewCards<TurnEndedTriggeredEffectContext>(applicant),
                     ])),
                 // Phase II: the Unanswered Complaint guards its author. It is granted at the Deputy's turn END
                 // because Block is CLEARED at a combatant's turn start, after that turn's triggers have run —
@@ -574,8 +589,8 @@ public static class DeputyUndersecretary
         {
             Id = DeputyId,
             NameKey = "The Deputy Undersecretary",
-            DescriptionKey = "Each turn it gives you a task (2 turns to do it). Unfinished tasks become Backlog; at 4 it takes "
-+ "over and gains Block.",
+            DescriptionKey = "Each turn it files up to two tasks, 2 turns each. Unfinished tasks become Backlog; at 4 Backlog or "
++ "58 HP it takes over.",
             Polarity = StatusPolarity.Neutral,
             StackingBehavior = StatusStackingBehavior.MergeWithExistingInstance,
             UsesStacks = false,
@@ -619,11 +634,19 @@ public static class DeputyUndersecretary
             new DealDamageNode<EnemyActionContext>(player,
                 new MinExpression<EnemyActionContext>(
                     new AddExpression<EnemyActionContext>(
-                        new ConstantExpression<EnemyActionContext>(14),
+                        new ConstantExpression<EnemyActionContext>(OutstandingBase),
                         new MultiplyExpression<EnemyActionContext>(
-                            outstanding, new ConstantExpression<EnemyActionContext>(2))),
-                    new ConstantExpression<EnemyActionContext>(20))));
+                            outstanding, new ConstantExpression<EnemyActionContext>(OutstandingPerFile))),
+                    new ConstantExpression<EnemyActionContext>(OutstandingCap))));
     }
+
+    private const int OutstandingBase = 14, OutstandingPerFile = 2, OutstandingCap = 20;
+
+    // Its telegraph says the formula (run review 2026-11-25: the intent showed no number and hit for 26). Written
+    // as "dmg +N per … (max +M)" so ActTuning scales the label with the program.
+    public static string? Label(string intentId) => intentId == "everything_outstanding"
+        ? $"Everything Outstanding · {OutstandingBase} dmg +{OutstandingPerFile} per File (max +{OutstandingCap - OutstandingBase})"
+        : null;
 
     private static StatusData Stacked(
         string id, string name, string? description, StatusPolarity polarity = StatusPolarity.Neutral) => new()
