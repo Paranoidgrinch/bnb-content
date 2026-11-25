@@ -526,8 +526,19 @@ public static class Obligations
                 StatusTriggerScope.Anywhere));
 
         // Down: a Kill Challenge is kept; any other has lost its target (§2.4), which is not a failure. A counted
-        // one is left to the close of the action, which knows whether the downing hit reached the count.
-        if (!Counted(challenge.Kind))
+        // one is judged on the fallen body a beat late, once the killing hit has been counted on it — the close of
+        // the action never hears a fallen bearer (run review 2026-11-25: the killing Deed never paid).
+        if (Counted(challenge.Kind))
+        {
+            var fallen = CombatantTargetSelectors.FirstTarget(CombatantTargetSelectors.SourceIncludingDowned);
+            triggers.Add(On(TriggerEvent.Downed, new CausalSequenceEffectNode<CombatantDownedTriggeredEffectContext>(
+            [
+                new NoOpEffectNode<CombatantDownedTriggeredEffectContext>(),
+                DN.If(DN.Is(DN.Counter(fallen, Armed(id)), 1), Judge<CombatantDownedTriggeredEffectContext>(challenge, fallen),
+                    Ended<CombatantDownedTriggeredEffectContext>(challenge, fallen, ChallengeLost)),
+            ])));
+        }
+        else
         {
             // The body just downed (wrapped as one body, as the fallen bearer always was).
             var downed = CombatantTargetSelectors.FirstTarget(CombatantTargetSelectors.SourceIncludingDowned);
@@ -545,7 +556,13 @@ public static class Obligations
 
     // A Deed hit of hers on the bearer, once armed — counted, never judged here (see above).
     private static IEffectNode<DamageReceivedTriggeredEffectContext> Count(ChallengeSpec challenge) =>
-        D.If(D.And(D.CardTagged(Cards.CardAuthoring.DeedTag), D.Wears(D.Self, Command)), CountOn(challenge, D.Event));
+        D.If(D.And(D.CardTagged(Cards.CardAuthoring.DeedTag), D.Wears(D.Self, Command)), CountOn(challenge, StruckBearer));
+
+    // The enemy the Deed hit — even when that hit downed it: the killing blow still counts toward the Challenge,
+    // and the close of the action judges it on the fallen bearer (run review 2026-11-25: a Challenge whose target
+    // died to the Deed that met it never paid).
+    private static readonly ICombatantTargetSelector StruckBearer =
+        CombatantTargetSelectors.FirstTarget(CombatantTargetSelectors.EventTargetIncludingDowned);
 
     // Witness: a Deed of hers that strikes an enemy without this Challenge counts on the Challenge's bearer, as if
     // it had struck there. (With copies on every enemy there is nobody without it, so "the bearer" is one body.)
@@ -574,7 +591,10 @@ public static class Obligations
         return D.If(D.Is(D.Counter(bearer, Armed(id)), 1), count);
     }
 
-    private static IEffectNode<ActionResolvedTriggeredEffectContext> JudgeCount(ChallengeSpec challenge, ICombatantTargetSelector bearer)
+    private static IEffectNode<ActionResolvedTriggeredEffectContext> JudgeCount(ChallengeSpec challenge, ICombatantTargetSelector bearer) =>
+        Judge<ActionResolvedTriggeredEffectContext>(challenge, bearer);
+
+    private static IEffectNode<T> Judge<T>(ChallengeSpec challenge, ICombatantTargetSelector bearer) where T : class
     {
         var id = challenge.Id;
         var need = challenge.Kind switch
@@ -584,15 +604,15 @@ public static class Obligations
             ChallengeKind.BigHit or ChallengeKind.HitByNextTurn => 1,
             _ => challenge.N,
         };
-        return AR.Seq(
+        return N<T>.Seq(
             // One played Deed that struck it is one, however many hits it made.
             challenge.Kind == ChallengeKind.DistinctDeeds
-                ? AR.If(AR.Is(AR.Counter(bearer, Struck(id)), 1),
-                    AR.Seq(AR.Add(bearer, Progress(id), AR.C(1)), AR.Set(bearer, Struck(id), 0)))
-                : AR.Nothing,
-            AR.If(AR.AtLeast(AR.Counter(bearer, Progress(id)), need),
-                Won<ActionResolvedTriggeredEffectContext>(challenge, bearer),
-                AR.If(AR.Not(AR.Alive(bearer)), Ended<ActionResolvedTriggeredEffectContext>(challenge, bearer, ChallengeLost))));
+                ? N<T>.If(N<T>.Is(N<T>.Counter(bearer, Struck(id)), 1),
+                    N<T>.Seq(N<T>.Add(bearer, Progress(id), N<T>.C(1)), N<T>.Set(bearer, Struck(id), 0)))
+                : N<T>.Nothing,
+            N<T>.If(N<T>.AtLeast(N<T>.Counter(bearer, Progress(id)), need),
+                Won<T>(challenge, bearer),
+                N<T>.If(N<T>.Not(N<T>.Alive(bearer)), Ended<T>(challenge, bearer, ChallengeLost))));
     }
 
     // A deadline, unless Remand has forgiven one.

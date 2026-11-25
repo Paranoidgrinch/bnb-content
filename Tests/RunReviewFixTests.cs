@@ -243,4 +243,23 @@ public class RunReviewFixTests
         Assert.Equal(1, FightProbe.StacksOf(Him(), DeputyUndersecretary.ExecutiveId));
         play.Dispose();
     }
+
+    // ── Run review 2026-11-25 ─────────────────────────────────────────────────────────────────────────────
+
+    // "Hit it with a Deed before it acts": the Deed that kills it has hit it. (A counted Challenge was judged on the
+    // fallen bearer, but the killing hit was never counted on it, so it was lost.)
+    [Fact]
+    public void A_challenge_is_kept_by_the_deed_that_kills_its_target()
+    {
+        var probe = FightProbe.RosterAgainstHero("lt_two", 9, [],
+            (RelicBench.Biter, RelicBench.BiteIntent, 5), (LieutenantTests.Quiet, LieutenantTests.QuietIntent, null));
+        var (play, session, _) = FightProbe.Start(probe, Five("lt_new_stripes", Cut), character: Converter.Lieutenant.LieutenantCharacter.Id);
+        var biter = LieutenantTests.Now(play).State.Combatants.First(c => c.DefinitionId.value == RelicBench.Biter).Id;
+        LieutenantTests.Play(play, session, "lt_new_stripes", biter, 0);
+        LieutenantTests.Play(play, session, Cut, biter, null);
+        Assert.Null(session.Error);
+        Assert.False(LieutenantTests.Body(play, biter).IsAlive);
+        Assert.Equal(2, LieutenantTests.Stacks(LieutenantTests.Hero(play), Converter.Lieutenant.LieutenantKeywords.Strength));
+        play.Dispose();
+    }
 }
