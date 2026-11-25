@@ -143,10 +143,10 @@ public static class GeneralPoolRules
         return new EffectProgram<CardMovedToZoneTriggeredEffectContext>(
             new SequenceEffectNode<CardMovedToZoneTriggeredEffectContext>(
             [
-                // Unread: thrown away from the hand by an effect, not played — twice with the Charnel Ledger.
+                // Unread: taken out of the hand by an effect, not played — twice with the Charnel Ledger.
                 new ConditionalEffectNode<CardMovedToZoneTriggeredEffectContext>(
                     new AndExpression<CardMovedToZoneTriggeredEffectContext>(
-                        Unplayed<CardMovedToZoneTriggeredEffectContext>(),
+                        MovedOutUnplayed<CardMovedToZoneTriggeredEffectContext>(),
                         new CardInstanceHasTagExpression<CardMovedToZoneTriggeredEffectContext>(
                             card, new TagId(GeneralPoolShapes.UnreadTag))),
                     new SequenceEffectNode<CardMovedToZoneTriggeredEffectContext>(
@@ -204,6 +204,22 @@ public static class GeneralPoolRules
                 new OrExpression<TContext>(
                     new TriggerEventCardZoneExpression<TContext>(CardZone.DiscardPile),
                     new TriggerEventCardZoneExpression<TContext>(CardZone.ExhaustPile)),
+                new NotExpression<TContext>(
+                    new ComparisonExpression<TContext>(
+                        new CardInstanceMarkCounterExpression<TContext>(card, PlayedOn),
+                        ComparisonOperator.Equal, new RoundNumberExpression<TContext>()))));
+    }
+
+    // UNREAD (user, 2026-11-25): any pile counts, not only discard and exhaust — a card an effect puts from the hand
+    // back on the draw pile was not read either. Still never the hand's discard at the turn's end: that raises
+    // HandDiscarded, not CardMovedToZone, so it never reaches this. A played card carries this round's stamp.
+    internal static ICombatExpression<TContext, bool> MovedOutUnplayed<TContext>() where TContext : class
+    {
+        var card = new TriggerEventCardInstanceExpression<TContext>();
+        return new AndExpression<TContext>(
+            new TriggerEventCardZoneExpression<TContext>(CardZone.Hand, from: true),
+            new AndExpression<TContext>(
+                new NotExpression<TContext>(new TriggerEventCardZoneExpression<TContext>(CardZone.Hand)),
                 new NotExpression<TContext>(
                     new ComparisonExpression<TContext>(
                         new CardInstanceMarkCounterExpression<TContext>(card, PlayedOn),

@@ -88,7 +88,7 @@ public static class Compendium
             "Makes a character take a quarter more damage from attacks. One stack wears off at the end of its turn.",
             "An enemy with 2 Liable is hit for 12: it takes 15, and stays Liable through its next turn as well."),
         new("unread", "Unread",
-            "\"Unread:\" happens when a card effect discards or exhausts the card from your hand. Discarding your hand at the end of the turn does not count.",
+            "\"Unread:\" happens when a card effect moves the card from your hand to any pile: discard, exhausted or draw pile. Discarding your hand at the end of the turn does not count.",
             "Scattered Notes discards Spiteful Draft: its Unread deals 7 damage to a random enemy.",
             Concept: true),
         new("pledge", "Pledge",

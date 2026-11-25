@@ -75,7 +75,7 @@ public static class GeneralPoolShapes
 
     // ── Unread ──────────────────────────────────────────────────────────────────────────────────────────────
     //
-    // "Unread:" happens when a CARD EFFECT discards or exhausts the card from your hand — never at the end of
+    // "Unread:" happens when a CARD EFFECT moves the card from your hand to any pile (2026-11-25: draw pile too) — never at the end of
     // the turn (decision 2026-11-08, like Madness). The card carries this tag; the rule that hears the move
     // lives on the Applicant (GeneralPoolRules) and looks the effect up by the card's own id tag.
     public const string UnreadTag = "unread";

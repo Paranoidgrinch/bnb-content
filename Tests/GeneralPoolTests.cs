@@ -174,6 +174,20 @@ public class GeneralPoolTests
         play.Dispose();
     }
 
+    // Any pile counts (user, 2026-11-25): a card put back on the draw pile by another card was not read either.
+    [Fact]
+    public void Unread_fires_when_a_card_puts_it_back_on_the_draw_pile()
+    {
+        var (play, session, enemy) = Fight(9, "borrowed_candle", "spiteful_draft", Filler, Filler, Filler);
+        var health = Enemy(play, enemy).Health.Current;
+
+        Play(play, session, "borrowed_candle", enemy);
+        Pick(play, session, "spiteful_draft");
+        Assert.Equal("spiteful_draft", Zone(play, CardZone.DrawPile)[0].DefinitionId.value);
+        Assert.Equal(health - 7, Enemy(play, enemy).Health.Current);
+        play.Dispose();
+    }
+
     // A copy played in an earlier round is no longer "played": thrown away later, its Unread still fires.
     [Fact]
     public void Unread_fires_for_a_card_that_was_played_in_an_earlier_round()
