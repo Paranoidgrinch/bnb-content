@@ -551,7 +551,9 @@ public static class ActTwo
 
     private static CounterId LastCostCounter => new("alphabet_last_cost");
     private static CounterId LearnedCostCounter => new("alphabet_learned_cost");
-    private static CounterId CitedThisDrawCounter => new("alphabet_cited");
+    // The round in which a card was last cited (one a turn), and whether any price has been learned yet.
+    private static CounterId CitedThisDrawCounter => new("alphabet_cited_round");
+    private static CounterId LearnedAnyCounter => new("alphabet_learned_any");
 
     // ── E5 Second-Person Entry: the Back-Reference (CONTENT_REVIEW 2026-11-08) ──────────────────────────────
     //
@@ -570,12 +572,16 @@ public static class ActTwo
             "After your draw it cites a card in your discard pile. A Requisition Slip (1 Energy) takes it back into "
             + "your hand; leave it and the card is exhausted, and the Entry gains 4 Block per Energy it cost.",
             [
-                Watch("TurnEnded", new EffectProgram<TurnEndedTriggeredEffectContext>(
+                // The Entry's OWN turn end (bearer scope): heard on every turn end, it also raised "0 Block" on the
+                // player's (run review 2026-11-25), and would have handed the player the Entry's Block had the
+                // debt been written first.
+                new StatusTriggerData("TurnEnded", JsonSerializer.SerializeToElement(new EffectProgram<TurnEndedTriggeredEffectContext>(
                     E<TurnEndedTriggeredEffectContext>.Seq(
                         E<TurnEndedTriggeredEffectContext>.Block(E<TurnEndedTriggeredEffectContext>.Self,
                             E<TurnEndedTriggeredEffectContext>.Counter(Opponent, EntryOwedBlockCounter)),
                         E<TurnEndedTriggeredEffectContext>.Set(Opponent, EntryOwedBlockCounter,
-                            E<TurnEndedTriggeredEffectContext>.C(0))))),
+                            E<TurnEndedTriggeredEffectContext>.C(0)))),
+                    CombatJson.CreateOptions<TurnEndedTriggeredEffectContext>())),
             ]);
 
     public static IReadOnlyList<EncounterTriggerData> EntryTriggers()
@@ -730,6 +736,8 @@ public static class ActTwo
                         [
                             SetOnWearer<CardPlayedTriggeredEffectContext>(
                                 LearnedCostCounter, PlayedCost<CardPlayedTriggeredEffectContext>()),
+                            SetOnWearer<CardPlayedTriggeredEffectContext>(
+                                LearnedAnyCounter, new ConstantExpression<CardPlayedTriggeredEffectContext>(1)),
                             // Knowing a price sharpens its teeth (user, 2026-11-03): +3 on its attacks from now on.
                             // On the Alphabet itself: in this hook `Source` is the player who played.
                             new ForEachTargetEffectNode<CardPlayedTriggeredEffectContext>(
@@ -751,19 +759,20 @@ public static class ActTwo
     }
 
     public const string LearnedBiteId = "learned_bite";
+    public const int LearnedBiteDamage = 3;
 
     private static StatusData LearnedBite() => new()
     {
         Id = LearnedBiteId,
         NameKey = "Learned Bite",
-        DescriptionKey = "It has learned a price: its attacks deal 3 more.",
+        DescriptionKey = $"It has learned a price: its attacks deal {LearnedBiteDamage} more. Learning again adds nothing.",
         Polarity = StatusPolarity.Buff,
         StackingBehavior = StatusStackingBehavior.MergeWithExistingInstance,
         UsesStacks = false,
         Tags = [],
         PassiveModifiers =
         [
-            new PassiveModifierData(PassiveModifierPipeline.DamageDealt, PassiveModifierOperation.AddFlat, 3,
+            new PassiveModifierData(PassiveModifierPipeline.DamageDealt, PassiveModifierOperation.AddFlat, LearnedBiteDamage,
                 RestrictDamageKind: DamageKind.Direct),
         ],
         Triggers = [],
@@ -775,23 +784,29 @@ public static class ActTwo
             "A card of the price the alphabet learned is cited.",
             cite: new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
             [
-                new SetCombatantCounterNode<CardsDrawnTriggeredEffectContext>(
-                    OnlyWearer, CitedThisDrawCounter,
-                    new ConstantExpression<CardsDrawnTriggeredEffectContext>(0), relative: false),
                 new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
                     CombatantTargetSelectors.Source, CardZone.Hand,
                     new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
                         new AndExpression<CardsDrawnTriggeredEffectContext>(
-                            new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
-                                IteratedCost<CardsDrawnTriggeredEffectContext>(),
-                                ComparisonOperator.Equal,
-                                new CombatantCounterExpression<CardsDrawnTriggeredEffectContext>(
-                                    OnlyWearer, LearnedCostCounter)),
+                            // Nothing is cited before a price has been learned (the learned cost reads 0 until
+                            // then, which a 0-cost card matched: run review 2026-11-25) …
                             new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
                                 new CombatantCounterExpression<CardsDrawnTriggeredEffectContext>(
-                                    OnlyWearer, CitedThisDrawCounter),
+                                    OnlyWearer, LearnedAnyCounter),
                                 ComparisonOperator.Equal,
-                                new ConstantExpression<CardsDrawnTriggeredEffectContext>(0))),
+                                new ConstantExpression<CardsDrawnTriggeredEffectContext>(1)),
+                            new AndExpression<CardsDrawnTriggeredEffectContext>(
+                                new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
+                                    IteratedCost<CardsDrawnTriggeredEffectContext>(),
+                                    ComparisonOperator.Equal,
+                                    new CombatantCounterExpression<CardsDrawnTriggeredEffectContext>(
+                                        OnlyWearer, LearnedCostCounter)),
+                                // … and one card a turn: a card that draws mid-turn does not have a second one cited.
+                                new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
+                                    new CombatantCounterExpression<CardsDrawnTriggeredEffectContext>(
+                                        OnlyWearer, CitedThisDrawCounter),
+                                    ComparisonOperator.NotEqual,
+                                    new RoundNumberExpression<CardsDrawnTriggeredEffectContext>()))),
                         new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
                         [
                             new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(
@@ -800,7 +815,7 @@ public static class ActTwo
                                 new TagId(AlphabetReferenceMark)),
                             new SetCombatantCounterNode<CardsDrawnTriggeredEffectContext>(
                                 OnlyWearer, CitedThisDrawCounter,
-                                new ConstantExpression<CardsDrawnTriggeredEffectContext>(1), relative: false),
+                                new RoundNumberExpression<CardsDrawnTriggeredEffectContext>(), relative: false),
                         ]))),
             ]));
 

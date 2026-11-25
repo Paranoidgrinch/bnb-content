@@ -35,7 +35,7 @@ public static class RuleTexts
 
             // ── Act I bosses and the appellate stairs ──────────────────────────────────────────────────────
             ["the_deputy"] = (null,
-                "Each turn it gives you a task (2 turns to do it). Unfinished tasks become Backlog; at 4 it takes over and gains Block."),
+                "Each turn it files up to two tasks, 2 turns each. Unfinished tasks become Backlog; at 4 Backlog or 58 HP it takes over."),
             ["appointment_due_first"] = (null, "Counts down each turn. At 0 it hits you for 7."),
             ["appointment_due_second"] = (null, "Counts down each turn. At 0 it hits you for 10."),
             ["appointment_due_final"] = (null, "Counts down each turn. At 0 it hits you for 15."),
@@ -56,13 +56,13 @@ public static class RuleTexts
 
             // ── Act II standard bodies (content cut 2026-10-29: every law readable on its enemy) ───────────
             ["brass_maw_delinquency"] = (null, "At 2 Overdue owed to it, it collects them: 7 damage, and its next attack deals 8 more (max +16)."),
-            ["return_parcel"] = (null, "Its next attack deals 5 more per Parcel, then the Parcels are spent."),
+            ["return_parcel"] = (null, $"Its next attack deals {ActTwo.ReturnParcelDamage} more per Parcel, then the Parcels are spent."),
             ["ouroboros_delinquency"] = (null, "At 2 Overdue owed to it, it collects them: 7 damage and 6 Block. Then it files 1 new Overdue at once."),
             ["mnemonic_chain_collect"] = (null, "Leave the remembered card unplayed when it comes back: 1 Overdue, owed to the Chain."),
             ["remembered_volume_rule"] = (null, "The first card you play at the Chain is remembered. Back in hand it costs 1 more; play it and the Chain takes 8."),
             ["second_person_reference"] = (null, "Cites a card in your discard. A Requisition Slip (1 Energy) returns it; else it is exhausted and the Entry gains 4 Block per cost."),
             ["orphan_citation_reference"] = (null, "After your draw, take one of your top 3 draw-pile cards into your hand: play it this turn, or owe 1 Overdue."),
-            ["learned_letter"] = (null, "Play two cards of the same cost in a row and it learns that cost."),
+            ["learned_letter"] = (null, "Play two cards of the same printed cost in a row and it learns that cost; a later pair teaches it anew."),
             ["fanged_alphabet_reference"] = (null, "Each turn it cites a card of the cost it learned. Play it, or owe it 1 Overdue."),
             ["blank_certificate_reference"] = (null, "Each turn it cites a card. Play it, or owe the Certificate 1 Overdue."),
             ["certification_required"] = (null, "Unless you played its cited card this turn, its first death leaves it at 35 HP instead."),
