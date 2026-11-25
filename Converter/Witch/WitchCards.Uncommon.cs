@@ -282,7 +282,7 @@ public static partial class WitchCards
     // ── shapes ────────────────────────────────────────────────────────────────────────────────────────────
 
     private static CombatNodeModel Temper(int damage, int more) =>
-        Seq(Damage(damage), If(new CombatConditionSpec("intends", Target, Id: nameof(IntentKind.Attack)), Damage(more)));
+        If(new CombatConditionSpec("intends", Target, Id: nameof(IntentKind.Attack)), Damage(damage + more), Damage(damage));
 
     // Grows with every turn it has waited (WitchRules' Habits count it), at most three; playing it starts again.
     private static CombatNodeModel Sleeve(int damage, int per) =>

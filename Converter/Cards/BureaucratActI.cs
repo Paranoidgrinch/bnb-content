@@ -310,7 +310,7 @@ public static class BureaucratActI
     private static readonly BnbCard BlankWarrant = new(
         "blank_warrant", "Blank Warrant", DeedTag, 2,
         "Deal 18 damage. If the target has no Paperwork, Doubt, or Seal, deal 5 additional damage.",
-        Seq(Damage(18), If(Unmarked(), Damage(5))),
+        If(Unmarked(), Damage(23), Damage(18)),
         Rarity: "rare");
 
     private static readonly BnbCard StayOfExecution = new(
@@ -483,7 +483,7 @@ public static class BureaucratActI
 
         BlankWarrant, BlankWarrant.Upgraded(
             "Deal 27 damage. If the target has no Paperwork, Doubt, or Seal, deal 7 additional damage.",
-            Seq(Damage(27), If(Unmarked(), Damage(7)))),
+            If(Unmarked(), Damage(34), Damage(27))),
 
         StayOfExecution, StayOfExecution.Upgraded(
             "Choose an enemy with Paperwork. Its Paperwork does not trigger at the end of its next turn. " +

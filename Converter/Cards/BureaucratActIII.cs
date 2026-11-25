@@ -215,12 +215,12 @@ public static class BureaucratActIII
 
     // "Enemies that attacked during the previous enemy turn take N additional damage." Who attacked is
     // remembered on each enemy by the marker every encounter carries (BureaucratHistory.Attacked).
+    // One blow to each enemy; an attacker's is the heavier one (the extra used to be a second hit, so Strength
+    // and on-hit effects counted twice on it).
     private static CombatNodeModel Testimony(int damage, int extra) =>
-        Seq(
-            Damage(damage, AllEnemies),
-            new CombatNodeModel("forEachTarget",
-                SelectorKey: "enemiesWithStatus", SelectorStatusId: BureaucratHistory.AttackedLastRound,
-                Children: [Damage(extra, "iterationTarget")]));
+        new("forEachTarget", SelectorKey: AllEnemies,
+            Children: [If(HasStacks(BureaucratHistory.AttackedLastRound, on: "iterationTarget"),
+                Damage(damage + extra, "iterationTarget"), Damage(damage, "iterationTarget"))]);
 
     // "Plus N for each time this enemy has attacked this combat, at most 4." The tally is kept by the same
     // marker; a counter on the enemy, so it is per enemy.
