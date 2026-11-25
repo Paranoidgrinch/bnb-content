@@ -74,8 +74,16 @@ public static class EncounterPassives
         var player = CombatantTargetSelectors.Source;
 
         var mark = new ForEachTargetEffectNode<CardsDrawnTriggeredEffectContext>(
-            // Only while a Cart is on the field to store the goods in.
+            // Only while a Cart is on the field to store the goods in …
             CombatantTargetSelectors.AllEnemiesOfSourceWithStatus(new StatusDefinitionId(PassiveStatuses.LockCartId)),
+            // … and while the Lantern that seals them stands (run review 2026-11-25: a fallen Lantern kept sealing).
+            new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
+                new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
+                    new CountTargetsExpression<CardsDrawnTriggeredEffectContext>(
+                        CombatantTargetSelectors.AllEnemiesOfSourceWithStatus(
+                            new StatusDefinitionId(PassiveStatuses.InventoryLanternId))),
+                    ComparisonOperator.Greater,
+                    new ConstantExpression<CardsDrawnTriggeredEffectContext>(0)),
             new SequenceEffectNode<CardsDrawnTriggeredEffectContext>(new IEffectNode<CardsDrawnTriggeredEffectContext>[]
             {
                 new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(
@@ -85,7 +93,7 @@ public static class EncounterPassives
                 new ApplyStatusNode<CardsDrawnTriggeredEffectContext>(
                     player, new StatusDefinitionId(PassiveStatuses.InventoryPendingId),
                     new ConstantExpression<CardsDrawnTriggeredEffectContext>(1)),
-            }));
+            })));
 
         var program = new EffectProgram<CardsDrawnTriggeredEffectContext>(
             new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
@@ -128,8 +136,20 @@ public static class EncounterPassives
                         player, new StatusDefinitionId(PassiveStatuses.ApplicantId)),
                     ComparisonOperator.Greater,
                     new ConstantExpression<TurnStartedTriggeredEffectContext>(0)),
-                new RemoveStatusNode<TurnStartedTriggeredEffectContext>(
-                    player, new StatusDefinitionId(PassiveStatuses.InventoryPendingId))));
+                new SequenceEffectNode<TurnStartedTriggeredEffectContext>(
+                [
+                    new RemoveStatusNode<TurnStartedTriggeredEffectContext>(
+                        player, new StatusDefinitionId(PassiveStatuses.InventoryPendingId)),
+                    // A seal lasts the turn it was set: last turn's seals come off wherever the cards went, so the
+                    // Cart takes only the card sealed THIS turn (run review 2026-11-25: old seals stayed for good).
+                    .. new[] { CardZone.Hand, CardZone.DrawPile, CardZone.DiscardPile }.Select(zone =>
+                        (IEffectNode<TurnStartedTriggeredEffectContext>)new ForEachCardInZoneNode<TurnStartedTriggeredEffectContext>(
+                            player, zone,
+                            new MarkCardInstanceNode<TurnStartedTriggeredEffectContext>(
+                                player, new IteratedCardExpression<TurnStartedTriggeredEffectContext>(),
+                                PassiveStatuses.InventoriedMark, remove: true),
+                            markFilter: PassiveStatuses.InventoriedMark)),
+                ])));
 
         return new EncounterTriggerData("TurnStarted",
             JsonSerializer.SerializeToElement(program, CombatJson.CreateOptions<TurnStartedTriggeredEffectContext>()));
