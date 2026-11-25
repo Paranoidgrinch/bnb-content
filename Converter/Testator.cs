@@ -42,7 +42,7 @@ public static class Testator
     [
         Rewriting(),
         ActTwo.Delinquency(DelinquencyId, "Probate Fees",
-            "At 2 Overdue owed to the Testator, it collects them: 7 damage."),
+            "Owed 2 Overdue, the Testator collects them at the start of its turn: 7 damage."),
         Marker(HeirsId, "Testament: To My Heirs",
             $"If it dies now, every other enemy gains {HeirsStrength} Strength and {HeirsBlock} Block."),
         Marker(ClaimantId, "Testament: To the Claimant",

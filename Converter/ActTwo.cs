@@ -27,7 +27,7 @@ public static class ActTwo
     // nobody ever collected, so a citation left unanswered cost nothing at all.
     public const string ArchiveCollectionId = "archive_collection";
     public static StatusData ArchiveCollection() =>
-        Delinquency(ArchiveCollectionId, "Collects What Is Owed", "At 2 Overdue owed to it, it collects them: 7 damage.");
+        Delinquency(ArchiveCollectionId, "Collects What Is Owed", "Owed 2 Overdue, it collects them at the start of its turn: 7 damage.");
 
     // One stack per filing, each its own instance carrying its own source. Merging would collapse the whole
     // point: the threshold is "2 from the same source", and merged stacks remember only the last source.
@@ -35,7 +35,7 @@ public static class ActTwo
     {
         Id = OverdueId,
         NameKey = "Overdue",
-        DescriptionKey = "A debt owed to whoever filed it. At 2 from one source, that source collects them: 7 damage.",
+        DescriptionKey = "A debt owed to whoever filed it. Owe one source 2 and it collects them at the start of its turn: 7 damage.",
         Polarity = StatusPolarity.Debuff,
         StackingBehavior = StatusStackingBehavior.CreateSeparateInstance,
         UsesStacks = true,
