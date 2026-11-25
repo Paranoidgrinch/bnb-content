@@ -2,7 +2,7 @@
   {
     "id": "paperwork",
     "name": "Paperwork",
-    "description": "At the end of the enemy turn, this character loses HP equal to its Paperwork. This ignores Block.",
+    "description": "At the end of its turn, this character loses HP equal to its Paperwork. This ignores Block.",
     "stacking": "intensity",
     "trigger": "enemy_turn_end",
     "is_negative": true,
@@ -14,7 +14,7 @@
   {
     "id": "doubt",
     "name": "Doubt",
-    "description": "The next attack made by this character deals 25% less damage. One stack is removed when this triggers.",
+    "description": "This character deals 25% less damage. Each of its actions that deals damage spends one stack.",
     "stacking": "intensity",
     "trigger": "before_owner_attack",
     "is_negative": true,

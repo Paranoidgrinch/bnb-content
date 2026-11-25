@@ -164,8 +164,9 @@ public class ActFourBossRelicTests
     [Fact]
     public void The_pyramidion_repeats_the_sixth_card()
     {
-        // Read against the same six plays made without the relic on: the difference is one whole extra card.
-        Assert.Equal(6, SixCards(withRelic: true) - SixCards(withRelic: false));
+        // Read against the same six plays made without the relic on: the sixth hits twice as hard — one whole
+        // extra card. (The Doubt the enemy files softens the repeat with the card: one action, run review 2026-11-25.)
+        Assert.Equal(2 * SixCards(withRelic: false), SixCards(withRelic: true));
     }
 
     [Fact]
@@ -356,6 +357,7 @@ public class ActFourBossRelicTests
             Play(play, session, Deed, target);
         play.CombatDriver!.EndTurn();
         Assert.Null(session.Error);
+        health = Enemy(play, target).Health.Current;
         Play(play, session, Deed, target);   // the sixth of the fight
 
         var dealt = health - Enemy(play, target).Health.Current;
