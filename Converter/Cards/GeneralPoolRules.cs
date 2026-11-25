@@ -108,10 +108,28 @@ public static class GeneralPoolRules
             nameof(TriggerEvent.CardPlayed)),
 
         Trigger(Moved(), nameof(TriggerEvent.CardMovedToZone)),
+        Trigger(FleetingDiscarded(), nameof(TriggerEvent.CardMovedToZone)),
         Trigger(Model<CardsDrawnTriggeredEffectContext>(PriceEffigies()), nameof(TriggerEvent.CardsDrawn)),
         Trigger(Model<TurnEndedTriggeredEffectContext>(TurnEnds()), nameof(TriggerEvent.TurnEnded)),
         Trigger(Model<TurnStartedTriggeredEffectContext>(SalamanderReturns()), nameof(TriggerEvent.TurnStarted)),
     ];
+
+    // A card that is gone when played and gone at the turn's end (FleetingTag: a Return Slip, a Borrowed Hour, a
+    // Frog's Fare) is gone, too, when an effect throws it from the hand: exhausted rather than left in the discard
+    // pile, where the next shuffle dealt it again (run review 2026-11-25).
+    private static EffectProgram<CardMovedToZoneTriggeredEffectContext> FleetingDiscarded()
+    {
+        var card = new TriggerEventCardInstanceExpression<CardMovedToZoneTriggeredEffectContext>();
+        return new EffectProgram<CardMovedToZoneTriggeredEffectContext>(
+            new ConditionalEffectNode<CardMovedToZoneTriggeredEffectContext>(
+                new AndExpression<CardMovedToZoneTriggeredEffectContext>(
+                    new AndExpression<CardMovedToZoneTriggeredEffectContext>(
+                        new TriggerEventCardZoneExpression<CardMovedToZoneTriggeredEffectContext>(CardZone.Hand, from: true),
+                        new TriggerEventCardZoneExpression<CardMovedToZoneTriggeredEffectContext>(CardZone.DiscardPile)),
+                    new CardInstanceHasTagExpression<CardMovedToZoneTriggeredEffectContext>(
+                        card, new TagId(CardAuthoring.FleetingTag))),
+                new MoveCardToZoneNode<CardMovedToZoneTriggeredEffectContext>(You, card, CardZone.ExhaustPile)));
+    }
 
     // Every card that has an "Unread:", with what it does.
     private static IReadOnlyList<(string CardId, CombatNodeModel Effect)> Unreads() =>

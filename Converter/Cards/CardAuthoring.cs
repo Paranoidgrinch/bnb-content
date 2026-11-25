@@ -31,6 +31,25 @@ public static class CardAuthoring
     // The engine exhausts a played card carrying this tag.
     public const string ExhaustTag = "exhaust";
 
+    // Stamped on every card whose definition keeps it in hand at the turn's end ("Retain."), so a rule can tell
+    // the cards that stay from the ones about to be discarded — the engine flag itself is not readable.
+    public const string RetainTag = "retained_by_text";
+
+    // Stamped on every card that is gone both when played and at the turn's end — the cards a fight, an enemy or
+    // a god lays in the hand. An effect that discards one exhausts it instead (GeneralPoolRules), so it never
+    // reaches the discard pile and the next shuffle.
+    public const string FleetingTag = "fleeting";
+
+    public static IReadOnlyList<CardData> MarkFleeting(IReadOnlyList<CardData> cards) =>
+    [
+        .. cards.Select(card =>
+            card.PlayedCardDestinationZone == CardZone.ExhaustPile
+            && card.TurnEndHandDestinationZone == CardZone.ExhaustPile
+            && card.Tags.All(t => t.value != FleetingTag)
+                ? card with { Tags = [.. card.Tags, new TagId(FleetingTag)] }
+                : card),
+    ];
+
     // The engine refuses to play a card carrying this tag — Red Tape's whole identity.
     public static readonly string UnplayableTag = StandardCombatIds.UnplayableTag.value;
 
@@ -80,7 +99,7 @@ public static class CardAuthoring
             // so the cards a player has never seen before were the ones that explained themselves least.
             DescriptionKey = RulesText,
             Costs = Cost == 0 ? [] : [new ResourceCost(Energy, Cost)],
-            Tags = AllTags.Distinct().Select(t => new TagId(t)).ToArray(),
+            Tags = (RetainInHand ? [.. AllTags, RetainTag] : AllTags).Distinct().Select(t => new TagId(t)).ToArray(),
             PlayedCardDestinationZone = AllTags.Contains(ExhaustTag) ? CardZone.ExhaustPile : Destination,
             RetainInHandOnTurnEnd = RetainInHand,
             QueueOnPlay = Queued,
