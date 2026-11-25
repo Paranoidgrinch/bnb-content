@@ -131,7 +131,8 @@ public static class EliteRelics
         // no combat effect can reach it.
         Elite(EliteRelicRules.ThroatCoinId, "Throat Coin", "green_docket_elite_great_toll_frog",
             "Every Claim laid on you leaves 2 Block behind, and every victory leaves 10 Gold.",
-            runPrograms: [AfterEveryVictory(Gold(10))],
+            pickup: [FreshFromThisFight(EliteRelicRules.ThroatCoinId)],
+            runPrograms: AfterEveryVictoryHeld(EliteRelicRules.ThroatCoinId, Gold(10)),
             combatRule: EliteRelicRules.CoinLeftInTheThroat),
 
         Elite(EliteRelicRules.ProperLineId, "Notched Bark",
@@ -173,12 +174,14 @@ public static class EliteRelics
         // The two new elites of the content cut (2026-10-30) pay out between fights.
         Elite("a_ring_put_back", "Returned Ring", "labyrinth_elite_curse_of_the_opened_tomb",
             "What you did not keep keeps paying: every victory leaves 15 Gold.",
-            runPrograms: [AfterEveryVictory(Gold(15))]),
+            pickup: [FreshFromThisFight("a_ring_put_back")],
+            runPrograms: AfterEveryVictoryHeld("a_ring_put_back", Gold(15))),
 
         Elite("heart_lighter_than_the_feather", "Light Heart",
             "labyrinth_elite_ammit_devourer_of_the_unworthy",
             "Not devoured: every victory heals 4.",
-            runPrograms: [AfterEveryVictory(Heal(4))]),
+            pickup: [FreshFromThisFight("heart_lighter_than_the_feather")],
+            runPrograms: AfterEveryVictoryHeld("heart_lighter_than_the_feather", Heal(4))),
 
         Elite(EliteRelicRules.ShearsId, "Linen Shears",
             "labyrinth_elite_mummified_overseer_of_the_linen_house",
@@ -233,7 +236,7 @@ public static class EliteRelics
         Mimic(ToothId(grade), $"Tooth From the False Lid {Roman(grade)}", grade.ToString(),
             // The grade's numbers are on the relic since the sharpening pass (2026-10-21): the relic list showed
             // only the story, and four grades read as four identical relics.
-            $"The first blow of every fight glances off the tooth: {ToothGuard(grade)}. It comes with {what}.",
+            $"Every fight opens behind the tooth: {ToothGuard(grade)}. It comes with {what}.",
             pickup: [.. Enumerable.Range(1, grade - 1).Select(lesser =>
                 (IRunEffectRequest)new RemoveRelicRunEffect(new RelicId(ToothId(lesser))))],
             combatRule: grade switch

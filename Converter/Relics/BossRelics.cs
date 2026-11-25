@@ -134,13 +134,11 @@ public static class BossRelics
         // The only one of the thirty with no rule inside the fight: it is paid out after it.
         Boss("closure_writ", "Closure Writ", AuditorOfReturnedLives,
             "After winning a combat, heal a quarter of the health you are missing, up to 10.",
-            runPrograms:
-            [
-                AfterEveryVictory(new ComputedHealRunEffect(
-                    RunExpr.Min(
-                        RunExpr.Const(10),
-                        RunExpr.Divide(RunExpr.MissingHealth, RunExpr.Const(4))))),
-            ]),
+            pickup: [FreshFromThisFight("closure_writ")],
+            runPrograms: AfterEveryVictoryHeld("closure_writ", new ComputedHealRunEffect(
+                RunExpr.Min(
+                    RunExpr.Const(10),
+                    RunExpr.Divide(RunExpr.MissingHealth, RunExpr.Const(4)))))),
 
         Boss("premise_slip", "Premise Slip", GrandCrossReference,
             "Your first card each turn is a premise: cards of other types cost 1 less until you follow it, and following it in kind gains 6 Block.",
@@ -255,7 +253,8 @@ public static class BossRelics
         // The one relic here with nothing to say inside a fight: what it does happens after one.
         Boss("granary_reserve_seal", "Granary Reserve Seal", LadyOfTheBlackGranaries,
             "Every fight you win puts 15 HP back.",
-            runPrograms: [AfterEveryVictory(Heal(15))]),
+            pickup: [FreshFromThisFight("granary_reserve_seal")],
+            runPrograms: AfterEveryVictoryHeld("granary_reserve_seal", Heal(15))),
         Boss("ration_seal", "Ration Seal", LadyOfTheBlackGranaries,
             "The fourth real card of a turn is free and draws you another. A turn that never gets there ends "
             + "in 10 Block.",

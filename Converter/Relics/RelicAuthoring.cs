@@ -143,6 +143,23 @@ public static class RelicAuthoring
         RunPrograms.When<CombatResolvedRunEvent>(
             new EventBoolValueExpression(RunEventFields.CombatVictory), effects);
 
+    // "Every victory pays" for a relic that can be WON: the reward is taken before the fight's CombatResolved is
+    // heard, so the plain program paid for the very victory that granted the relic (run review 2026-11-25: the
+    // Throat Coin's +10 Gold off the Frog that gave it). The pickup marks the relic new (FreshFromThisFight), the
+    // next room clears the mark, and a victory pays only without it.
+    public static RunFlagId FreshFlag(string relicId) => new($"{relicId}.fresh");
+
+    public static IRunEffectRequest FreshFromThisFight(string relicId) => new SetFlagRunEffect(FreshFlag(relicId), true);
+
+    public static ITriggeredRunEffectDefinition[] AfterEveryVictoryHeld(string relicId, params IRunEffectRequest[] effects) =>
+    [
+        RunPrograms.On<NodeEnteredRunEvent>([new SetFlagRunEffect(FreshFlag(relicId), false)]),
+        RunPrograms.When<CombatResolvedRunEvent>(
+            RunExpr.And(new EventBoolValueExpression(RunEventFields.CombatVictory),
+                RunExpr.Not(RunExpr.Flag(FreshFlag(relicId)))),
+            effects),
+    ];
+
     public static ITriggeredRunEffectDefinition OnPurchase(params IRunEffectRequest[] effects) =>
         RunPrograms.On<ShopItemPurchasedRunEvent>(effects);
 

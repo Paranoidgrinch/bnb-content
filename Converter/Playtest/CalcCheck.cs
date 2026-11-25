@@ -254,6 +254,10 @@ public static class CalcCheck
             if (hits.Success)
                 printed = int.Parse(hits.Groups[1].Value, CultureInfo.InvariantCulture)
                     * int.Parse(hits.Groups[2].Value, CultureInfo.InvariantCulture);
+            var each = Regex.Match(intent.Label, @"(\d+) dmg ×(\d+)");
+            if (each.Success)
+                printed = int.Parse(each.Groups[1].Value, CultureInfo.InvariantCulture)
+                    * int.Parse(each.Groups[2].Value, CultureInfo.InvariantCulture);
             if (printed == 0 && blow.Amount == 0)
                 continue;
             tally.ChipsChecked++;

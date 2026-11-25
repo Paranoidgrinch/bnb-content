@@ -43,13 +43,23 @@ public static class EnemyMapper
         {
             Id = ActionId(enemy.Id, intent.Id),
             NameKey = intent.Name,
-            Intent = new ActionIntent(RawIntentPrograms.LabelFor(enemy.Id, intent.Id) ?? Label(intent), Kind(where, intent.IntentType)),
+            Intent = new ActionIntent(LabelOverrides.GetValueOrDefault(ActionId(enemy.Id, intent.Id))
+                ?? RawIntentPrograms.LabelFor(enemy.Id, intent.Id) ?? Label(intent),
+                Kind(where, intent.IntentType)),
             // A handful of elite intents are authored as raw programs (a parameterised selector the curated
             // model has no key for); everything else is built from the effect DSL.
             Program = RawIntentPrograms.For(enemy.Id, intent.Id)
                 ?? CombatProgramModel.Build<EnemyActionContext>(program),
         };
     }
+
+    // Moves whose program is written in code (not the source DSL) and hits for something the DSL label cannot say.
+    // The Queen counts her line: 12, and 4 more for each Bearer standing (ActThreeEliteQueen) — the source's flat 24
+    // was the full line, shown even with every Bearer down (run review 2026-11-25).
+    private static readonly Dictionary<string, string> LabelOverrides = new(StringComparer.Ordinal)
+    {
+        ["ant_queen_of_the_proper_line.count_the_proper_order"] = "Count the Proper Order · 12 dmg +4 per standing Bearer",
+    };
 
     // The telegraph: the intent name plus a plain-language summary of what it DOES, so the player can
     // read the meaning (not just a flavor name). "Bite with Reservation · 7 dmg", "File Complaint ·
@@ -62,8 +72,13 @@ public static class EnemyMapper
         effects.AddRange(intent.Effects ?? intent.Actions ?? []);
 
         var parts = new List<string>();
-        var damage = effects.Where(e => e.Type == "deal_damage").Sum(e => e.Amount ?? 0);
-        if (damage > 0)
+        var hits = effects.Where(e => e.Type == "deal_damage").Select(e => e.Amount ?? 0).ToList();
+        var damage = hits.Sum();
+        // A blow struck several times says so — "13 dmg ×2", not "26 dmg": Block, Thorns and Open Guard meet each
+        // hit on its own (run review 2026-11-25: the Old Web's Needle-Leg Courtesy read as one blow of 26).
+        if (hits.Count > 1 && hits.Distinct().Count() == 1 && hits[0] > 0)
+            parts.Add($"{hits[0]} dmg ×{hits.Count}");
+        else if (damage > 0)
             parts.Add($"{damage} dmg");
         foreach (var effect in effects)
         {

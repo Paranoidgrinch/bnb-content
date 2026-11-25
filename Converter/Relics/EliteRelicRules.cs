@@ -245,14 +245,22 @@ public static class EliteRelicRules
         BellLipId, "Bell Shard",
         "The first Overdue filed against you each fight: 10 Block and a card.",
         [
+            // ⚠ The latch is the WEARER's (the event's target, who took the Overdue). On "You" (= Source, the enemy
+            // that filed it) every creditor had a latch of its own, and the lip paid once per creditor (run review
+            // 2026-11-25: twice against the Jar and the Ouroboros).
             Trigger(new EffectProgram<StatusAppliedTriggeredEffectContext>(
                 new ConditionalEffectNode<StatusAppliedTriggeredEffectContext>(
                     new AndExpression<StatusAppliedTriggeredEffectContext>(
-                        Unspent<StatusAppliedTriggeredEffectContext>(BellUsed),
+                        new ComparisonExpression<StatusAppliedTriggeredEffectContext>(
+                            new CombatantCounterExpression<StatusAppliedTriggeredEffectContext>(
+                                CombatantTargetSelectors.EventTarget, BellUsed),
+                            ComparisonOperator.Equal, new ConstantExpression<StatusAppliedTriggeredEffectContext>(0)),
                         IsStatus<StatusAppliedTriggeredEffectContext>(ActTwo.OverdueId)),
                     new CausalSequenceEffectNode<StatusAppliedTriggeredEffectContext>(
                     [
-                        Spend<StatusAppliedTriggeredEffectContext>(BellUsed),
+                        new SetCombatantCounterNode<StatusAppliedTriggeredEffectContext>(
+                            CombatantTargetSelectors.EventTarget, BellUsed,
+                            new ConstantExpression<StatusAppliedTriggeredEffectContext>(1), relative: false),
                         new GainBlockNode<StatusAppliedTriggeredEffectContext>(
                             CombatantTargetSelectors.EventTarget,
                             new ConstantExpression<StatusAppliedTriggeredEffectContext>(10)),
@@ -815,11 +823,13 @@ public static class EliteRelicRules
 
     public static string ToothId(int grade) => $"tooth_from_the_false_lid_{grade}";
 
+    // It pays at the opening hand of every fight (the round-1 draw), not on the first blow: the text says so since
+    // the run review of 2026-11-25.
     private static StatusData Tooth(int grade, int block, int heal) => Rule(
         ToothId(grade), $"Tooth From the False Lid {Roman(grade)}",
         heal > 0
-            ? $"The first blow of every fight glances off the tooth: {block} Block, and heal {heal}."
-            : $"The first blow of every fight glances off the tooth: {block} Block.",
+            ? $"Every fight opens behind the tooth: {block} Block, and heal {heal}."
+            : $"Every fight opens behind the tooth: {block} Block.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(

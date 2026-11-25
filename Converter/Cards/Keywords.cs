@@ -194,13 +194,40 @@ public static class Keywords
             Trigger(TurnEnded(ActFour.Fade<TurnEndedTriggeredEffectContext>(CombatantTargetSelectors.Source, Liable))),
         ]);
 
+    // Run review 2026-11-25. ① The quarter comes off the FINISHED blow: Strength, Claims and every other bonus are
+    // added first. At the shared priority the fold went by status id, so "doubt" came before "strength" (Strength
+    // escaped it) but after "claim". ② The stack is spent when the action is over, so every hit of one attack is
+    // softened alike; spent on the first hit's trigger, it lapsed between the hits of a three-hit card. ③ Damage
+    // outside any action (a rule's own blow at a turn's start) is softened too and spends nothing; the text says so.
+    //
+    // The action's end (ActionResolved) and its first hit's trigger come in either order: a hit the program queued
+    // last is heard after the action has closed. So whichever of the two comes second pays: the first hit leaves
+    // DoubtOwed for the action's end, and an action's end that finds nothing owed yet leaves DoubtLate for the hit.
+    public const int DoubtPriority = 500;
+    private static readonly CounterId DoubtOwed = new("doubt_owed");
+    private static readonly CounterId DoubtLate = new("doubt_late");
+
+    private static IEffectNode<TContext> SetOn<TContext>(CounterId counter, int value) where TContext : class =>
+        new SetCombatantCounterNode<TContext>(CombatantTargetSelectors.Source, counter,
+            new ConstantExpression<TContext>(value), relative: false);
+
+    private static ICombatExpression<TContext, bool> CounterIs<TContext>(CounterId counter, int value) where TContext : class =>
+        new ComparisonExpression<TContext>(
+            new CombatantCounterExpression<TContext>(CombatantTargetSelectors.Source, counter),
+            ComparisonOperator.Equal, new ConstantExpression<TContext>(value));
+
+    private static ICombatExpression<TContext, bool> Compacted<TContext>() where TContext : class =>
+        new OrExpression<TContext>(
+            Present<TContext>(BureaucratHistory.HearthCompact),
+            Present<TContext>(BureaucratHistory.HearthCompact + "+"));
+
     private static StatusData DoubtStatus() => Status(
         Doubt, "Doubt", StatusPolarity.Debuff,
-        "The next attacks this character makes deal 25% less damage. One stack is spent per attack.",
+        "This character deals 25% less damage. Each of its actions that deals damage spends one stack.",
         passives:
         [
             new PassiveModifierData(PassiveModifierPipeline.DamageDealt,
-                PassiveModifierOperation.ScalePercent, 75, RestrictDamageKind: DamageKind.Direct),
+                PassiveModifierOperation.ScalePercent, 75, Priority: DoubtPriority, RestrictDamageKind: DamageKind.Direct),
         ],
         triggers:
         [
@@ -226,17 +253,38 @@ public static class Keywords
                         // Host's Compact (hearth_compact): an attack that got nothing through costs no Doubt.
                         new ConditionalEffectNode<DamageDealtTriggeredEffectContext>(
                             new AndExpression<DamageDealtTriggeredEffectContext>(
-                                new OrExpression<DamageDealtTriggeredEffectContext>(
-                                    Present<DamageDealtTriggeredEffectContext>(BureaucratHistory.HearthCompact),
-                                    Present<DamageDealtTriggeredEffectContext>(BureaucratHistory.HearthCompact + "+")),
+                                Compacted<DamageDealtTriggeredEffectContext>(),
                                 new ComparisonExpression<DamageDealtTriggeredEffectContext>(
                                     new EventAmountExpression<DamageDealtTriggeredEffectContext>(),
                                     ComparisonOperator.Equal,
                                     new ConstantExpression<DamageDealtTriggeredEffectContext>(0))),
-                            new NoOpEffectNode<DamageDealtTriggeredEffectContext>(),
-                            @else: Spend<DamageDealtTriggeredEffectContext>(Doubt, 1)),
+                            SetOn<DamageDealtTriggeredEffectContext>(DoubtLate, 0),
+                            @else: new ConditionalEffectNode<DamageDealtTriggeredEffectContext>(
+                                CounterIs<DamageDealtTriggeredEffectContext>(DoubtLate, 1),
+                                // The action has already closed: pay now.
+                                new CausalSequenceEffectNode<DamageDealtTriggeredEffectContext>(
+                                [
+                                    SetOn<DamageDealtTriggeredEffectContext>(DoubtLate, 0),
+                                    Spend<DamageDealtTriggeredEffectContext>(Doubt, 1),
+                                ]),
+                                @else: SetOn<DamageDealtTriggeredEffectContext>(DoubtOwed, 1))),
                     ]))),
                 nameof(TriggerEvent.DamageDealt)),
+            // The action is over.
+            Trigger(new EffectProgram<ActionResolvedTriggeredEffectContext>(
+                new ConditionalEffectNode<ActionResolvedTriggeredEffectContext>(
+                    CounterIs<ActionResolvedTriggeredEffectContext>(DoubtOwed, 1),
+                    new CausalSequenceEffectNode<ActionResolvedTriggeredEffectContext>(
+                    [
+                        SetOn<ActionResolvedTriggeredEffectContext>(DoubtOwed, 0),
+                        Spend<ActionResolvedTriggeredEffectContext>(Doubt, 1),
+                    ]),
+                    @else: new ConditionalEffectNode<ActionResolvedTriggeredEffectContext>(
+                        new ActionDealtDamageExpression<ActionResolvedTriggeredEffectContext>(),
+                        // It struck, and its first hit has not been heard yet: that hit pays (it alone can see
+                        // whether anything got through, for the Compact).
+                        SetOn<ActionResolvedTriggeredEffectContext>(DoubtLate, 1)))),
+                nameof(TriggerEvent.ActionResolved)),
         ]);
 
     // Guest Right: "once per turn, when an enemy with at least 3 Doubt would deal unblocked damage, remove

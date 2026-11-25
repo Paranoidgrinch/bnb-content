@@ -100,10 +100,11 @@ public static class GeneralDamage
     // ── shapes ────────────────────────────────────────────────────────────────────────────────────────────
 
     // Asked before the blow, while the count still excludes the card in flight: "2 or more" means two cards
-    // before this one.
+    // before this one. The "more" is part of the one blow (run review 2026-11-25: dealt as a second hit, it
+    // collected Strength twice).
     private static CombatNodeModel Pin(int damage) =>
-        Seq(SetScratch(PlayedThisTurn), Damage(damage),
-            IfScratch(ComparisonOperator.GreaterOrEqual, 2, Damage(damage)));
+        Seq(SetScratch(PlayedThisTurn),
+            IfScratch(ComparisonOperator.GreaterOrEqual, 2, Damage(damage * 2), Damage(damage)));
 
     private static CombatNodeModel Cudgel(int damage) =>
         Seq(Damage(damage), If(HasStacks(Keywords.Liable), Draw(1)));
@@ -122,9 +123,10 @@ public static class GeneralDamage
             Damage(damage),
             IfScratch(ComparisonOperator.GreaterOrEqual, 2, Damage(damage)));
 
+    // One blow either way: the bonus is part of it, so Strength and on-hit effects count once.
     private static CombatNodeModel Dawn(int damage, int bonus) =>
-        Seq(SetScratch(PlayedThisTurn), Damage(damage),
-            IfScratch(ComparisonOperator.Equal, 0, Damage(bonus)));
+        Seq(SetScratch(PlayedThisTurn),
+            IfScratch(ComparisonOperator.Equal, 0, Damage(damage + bonus), Damage(damage)));
 
     // "Spend up to N Ward Wax. Deal D, +P per Wax." Counted and taken before the blow.
     private static CounterId WaxSpent => new("tallow_judgment_spent");
