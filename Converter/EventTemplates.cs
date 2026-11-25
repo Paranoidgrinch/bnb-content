@@ -135,7 +135,7 @@ public static class ShopTemplate
         // nothing unless the stock is labelled — the effects behind a purchase are opaque. The shelf stamps
         // what the whole shelf is (ShopStockGroup.Tags); the entry says what the thing itself is.
         return new ShopDefinition([], OfferCount: 0,
-            Reroll: new ShopReroll(StandardRunIds.Gold, 25),
+            Reroll: new ShopReroll(StandardRunIds.Gold, 100, PriceStep: 50),
             // 75 Gold, and 25 more after every card struck — in every later shop too (playtest feedback 2, C3).
             Services: [ShopService.RemoveCard(StandardRunIds.Gold, 75, priceStep: 25)],
             Stock:
