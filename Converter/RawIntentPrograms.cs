@@ -73,7 +73,16 @@ public static class RawIntentPrograms
         return new EffectProgram<EnemyActionContext>(
             new ForEachTargetEffectNode<EnemyActionContext>(holder,
                 new GainBlockNode<EnemyActionContext>(
-                    CombatantTargetSelectors.IterationTarget, new ConstantExpression<EnemyActionContext>(4))));
+                    CombatantTargetSelectors.IterationTarget, new ConstantExpression<EnemyActionContext>(AwaitTheRulingBlock))));
     }
+
+    public const int AwaitTheRulingBlock = 4;
+
+    // The telegraph of a raw intent whose effect the DSL label cannot describe (run review 2026-11-25: "Await the
+    // Ruling · 0 block" while it gave the Case's holder 4).
+    public static string? LabelFor(string enemyId, string intentId) =>
+        intentId == "await_the_ruling" && enemyId.EndsWith("_appellate_step", StringComparison.Ordinal)
+            ? $"Await the Ruling · {AwaitTheRulingBlock} block to the step holding the Case"
+            : enemyId == DeputyUndersecretary.EnemyId ? DeputyUndersecretary.Label(intentId) : null;
 
 }

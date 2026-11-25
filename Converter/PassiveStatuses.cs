@@ -62,14 +62,15 @@ public static class PassiveStatuses
         // record of what got through each round, which several cards ask about and which therefore has to be
         // kept whether or not the player is wearing anything else.
         Marker(StolenSandId, "Stolen Sand",
-            "Each time Fatigue costs you Energy it banks a grain (max 3); Turn the Glass hits for 8 + 4 per grain. "
+            "Each time Fatigue costs you Energy it banks a grain (max 3); every grain makes Turn the Glass hit harder, as its "
+            + "intent shows. "
             + "End your turn with 2 or more Energy unspent and the sand runs out: the grains are lost and its next "
             + "Turn the Glass falls empty."),
         StolenMinute(),
         CorrectAgainstTheEvidence(),
         .. CardTypes.Select(Correction),
         Marker(YourNumberCameUpId, "Your Number Came Up",
-            "Whenever a Panic stack wears off, you take 4 damage."),
+            "Whenever a Panic stack on you wears off, the Wisp takes 4 damage."),
         .. Appointments.Select(a => AppointmentDue(a.StatusId, a.Name, a.Description, a.Due, a.Expiry)),
         OfficeHours(),
         Counted(WindowClosedId, "Window Closed",
@@ -282,9 +283,18 @@ public static class PassiveStatuses
                                     new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(
                                         Wears<TurnEndedTriggeredEffectContext>(self, StepMiddleId),
                                         Hand<TurnEndedTriggeredEffectContext>(self, StepUpperId))),
-                                new SetCombatantCounterNode<TurnEndedTriggeredEffectContext>(
-                                    self, TriedAscentCounter,
-                                    new ConstantExpression<TurnEndedTriggeredEffectContext>(1), relative: false),
+                                // Only the TOP step has tried and found nowhere to climb; a lower step that handed the
+                                // Case on (or could not, its neighbour fallen) must not remember a try (run review
+                                // 2026-11-25: the middle step, back with the Case, announced a ruling only the top
+                                // step can deliver, and the top step stood aside instead of making its shown attack).
+                                new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(
+                                    Wears<TurnEndedTriggeredEffectContext>(self, StepUpperId),
+                                    new SetCombatantCounterNode<TurnEndedTriggeredEffectContext>(
+                                        self, TriedAscentCounter,
+                                        new ConstantExpression<TurnEndedTriggeredEffectContext>(1), relative: false),
+                                    new SetCombatantCounterNode<TurnEndedTriggeredEffectContext>(
+                                        self, TriedAscentCounter,
+                                        new ConstantExpression<TurnEndedTriggeredEffectContext>(0), relative: false)),
                             })))),
                 new SetCombatantCounterNode<TurnEndedTriggeredEffectContext>(
                     self, RemandedThisTurnCounter,
@@ -352,6 +362,9 @@ public static class PassiveStatuses
                 holder, RemandedThisTurnCounter, new ConstantExpression<TurnEndedTriggeredEffectContext>(1), relative: false),
             new SetCombatantCounterNode<TurnEndedTriggeredEffectContext>(
                 holder, FinalRulingCounter, new ConstantExpression<TurnEndedTriggeredEffectContext>(0), relative: false),
+            // A heard Deed sends the Case down: whichever step held it starts its next climb afresh.
+            new SetCombatantCounterNode<TurnEndedTriggeredEffectContext>(
+                holder, TriedAscentCounter, new ConstantExpression<TurnEndedTriggeredEffectContext>(0), relative: false),
         });
 
         var deed = Cards.CardAuthoring.DeedTag;

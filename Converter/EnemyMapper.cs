@@ -43,7 +43,7 @@ public static class EnemyMapper
         {
             Id = ActionId(enemy.Id, intent.Id),
             NameKey = intent.Name,
-            Intent = new ActionIntent(Label(intent), Kind(where, intent.IntentType)),
+            Intent = new ActionIntent(RawIntentPrograms.LabelFor(enemy.Id, intent.Id) ?? Label(intent), Kind(where, intent.IntentType)),
             // A handful of elite intents are authored as raw programs (a parameterised selector the curated
             // model has no key for); everything else is built from the effect DSL.
             Program = RawIntentPrograms.For(enemy.Id, intent.Id)
