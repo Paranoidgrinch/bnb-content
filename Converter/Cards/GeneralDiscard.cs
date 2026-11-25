@@ -125,8 +125,9 @@ public static class GeneralDiscard
             ToZone: CardZone.DiscardPile);
 
     // "Discard any number of cards. Draw that many. Gain N Block for each." Asked one card at a time while the
-    // hand holds any; what was thrown away is counted off the hand itself, and only then drawn, so the new
-    // cards cannot be thrown after them.
+    // hand holds any; every card thrown is counted as it goes, and only then drawn, so the new cards cannot be
+    // thrown after them. (Run review 2026-11-25: the count was the hand shrinking, so a card that ARRIVED while
+    // the Kindling resolved — Head of the Line on a third card, the Wax Bead — was subtracted from it.)
     private static CounterId Kindled => new("hearth_kindling_count");
     private static CounterId KindlingDone => new("hearth_kindling_done");
 
@@ -136,7 +137,7 @@ public static class GeneralDiscard
 
     private static CombatNodeModel Kindle(int blockEach) =>
         Seq(
-            new CombatNodeModel("setCombatantCounter", You, HandSize, CounterId: Kindled.value, Relative: false),
+            new CombatNodeModel("setCombatantCounter", You, Const(0), CounterId: Kindled.value, Relative: false),
             new CombatNodeModel("setCombatantCounter", You, Const(0), CounterId: KindlingDone.value, Relative: false),
             Repeat(MostKindled, Seq(
                 // The Kindling itself is still in hand while it resolves.
@@ -147,14 +148,13 @@ public static class GeneralDiscard
                         CombatNodeModel.ChooseOptions(1,
                             ["Discard a card", "Stop"],
                             [
-                                DiscardChosen(),
+                                Seq(DiscardChosen(),
+                                    new CombatNodeModel("setCombatantCounter", You, Const(1), CounterId: Kindled.value,
+                                        Relative: true)),
                                 new CombatNodeModel("setCombatantCounter", You, Const(1), CounterId: KindlingDone.value,
                                     Relative: false),
                             ],
                             "Hearth Kindling"))))),
-            // An Unread that draws (Ashen Receipt) can grow the hand while it is being thrown: never below none.
-            new CombatNodeModel("setCombatantCounter", You, Max(Const(0), Minus(KindledCount, HandSize)),
-                CounterId: Kindled.value, Relative: false),
             new CombatNodeModel("drawCards", You, KindledCount),
             Block(Times(KindledCount, blockEach)));
 
