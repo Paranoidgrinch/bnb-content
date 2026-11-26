@@ -23,10 +23,12 @@ public static class EventRelicRules
         "originality_stamp_rule", "Originality Stamp",
         "The first card you play each fight is worth copying.",
         [
+            // ⚠ The Junk test is OUTSIDE the latch (event relic audit 2026-11-25): inside it, a Junk played first
+            // spent the stamp and copied nothing.
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
-                Once<CardPlayedTriggeredEffectContext>("originality_stamp",
-                    new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
-                        NotJunk<CardPlayedTriggeredEffectContext>(),
+                new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
+                    NotJunk<CardPlayedTriggeredEffectContext>(),
+                    Once<CardPlayedTriggeredEffectContext>("originality_stamp",
                         new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
                         [
                             new CreateCardCopyNode<CardPlayedTriggeredEffectContext>(
@@ -108,8 +110,25 @@ public static class EventRelicRules
         "The seal guards the door, and answers when the other side is blessed.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
-                Once<CardsDrawnTriggeredEffectContext>("threshold_ward_open",
-                    Block<CardsDrawnTriggeredEffectContext>(6))),
+                new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+                [
+                    Once<CardsDrawnTriggeredEffectContext>("threshold_ward_open",
+                        Block<CardsDrawnTriggeredEffectContext>(6)),
+                    new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
+                        new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
+                            new CombatantCounterExpression<CardsDrawnTriggeredEffectContext>(
+                                CombatantTargetSelectors.Source, new CounterId("threshold_ward_owed")),
+                            ComparisonOperator.Greater, new ConstantExpression<CardsDrawnTriggeredEffectContext>(0)),
+                        new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+                        [
+                            new SetCombatantCounterNode<CardsDrawnTriggeredEffectContext>(
+                                CombatantTargetSelectors.Source, new CounterId("threshold_ward_owed"),
+                                new ConstantExpression<CardsDrawnTriggeredEffectContext>(0), relative: false),
+                            // Held, not gained: the turn's refill has already filled the pool (see HeldEnergy).
+                            HeldEnergy.Hold<CardsDrawnTriggeredEffectContext>(1),
+                            Block<CardsDrawnTriggeredEffectContext>(6),
+                        ])),
+                ])),
                 nameof(TriggerEvent.CardsDrawn)),
             Trigger(new EffectProgram<StatusAppliedTriggeredEffectContext>(
                 OnOtherSideBlessed<StatusAppliedTriggeredEffectContext>()),
@@ -149,10 +168,10 @@ public static class EventRelicRules
                 new NotExpression<TContext>(
                     new TargetHasStatusExpression<TContext>(
                         CombatantTargetSelectors.EventTarget, new StatusDefinitionId("threshold_ward_rule"))),
-                new ComparisonExpression<TContext>(
-                    new CombatantStacksByPolarityExpression<TContext>(
-                        CombatantTargetSelectors.EventTarget, StatusPolarity.Buff),
-                    ComparisonOperator.Greater, new ConstantExpression<TContext>(0))),
+                // ⚠ The STATUS gained must be a blessing (event relic audit 2026-11-25): the ward used to ask
+                // whether the body carried any blessing at all, so the player's own Doubt on a Strength-bearing
+                // enemy paid it.
+                new TriggerEventStatusPolarityIsExpression<TContext>(StatusPolarity.Buff)),
             new ForEachTargetEffectNode<TContext>(
                 CombatantTargetSelectors.WithStatus(
                     CombatantTargetSelectors.AllCombatants, new StatusDefinitionId("threshold_ward_rule")),
@@ -161,13 +180,14 @@ public static class EventRelicRules
                         new CombatantCounterExpression<TContext>(
                             CombatantTargetSelectors.IterationTarget, new CounterId("threshold_ward_paid")),
                         ComparisonOperator.Equal, new ConstantExpression<TContext>(0)),
+                    // Owed, not paid: an enemy blesses itself on ITS turn, where Energy is refilled away and Block
+                    // falls off before the player could use either (event relic audit 2026-11-25). The debt is
+                    // settled at the wearer's next hand.
                     new CausalSequenceEffectNode<TContext>(
                     [
-                        new GainResourceNode<TContext>(
-                            CombatantTargetSelectors.IterationTarget, StandardCombatIds.EnergyResource,
-                            new ConstantExpression<TContext>(1)),
-                        new GainBlockNode<TContext>(
-                            CombatantTargetSelectors.IterationTarget, new ConstantExpression<TContext>(6)),
+                        new SetCombatantCounterNode<TContext>(
+                            CombatantTargetSelectors.IterationTarget, new CounterId("threshold_ward_owed"),
+                            new ConstantExpression<TContext>(1), relative: false),
                         new SetCombatantCounterNode<TContext>(
                             CombatantTargetSelectors.IterationTarget, new CounterId("threshold_ward_paid"),
                             new ConstantExpression<TContext>(1), relative: false),
@@ -210,10 +230,6 @@ public static class EventRelicRules
 
     private static IEffectNode<TContext> Draw<TContext>(int cards) where TContext : class =>
         new DrawCardsNode<TContext>(CombatantTargetSelectors.Source, new ConstantExpression<TContext>(cards));
-
-    private static IEffectNode<TContext> Energy<TContext>(int amount) where TContext : class =>
-        new GainResourceNode<TContext>(CombatantTargetSelectors.Source, StandardCombatIds.EnergyResource,
-            new ConstantExpression<TContext>(amount));
 
     private static StatusTriggerData Trigger<TContext>(
         EffectProgram<TContext> program, string trigger,

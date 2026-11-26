@@ -214,13 +214,49 @@ public static class ActThreeEventRelicRules
                         new ConstantExpression<CardsDrawnTriggeredEffectContext>(0)),
                     new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
                         You, CardZone.Hand,
-                        new SetCardInstanceMarkCounterNode<CardsDrawnTriggeredEffectContext>(
-                            You, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(),
-                            StandardCombatIds.CardCostDeltaCounter,
-                            new ConstantExpression<CardsDrawnTriggeredEffectContext>(-1), relative: true),
+                        new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+                        [
+                            new SetCardInstanceMarkCounterNode<CardsDrawnTriggeredEffectContext>(
+                                You, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(),
+                                StandardCombatIds.CardCostDeltaCounter,
+                                new ConstantExpression<CardsDrawnTriggeredEffectContext>(-1), relative: true),
+                            new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(
+                                You, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(),
+                                new TagId(LeafCheap)),
+                        ]),
                         takeFirst: 1))),
                 nameof(TriggerEvent.CardsDrawn)),
+            // ⚠ "Each turn" (event relic audit 2026-11-25): a per-copy price lasts until that copy is PLAYED, so a
+            // cheapened card put down unplayed stayed cheaper for the rest of the fight and the hand-outs piled
+            // up. A played copy has spent its price already; one still marked at the turn's end gives it back.
+            Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
+                new MarkCardInstanceNode<CardPlayedTriggeredEffectContext>(
+                    You, new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(),
+                    new TagId(LeafCheap), remove: true)),
+                nameof(TriggerEvent.CardPlayed)),
+            Trigger(new EffectProgram<TurnEndedTriggeredEffectContext>(
+                new CausalSequenceEffectNode<TurnEndedTriggeredEffectContext>(
+                [
+                    .. new[] { CardZone.Hand, CardZone.DiscardPile, CardZone.DrawPile, CardZone.ExhaustPile }
+                        .Select(zone => (IEffectNode<TurnEndedTriggeredEffectContext>)
+                            new ForEachCardInZoneNode<TurnEndedTriggeredEffectContext>(
+                                You, zone,
+                                new CausalSequenceEffectNode<TurnEndedTriggeredEffectContext>(
+                                [
+                                    new SetCardInstanceMarkCounterNode<TurnEndedTriggeredEffectContext>(
+                                        You, new IteratedCardExpression<TurnEndedTriggeredEffectContext>(),
+                                        StandardCombatIds.CardCostDeltaCounter,
+                                        new ConstantExpression<TurnEndedTriggeredEffectContext>(1), relative: true),
+                                    new MarkCardInstanceNode<TurnEndedTriggeredEffectContext>(
+                                        You, new IteratedCardExpression<TurnEndedTriggeredEffectContext>(),
+                                        new TagId(LeafCheap), remove: true),
+                                ]),
+                                markFilter: new TagId(LeafCheap))),
+                ])),
+                nameof(TriggerEvent.TurnEnded)),
         ]);
+
+    private const string LeafCheap = "complaint_leaf_cheap";
 
     // The mark itself: the party that answered for the complaint, so that anything else in the fight can
     // see who it was.
