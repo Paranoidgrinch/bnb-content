@@ -26,7 +26,7 @@ public static class EventRelics
 
         Event("unclaimed_property_tag", "Unclaimed Property Tag",
             "The Lost-and-Found Desk — Claim an unlabelled parcel.",
-            "At the start of each combat, one card in your draw pile costs 1 less this fight.",
+            "At the start of each combat, one card in your draw pile costs 1 less the first time you play it.",
             combatRule: EventRelicRules.UnclaimedPropertyTag),
 
         Event("uncalled_ticket", "Uncalled Ticket",
@@ -37,8 +37,8 @@ public static class EventRelics
 
         Event("threshold_ward", "Threshold Ward",
             "The Sealed Back Door — Respect the seal.",
-            "Start each combat with 6 Block. The first time an enemy gains a positive status each combat, gain "
-            + "1 Energy and 6 Block.",
+            "Start each combat with 6 Block. The first time each combat an enemy gains a positive status, your "
+            + "next turn gains 1 Energy and 6 Block.",
             combatRule: EventRelicRules.ThresholdWard),
 
         // The only Event relic that is not a rule of a fight: it is a rule of the MAP. One step that ignores
@@ -50,8 +50,8 @@ public static class EventRelics
 
         Event("inherited_bone_folder", "Inherited Bone Folder",
             "The Archive Window — Take the old tool.",
-            "At the start of each combat, one card in your draw pile costs 1 less this fight, and you draw 1 "
-            + "extra card.",
+            "At the start of each combat, one card in your draw pile costs 1 less the first time you play it, "
+            + "and you draw 1 extra card.",
             combatRule: EventRelicRules.InheritedBoneFolder),
     ];
 

@@ -21,6 +21,7 @@ public static class ActTwoEventRelicRules
     private const string ShelfLabelled = "shelf_labelled";
     private const string Cameo = "blank_cameo_card";
     private const string Sealed = "inverted_seal";
+    private static CounterId SealPlayedOn => new("inverted_seal_played_on");
     private const string VowKeptId = "vow_kept";
 
     // What each of the two remembering relics writes on the hand as it is dealt, so that "the card you did not
@@ -45,10 +46,7 @@ public static class ActTwoEventRelicRules
             Trigger(new EffectProgram<TurnEndedTriggeredEffectContext>(
                 new CausalSequenceEffectNode<TurnEndedTriggeredEffectContext>(
                 [
-                    Once<TurnEndedTriggeredEffectContext>("unreturned_library_card",
-                        FirstUnplayed<TurnEndedTriggeredEffectContext>(
-                            "unreturned_library_card_pick", LibraryHeld,
-                            Mark<TurnEndedTriggeredEffectContext>(Unreturned))),
+                    OnceFound("unreturned_library_card", "unreturned_library_card_pick", LibraryHeld, Unreturned),
                     ClearHeld<TurnEndedTriggeredEffectContext>(LibraryHeld),
                 ])),
                 nameof(TriggerEvent.TurnEnded)),
@@ -75,10 +73,7 @@ public static class ActTwoEventRelicRules
             Trigger(new EffectProgram<TurnEndedTriggeredEffectContext>(
                 new CausalSequenceEffectNode<TurnEndedTriggeredEffectContext>(
                 [
-                    Once<TurnEndedTriggeredEffectContext>("reversible_shelf_label",
-                        FirstUnplayed<TurnEndedTriggeredEffectContext>(
-                            "reversible_shelf_label_pick", LabelHeld,
-                            Mark<TurnEndedTriggeredEffectContext>(ShelfLabelled))),
+                    OnceFound("reversible_shelf_label", "reversible_shelf_label_pick", LabelHeld, ShelfLabelled),
                     ClearHeld<TurnEndedTriggeredEffectContext>(LabelHeld),
                 ])),
                 nameof(TriggerEvent.TurnEnded)),
@@ -176,12 +171,46 @@ public static class ActTwoEventRelicRules
                         SealFirst(CardAuthoring.DeedTag), SealFirst(CardAuthoring.WorkingTag),
                     ]))),
                 nameof(TriggerEvent.CardsDrawn)),
-            // The card is put where it belongs after the play; taking it back at the next draw is the same
-            // card in the same hand, one beat later.
-            Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
-                new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
-                    [TakeBack(CardZone.DiscardPile), TakeBack(CardZone.ExhaustPile)])),
-                nameof(TriggerEvent.CardsDrawn)),
+            // ⚠ Event relic audit 2026-11-25: the card used to be fetched home from the discard at the next
+            // draw — so a sealed card merely HELD at a turn's end came back too (a free Retain), and a played one
+            // came back a turn late. Now the PLAY is what turns the seal over, and the card goes straight back to
+            // the hand the moment the play has put it away.
+            // The play is written on the copy as the ROUND it happened in (the Funerary Linen Coil's stamp), and
+            // the move that puts a sealed copy away in that same round is the one that sends it home.
+            Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
+                new SetCardInstanceMarkCounterNode<CardPlayedTriggeredEffectContext>(
+                    CombatantTargetSelectors.Source,
+                    new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(),
+                    SealPlayedOn, new RoundNumberExpression<CardPlayedTriggeredEffectContext>())),
+                nameof(TriggerEvent.CardPlayed)),
+            Trigger(new EffectProgram<CardMovedToZoneTriggeredEffectContext>(
+                new ConditionalEffectNode<CardMovedToZoneTriggeredEffectContext>(
+                    new AndExpression<CardMovedToZoneTriggeredEffectContext>(
+                        new AndExpression<CardMovedToZoneTriggeredEffectContext>(
+                            new CardInstanceHasMarkExpression<CardMovedToZoneTriggeredEffectContext>(
+                                new TriggerEventCardInstanceExpression<CardMovedToZoneTriggeredEffectContext>(),
+                                new TagId(Sealed)),
+                            new ComparisonExpression<CardMovedToZoneTriggeredEffectContext>(
+                                new CardInstanceMarkCounterExpression<CardMovedToZoneTriggeredEffectContext>(
+                                    new TriggerEventCardInstanceExpression<CardMovedToZoneTriggeredEffectContext>(),
+                                    SealPlayedOn),
+                                ComparisonOperator.Equal,
+                                new RoundNumberExpression<CardMovedToZoneTriggeredEffectContext>())),
+                        new OrExpression<CardMovedToZoneTriggeredEffectContext>(
+                            new TriggerEventCardZoneExpression<CardMovedToZoneTriggeredEffectContext>(CardZone.DiscardPile),
+                            new TriggerEventCardZoneExpression<CardMovedToZoneTriggeredEffectContext>(CardZone.ExhaustPile))),
+                    new CausalSequenceEffectNode<CardMovedToZoneTriggeredEffectContext>(
+                    [
+                        new MarkCardInstanceNode<CardMovedToZoneTriggeredEffectContext>(
+                            CombatantTargetSelectors.Source,
+                            new TriggerEventCardInstanceExpression<CardMovedToZoneTriggeredEffectContext>(),
+                            new TagId(Sealed), remove: true),
+                        new MoveCardToZoneNode<CardMovedToZoneTriggeredEffectContext>(
+                            CombatantTargetSelectors.Source,
+                            new TriggerEventCardInstanceExpression<CardMovedToZoneTriggeredEffectContext>(),
+                            CardZone.Hand),
+                    ]))),
+                nameof(TriggerEvent.CardMovedToZone)),
         ]);
 
     // ── shapes ────────────────────────────────────────────────────────────────────────────────────────────
@@ -258,19 +287,6 @@ public static class ActTwoEventRelicRules
             ]),
             markFilter: new TagId(Cameo));
 
-    // The sealed card, fetched home from wherever the play put it.
-    private static IEffectNode<CardsDrawnTriggeredEffectContext> TakeBack(CardZone zone) =>
-        new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
-            CombatantTargetSelectors.Source, zone,
-            new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
-            [
-                new MoveCardToZoneNode<CardsDrawnTriggeredEffectContext>(
-                    CombatantTargetSelectors.Source,
-                    new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), CardZone.Hand),
-                Unmark<CardsDrawnTriggeredEffectContext>(Sealed),
-            ]),
-            markFilter: new TagId(Sealed));
-
     // The hand, written down as it is dealt.
     private static StatusTriggerData NoteTheHand(string held) =>
         Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
@@ -287,6 +303,25 @@ public static class ActTwoEventRelicRules
                 new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(),
                 new TagId(held), remove: true)),
             nameof(TriggerEvent.CardPlayed));
+
+    // Once each fight — but only a turn that really ends holding something spends it: the latch is set by the
+    // card being marked, not by the turn ending (event relic audit 2026-11-25: a turn that played its whole
+    // hand used the relic up for nothing).
+    private static IEffectNode<TurnEndedTriggeredEffectContext> OnceFound(
+        string id, string latch, string held, string mark) =>
+        new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(
+            new ComparisonExpression<TurnEndedTriggeredEffectContext>(
+                new CombatantCounterExpression<TurnEndedTriggeredEffectContext>(
+                    CombatantTargetSelectors.Source, new CounterId(id + "_done")),
+                ComparisonOperator.Equal, new ConstantExpression<TurnEndedTriggeredEffectContext>(0)),
+            FirstUnplayed<TurnEndedTriggeredEffectContext>(latch, held,
+                new CausalSequenceEffectNode<TurnEndedTriggeredEffectContext>(
+                [
+                    Mark<TurnEndedTriggeredEffectContext>(mark),
+                    new SetCombatantCounterNode<TurnEndedTriggeredEffectContext>(
+                        CombatantTargetSelectors.Source, new CounterId(id + "_done"),
+                        new ConstantExpression<TurnEndedTriggeredEffectContext>(1), relative: false),
+                ])));
 
     // "The first non-Junk card you held and did not play." A zone filter names one tag at a time, so the three
     // player types are tried in turn and a latch stops after the first that lands. The hand itself is gone by

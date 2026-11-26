@@ -104,13 +104,11 @@ public class ActTwoEventRelicTests
 
         var sealedCard = probe.Zone(CardZone.Hand).Single(c => c.Marks.Contains(new TagId("inverted_seal")));
         probe.Play_(sealedCard);
-        Assert.DoesNotContain(probe.Zone(CardZone.Hand), c => c.Id == sealedCard.Id);
-
-        probe.EndTurn();
+        // Straight back to the hand once the play has put it away (event relic audit 2026-11-25)…
         Assert.Contains(probe.Zone(CardZone.Hand), c => c.Id == sealedCard.Id);
+
         // …once. The second play is an ordinary one.
         probe.Play_(probe.Zone(CardZone.Hand).First(c => c.Id == sealedCard.Id));
-        probe.EndTurn();
         Assert.DoesNotContain(probe.Zone(CardZone.Hand), c => c.Id == sealedCard.Id);
     }
 }

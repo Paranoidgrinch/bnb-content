@@ -25,6 +25,8 @@ public class ActFourEventRelicTests
     private const string Index = "smudged_index";           // Working, 1 Energy, archives off the draw pile
     private const string Docket = "night_docket";           // Working, 0 Energy, exhausts itself on play
     private const int WaxStacks = 7;
+    private const string Surveyor = "reed_cord_surveyor";
+    private const string Measure = "set_the_measure";      // 12 damage and a Burdened
 
     // ── Cup of the Lowest Mark ────────────────────────────────────────────────────────────────────────────
 
@@ -169,6 +171,44 @@ public class ActFourEventRelicTests
         play.Dispose();
     }
 
+    // ── Red Linen Knot / Blank Cartouche (event relic audit 2026-11-26) ─────────────────────────────────────
+
+    [Fact]
+    public void The_knot_opens_every_fight_with_eight_block()
+    {
+        var (with, _, _) = WithRelic(ActFourEventRelicRules.KnotId);
+        var (without, _, _) = WithRelic(null);
+        Assert.Equal(Block(Hero(without)) + 8, Block(Hero(with)));
+        with.Dispose();
+        without.Dispose();
+    }
+
+    [Fact]
+    public void The_cartouche_adds_a_card_to_the_first_hand_only()
+    {
+        var (with, ws, wt) = WithRelic(ActFourEventRelicRules.CartoucheId);
+        var (without, os, ot) = WithRelic(null);
+        Assert.Equal(Hand(without) + 1, Hand(with));
+        EndTurn(with, ws);
+        EndTurn(without, os);
+        Assert.Equal(Hand(without), Hand(with));
+        with.Dispose();
+        without.Dispose();
+    }
+
+    [Fact]
+    public void Only_the_first_burdened_slides_off_the_cartouche()
+    {
+        var (play, session, _) = WithRelic(ActFourEventRelicRules.CartoucheId, enemy: Surveyor, intent: Measure);
+        var (bare, bs, _) = WithRelic(null, enemy: Surveyor, intent: Measure);
+        EndTurn(play, session);
+        EndTurn(bare, bs);
+        // The Surveyor weighs the turn (one Burdened at its end) and then measures (another): only the first slides off.
+        Assert.Equal(FightProbe.StacksOf(Hero(bare), ActFour.BurdenedId) - 1, FightProbe.StacksOf(Hero(play), ActFour.BurdenedId));
+        bare.Dispose();
+        play.Dispose();
+    }
+
     // ── Funerary Linen Coil ───────────────────────────────────────────────────────────────────────────────
 
     [Fact]
@@ -301,6 +341,14 @@ public class ActFourEventRelicTests
 
     private static int Block(CombatantState c) =>
         c.DefensivePools.TryGetValue(StandardCombatIds.BlockDefensivePool, out var pool) ? pool.Current : 0;
+
+    private static int Hand(RunPlayback play) => play.CombatDriver!.Current!.Hand.Count;
+
+    private static void EndTurn(RunPlayback play, InteractiveRunSession session)
+    {
+        play.CombatDriver!.EndTurn();
+        Assert.Null(session.Error);
+    }
 
     private static int Energy(CombatantState c) =>
         c.Resources[StandardCombatIds.EnergyResource].Current;
