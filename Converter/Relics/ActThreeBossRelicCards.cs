@@ -27,6 +27,13 @@ public static class ActThreeBossRelicCards
     public static readonly TagId GraceTag = new("royal_grace_cup_action");
     public static readonly TagId TallyTag = new("silver_name_tally_action");
 
+    // Every card a boss relic hands over carries this, and the relics that count "real cards" leave it out: the
+    // hand the player reaches out with is not one of the cards a clause or a count is about (boss relic audit
+    // 2026-11-25 — the Last-Slice Tin counted itself towards its own limit of four). It used to carry the Form
+    // tag instead, which made a free relic card the first Form of the turn for Formkeeper's Signet and Chancery
+    // Ribbon.
+    public const string RelicActionTag = "boss_relic_action";
+
     private static readonly ICombatantTargetSelector Self = CombatantTargetSelectors.Source;
 
     public static IReadOnlyList<CardData> All() =>
@@ -43,7 +50,7 @@ public static class ActThreeBossRelicCards
             NameKey = name,
             DescriptionKey = text,
             Costs = [],
-            Tags = [tag, new TagId(CardAuthoring.FormTag)],
+            Tags = [tag, new TagId(RelicActionTag)],
             Program = new EffectProgram<CardPlayContext>(program),
             PlayedCardDestinationZone = CardZone.ExhaustPile,
             TurnEndHandDestinationZone = CardZone.Hand,
@@ -130,7 +137,10 @@ public static class ActThreeBossRelicCards
     //
     // ADAPTATION: "its next attack deals 10 less" is written as 10 Block for the holder, taken now — the
     // engine has no per-enemy outgoing-damage reduction, and what the holder feels is the same ten points.
-    // The free card is the price of the next card refunded, which is how every "costs 0" in this pool works.
+    // The free card is the price of the next card refunded, which is how every "costs 0" in this pool works:
+    // the card only ARMS the refund, and the relic pays it on the next card played this turn (it used to take
+    // 3 off whichever card happened to sit first in the hand — not the next one played, and for good if that
+    // card was never played). The guard taken is the guard of the enemy the card is played AT.
     private static CardData SilverName() =>
         Action(TallyId, "Silver Name",
             "Once a combat: one enemy's guard is gone, you gain 10 Block against what it was about to do, "
@@ -140,19 +150,18 @@ public static class ActThreeBossRelicCards
                 new CausalSequenceEffectNode<CardPlayContext>(
                 [
                     new ModifyDefensivePoolNode<CardPlayContext>(
-                        CombatantTargetSelectors.LowestHealthEnemyOfSource,
+                        CombatantTargetSelectors.EventTarget,
                         StandardCombatIds.BlockDefensivePool,
                         new NegateExpression<CardPlayContext>(
                             new CombatantDefensivePoolExpression<CardPlayContext>(
-                                CombatantTargetSelectors.LowestHealthEnemyOfSource,
+                                CombatantTargetSelectors.EventTarget,
                                 StandardCombatIds.BlockDefensivePool))),
                     new GainBlockNode<CardPlayContext>(Self, new ConstantExpression<CardPlayContext>(10)),
-                    new ForEachCardInZoneNode<CardPlayContext>(
-                        Self, CardZone.Hand,
-                        new SetCardInstanceMarkCounterNode<CardPlayContext>(
-                            Self, new IteratedCardExpression<CardPlayContext>(),
-                            StandardCombatIds.CardCostDeltaCounter,
-                            new ConstantExpression<CardPlayContext>(-3), relative: true),
-                        takeFirst: 1),
+                    new SetCombatantCounterNode<CardPlayContext>(
+                        Self, new CounterId(TallyRefundCounter), new ConstantExpression<CardPlayContext>(1),
+                        relative: false),
                 ])));
+
+    // Armed by the Silver Name, spent by the next card played this turn (BossRelicRules.SilverNameTally).
+    public const string TallyRefundCounter = "silver_name_tally_refund";
 }

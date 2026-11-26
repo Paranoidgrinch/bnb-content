@@ -52,7 +52,7 @@ public static class ActFourBossRelicCards
             NameKey = name,
             DescriptionKey = text,
             Costs = [],
-            Tags = [tag, new TagId(CardAuthoring.FormTag)],
+            Tags = [tag, new TagId(ActThreeBossRelicCards.RelicActionTag)],
             Program = new EffectProgram<CardPlayContext>(program),
             PlayedCardDestinationZone = CardZone.ExhaustPile,
             TurnEndHandDestinationZone = CardZone.Hand,
@@ -206,8 +206,16 @@ public static class ActFourBossRelicCards
             Once("black_flood_vessel",
                 new CausalSequenceEffectNode<CardPlayContext>(
                 [
-                    new MoveAllCardsFromZoneNode<CardPlayContext>(
-                        Self, CardZone.Hand, CardZone.DiscardPile),
+                    // Every card but the vessel itself: a played card is still in hand while it resolves,
+                    // and pouring it away with the rest put a dead copy of it into the deck for the fight.
+                    new ForEachCardInZoneNode<CardPlayContext>(
+                        Self, CardZone.Hand,
+                        new ConditionalEffectNode<CardPlayContext>(
+                            new NotExpression<CardPlayContext>(
+                                new CardInstanceHasTagExpression<CardPlayContext>(
+                                    new IteratedCardExpression<CardPlayContext>(), VesselTag)),
+                            new MoveCardToZoneNode<CardPlayContext>(
+                                Self, new IteratedCardExpression<CardPlayContext>(), CardZone.DiscardPile))),
                     new DrawCardsNode<CardPlayContext>(Self, new ConstantExpression<CardPlayContext>(7)),
                     HeldEnergy.Hold<CardPlayContext>(2),
                 ])));

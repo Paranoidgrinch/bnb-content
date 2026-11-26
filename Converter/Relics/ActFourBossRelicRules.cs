@@ -46,7 +46,10 @@ public static partial class BossRelicRules
     // a NUMBER, not an expression. 18 is a quarter of the roster's middle (64–78 to start with).
     public const int CartoucheHealth = 18;
 
-    private static CounterId CartoucheRecorded => new("eternal_cartouche_recorded");
+    // ★ The very counter the run reads (CartoucheSpentCounter). It used to be "eternal_cartouche_recorded", a
+    // name the run never asked for, so the cartouche stood the holder up in every fight it was asked to and was
+    // never taken off (boss relic audit 2026-11-25).
+    private static CounterId CartoucheRecorded => new(CartoucheSpentCounter);
     private static CounterId FeatherLed => new("feather_led_with");
     private static CounterId FeatherPaid => new("feather_answered");
     private static CounterId ScarabTurn => new("acquittal_scarab_turn");
@@ -146,6 +149,18 @@ public static partial class BossRelicRules
                     ]),
                     markFilter: ActFourBossRelicCards.AudienceMark)),
                 nameof(TriggerEvent.TurnEnded)),
+            // A card heard and PLAYED has spent its free price (the engine consumes a cost mark on play), so it
+            // loses the audience's mark too — or a later turn's end would read the mark and put back a price
+            // that was never taken off, leaving the card 9 dearer for the rest of the fight.
+            Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
+                new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
+                    new CardInstanceHasMarkExpression<CardPlayedTriggeredEffectContext>(
+                        new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(),
+                        ActFourBossRelicCards.AudienceMark),
+                    new MarkCardInstanceNode<CardPlayedTriggeredEffectContext>(
+                        Self, new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(),
+                        ActFourBossRelicCards.AudienceMark, remove: true))),
+                nameof(TriggerEvent.CardPlayed)),
         ]);
 
     // "Once after acquisition, if damage would reduce HP to 0: prevent it, set HP to 25% Max HP rounded up,
@@ -191,10 +206,14 @@ public static partial class BossRelicRules
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 SetCounter<CardsDrawnTriggeredEffectContext>(CartoucheRecorded, 1)),
                 nameof(TriggerEvent.CardsDrawn)),
-            // Both ends of the turn, because a fight can end on either of them and the run has to hear it.
+            // Both ends of the turn, because a fight can end on either of them and the run has to hear it —
+            // and every card played, because the card that wins the fight may come before either.
             Trigger(new EffectProgram<TurnEndedTriggeredEffectContext>(
                 SetCounter<TurnEndedTriggeredEffectContext>(CartoucheRecorded, 1)),
                 nameof(TriggerEvent.TurnEnded)),
+            Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
+                SetCounter<CardPlayedTriggeredEffectContext>(CartoucheRecorded, 1)),
+                nameof(TriggerEvent.CardPlayed)),
         ],
     };
 
@@ -208,12 +227,12 @@ public static partial class BossRelicRules
     // cost nothing does not pay the holder for playing it.
     public static readonly StatusData FeatherOfPerfectMeasure = Rule(
         "feather_of_perfect_measure", "Feather of Perfect Measure",
-        "Whichever you lead with costs 1 less — and the first time you answer it with the other kind, draw "
-        + "1 and gain 8 Block.",
+        "Your first real card each turn costs 1 less. The first card of another kind after it draws 1 and "
+        + "gains 8 Block.",
         [
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
                 new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
-                    PlayedNonJunk(),
+                    PlayedRealCard(),
                     new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
                         Counter<CardPlayedTriggeredEffectContext>(FeatherLed, ComparisonOperator.Equal, 0),
                         // The lead: written down, and refunded up to the one point it is worth.
@@ -325,8 +344,8 @@ public static partial class BossRelicRules
     // this turn, and two of those readings are the two pans.
     public static readonly StatusData BalanceOfTheTwoPans = Rule(
         "balance_of_the_two_pans", "Balance of the Two Pans",
-        "End a turn with as many Deeds as Workings, and at least one of each, to heal 2 and open the next "
-        + "turn with an Energy. An unbalanced turn ends in 12 Block instead.",
+        "End a turn with as many Deeds as Workings, one of each at least: heal 2 (10 a fight at most), "
+        + "next turn +1 Energy. Otherwise 12 Block.",
         [
             Trigger(new EffectProgram<TurnEndedTriggeredEffectContext>(
                 new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(
@@ -404,7 +423,7 @@ public static partial class BossRelicRules
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
                 new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
                     new AndExpression<CardPlayedTriggeredEffectContext>(
-                        PlayedNonJunk(),
+                        PlayedRealCard(),
                         Counter<CardPlayedTriggeredEffectContext>(
                             PyramidionBusy, ComparisonOperator.Equal, 0)),
                     new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
@@ -421,9 +440,11 @@ public static partial class BossRelicRules
                             new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
                             [
                                 SetCounter<CardPlayedTriggeredEffectContext>(PyramidionBusy, 1),
+                                // At the card's own target: "happens twice" is the same card twice, and
+                                // it used to land the repeat on the weakest enemy instead (audit 2026-11-25).
                                 new ReplayCardProgramNode<CardPlayedTriggeredEffectContext>(
                                     new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(),
-                                    CombatantTargetSelectors.LowestHealthEnemyOfSource),
+                                    CombatantTargetSelectors.EventTarget),
                                 SetCounter<CardPlayedTriggeredEffectContext>(PyramidionBusy, 0),
                             ])),
                     ]))),
@@ -439,7 +460,7 @@ public static partial class BossRelicRules
         [
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
                 new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
-                    PlayedNonJunk(),
+                    PlayedRealCard(),
                     // The comparison comes FIRST and the record second: a sequence that wrote the new type
                     // before reading the old one would find every card following itself.
                     new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
@@ -504,9 +525,9 @@ public static partial class BossRelicRules
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
                 new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
                     new AndExpression<CardPlayedTriggeredEffectContext>(
-                        PlayedNonJunk(),
+                        PlayedRealCard(),
                         new ComparisonExpression<CardPlayedTriggeredEffectContext>(
-                            NonJunkPlayedThisTurn<CardPlayedTriggeredEffectContext>(),
+                            RealPlayedThisTurn<CardPlayedTriggeredEffectContext>(),
                             ComparisonOperator.Equal,
                             new ConstantExpression<CardPlayedTriggeredEffectContext>(4))),
                     new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
@@ -532,32 +553,32 @@ public static partial class BossRelicRules
     // The copy is made at once, into the discard pile, and MARKED; the next hand fetches whatever carries the
     // mark. That detour exists because a card put somewhere cannot be named again afterwards — but the
     // program that MAKES it can name what it made, and a mark outlives the moment.
+    //
+    // Two repairs of 2026-11-25. The copy is a TEMPORARY one (it exhausts when played), as the design writes it —
+    // a permanent copy grew the deck by a card every turn — and a temporary copy is never itself copied down
+    // (the anti-loop rule of the card pools). And the next hand looks for it in the draw pile as well as the
+    // discard pile: when the deck ran out the copy was shuffled back with the rest and never handed over.
     public static readonly StatusData PalimpsestReed = Rule(
         "palimpsest_reed", "Palimpsest Reed",
-        "The first real card you play each turn is copied down; the copy is in your hand next turn, and it "
-        + "is free.",
+        "The first real card you play each turn is copied down; the one-use copy is in your hand next turn, "
+        + "and it is free.",
         [
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
                 new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
-                    PlayedNonJunk(),
-                    OnceEachTurn<CardPlayedTriggeredEffectContext>(ReedRecorded, RecordACopy()))),
+                    PlayedRealCard(),
+                    OnceEachTurn<CardPlayedTriggeredEffectContext>(ReedRecorded,
+                        new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
+                            new NotExpression<CardPlayedTriggeredEffectContext>(
+                                new CardInstanceHasMarkExpression<CardPlayedTriggeredEffectContext>(
+                                    new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(),
+                                    StandardCombatIds.TemporaryCopyMark)),
+                            RecordACopy())))),
                 nameof(TriggerEvent.CardPlayed)),
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
                 [
                     SetCounter<CardsDrawnTriggeredEffectContext>(ReedRecorded, 0),
-                    new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
-                        Self, CardZone.DiscardPile,
-                        new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
-                        [
-                            new MoveCardToZoneNode<CardsDrawnTriggeredEffectContext>(
-                                Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(),
-                                CardZone.Hand),
-                            new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(
-                                Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(),
-                                ReedMark, remove: true),
-                        ]),
-                        markFilter: ReedMark),
+                    FetchMarked(ReedMark),
                 ])),
                 nameof(TriggerEvent.CardsDrawn)),
         ]);
@@ -570,7 +591,8 @@ public static partial class BossRelicRules
                 new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(),
                 CardZone.DiscardPile,
                 new ConstantExpression<CardPlayedTriggeredEffectContext>(1),
-                Copied),
+                Copied,
+                temporary: true),
             new MarkCardInstanceNode<CardPlayedTriggeredEffectContext>(
                 Self, new CreateCardOutcomeExpression<CardPlayedTriggeredEffectContext>(Copied), ReedMark),
             new SetCardInstanceMarkCounterNode<CardPlayedTriggeredEffectContext>(
@@ -584,7 +606,8 @@ public static partial class BossRelicRules
     // worth erasing.
     public static readonly StatusData ErasureTablet = Rule(
         "erasure_tablet", "Erasure Tablet",
-        "Once a combat you may erase what the enemies were about to do.",
+        "Once a combat you may erase the enemies' next blows: they deal no damage, and the enemies guard for "
+        + "20 instead.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(

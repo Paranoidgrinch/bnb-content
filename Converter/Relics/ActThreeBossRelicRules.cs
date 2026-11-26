@@ -41,6 +41,17 @@ public static partial class BossRelicRules
     private static CounterId CourtFavor => new("hollow_court_favor");
     private static CounterId CourtSpent => new("hollow_court_spent");
     private static CounterId TallyUsed => new("silver_name_tally");
+    private static CounterId TallyRefund => new(ActThreeBossRelicCards.TallyRefundCounter);
+    private static CounterId RoadPaid => new("boundary_tally_road_paid");
+    private static CounterId KeepChosen => new("countersealed_keeping_chosen");
+
+    // The card the Ring of Keeping holds back, until the next hand finds it again.
+    private static TagId KeepMark => new("countersealed_kept");
+
+    public const string LandmarkId = "surveyed_landmark";
+
+    // A card a boss relic handed over is not one of the "real cards" a count or a clause is about.
+    private static TagId RelicAction => new(ActThreeBossRelicCards.RelicActionTag);
 
     private const string ClauseBreachHealth = "6";
 
@@ -51,7 +62,52 @@ public static partial class BossRelicRules
         HoneySpoon, BetterChairCushion, LastSliceTin,
         SurveyedMilestone, SurveyCairn, LoadstoneCairn,
         RoyalGraceCup, HollowCourtToken, SilverNameTally,
+        Landmark,
     ];
+
+    // ── what "a real card" means to these relics ──────────────────────────────────────────────────────────
+
+    private static ICombatExpression<TContext, int> RealPlayedThisTurn<TContext>() where TContext : class =>
+        new SubtractExpression<TContext>(
+            NonJunkPlayedThisTurn<TContext>(),
+            new CardsPlayedThisTurnWithTagExpression<TContext>(Self, RelicAction));
+
+    private static ICombatExpression<CardPlayedTriggeredEffectContext, bool> PlayedRealCard() =>
+        new AndExpression<CardPlayedTriggeredEffectContext>(
+            PlayedNonJunk(),
+            new NotExpression<CardPlayedTriggeredEffectContext>(
+                PlayedHasTag(ActThreeBossRelicCards.RelicActionTag)));
+
+    private static ICombatExpression<TContext, bool> IsRealCard<TContext>(ICardInstanceExpression<TContext> card)
+        where TContext : class =>
+        new AndExpression<TContext>(
+            new NotExpression<TContext>(
+                new CardInstanceHasTagExpression<TContext>(card, new TagId(CardAuthoring.JunkTag))),
+            new NotExpression<TContext>(new CardInstanceHasTagExpression<TContext>(card, RelicAction)));
+
+    private static ICombatExpression<TContext, int> RealCardsInHand<TContext>() where TContext : class =>
+        new SubtractExpression<TContext>(
+            ActThree.RealCardsLeftInHand<TContext>(),
+            new CombatantZoneCardCountExpression<TContext>(Self, CardZone.Hand, RelicAction));
+
+    // Brings every copy carrying `mark` into the hand, wherever the turn's end and the next shuffle put it, and
+    // takes the mark off. A card set aside in the discard pile may have been shuffled into the draw pile — or
+    // already drawn — by the time the next hand is dealt, and reading only the discard pile lost it.
+    private static IEffectNode<CardsDrawnTriggeredEffectContext> FetchMarked(TagId mark) =>
+        new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+        [
+            .. new[] { CardZone.DiscardPile, CardZone.DrawPile }.Select(zone =>
+                (IEffectNode<CardsDrawnTriggeredEffectContext>)new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
+                    Self, zone,
+                    new MoveCardToZoneNode<CardsDrawnTriggeredEffectContext>(
+                        Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), CardZone.Hand),
+                    markFilter: mark)),
+            new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
+                Self, CardZone.Hand,
+                new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(
+                    Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), mark, remove: true),
+                markFilter: mark),
+        ]);
 
     // ── The Ombudsman of Root and Road — the two Grounds ──────────────────────────────────────────────────
 
@@ -61,6 +117,10 @@ public static partial class BossRelicRules
     // ADAPTATION: the opening choice is dropped and the alternation kept. A hearing that asks which Ground
     // it is being held on before the fight has begun has nobody to ask — the same reason the Ombudsman's own
     // hearings open on the Road rather than being put to the traveller.
+    //
+    // The road's discount is the first real card's price coming back (up to 1), paid as it is played. It used
+    // to be a cost mark on whichever card sat first in the opening hand — Junk, a free card, or a card never
+    // played, which then kept the discount into a later turn (boss relic audit 2026-11-25).
     public static readonly StatusData BoundaryTally = Rule(
         "boundary_tally", "Boundary Tally",
         "The road and the root take it in turns. On a road turn your first real card costs 1 less; on a "
@@ -77,21 +137,27 @@ public static partial class BossRelicRules
                                     Self, GroundTurn),
                                 new ConstantExpression<CardsDrawnTriggeredEffectContext>(2)),
                             ComparisonOperator.Equal,
-                            new ConstantExpression<CardsDrawnTriggeredEffectContext>(1)),
-                        CheapenTheFirstRealCard(),
+                            new ConstantExpression<CardsDrawnTriggeredEffectContext>(0)),
                         Block<CardsDrawnTriggeredEffectContext>(10)),
                 ])),
                 nameof(TriggerEvent.CardsDrawn)),
+            Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
+                new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
+                    new AndExpression<CardPlayedTriggeredEffectContext>(
+                        new AndExpression<CardPlayedTriggeredEffectContext>(
+                            PlayedRealCard(),
+                            new ComparisonExpression<CardPlayedTriggeredEffectContext>(
+                                new RemainderExpression<CardPlayedTriggeredEffectContext>(
+                                    new CombatantCounterExpression<CardPlayedTriggeredEffectContext>(
+                                        Self, GroundTurn),
+                                    new ConstantExpression<CardPlayedTriggeredEffectContext>(2)),
+                                ComparisonOperator.Equal,
+                                new ConstantExpression<CardPlayedTriggeredEffectContext>(1))),
+                        new ClaimLatchExpression<CardPlayedTriggeredEffectContext>(
+                            Self, RoadPaid, new RoundNumberExpression<CardPlayedTriggeredEffectContext>())),
+                    Hold(RefundUpTo(1)))),
+                nameof(TriggerEvent.CardPlayed)),
         ]);
-
-    private static IEffectNode<CardsDrawnTriggeredEffectContext> CheapenTheFirstRealCard() =>
-        new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
-            Self, CardZone.Hand,
-            new SetCardInstanceMarkCounterNode<CardsDrawnTriggeredEffectContext>(
-                Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(),
-                StandardCombatIds.CardCostDeltaCounter,
-                new ConstantExpression<CardsDrawnTriggeredEffectContext>(-1), relative: true),
-            takeFirst: 1);
 
     // "Once/turn free action: discard 1 non-Junk card; draw 1 and gain 1 Energy."
     //
@@ -191,24 +257,22 @@ public static partial class BossRelicRules
     // "After the third non-Junk card in a turn, the next non-Junk card costs 0 and draws 1 when played."
     //
     // ADAPTATION: the design's consolation half — retain a chosen card and cheapen it — is the Ring of
-    // Keeping's own consolation, and giving the same one to two rings would make them one relic. Here a
-    // quiet turn simply keeps its own reward: the ring stays armed into the next turn.
+    // Keeping's own consolation, and giving the same one to two rings would make them one relic. The text
+    // used to promise that "a turn that never reaches three keeps the ring armed", which the ring is at the
+    // start of every turn anyway — a clause with nothing behind it, so it is gone (audit 2026-11-25).
     public static readonly StatusData CountersealedRingOfRestraint = Rule(
         "countersealed_ring_of_restraint", "Countersealed Ring of Restraint",
-        "Play three real cards in a turn and the fourth is free and draws you a card. A turn that never "
-        + "reaches three keeps the ring armed for the next one.",
+        "Each turn, the fourth real card you play is refunded and draws you a card.",
         [
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
                 new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
-                    new NotExpression<CardPlayedTriggeredEffectContext>(
-                        new TriggerEventSourceCardHasTagExpression<CardPlayedTriggeredEffectContext>(
-                            new TagId(CardAuthoring.JunkTag))),
+                    PlayedRealCard(),
                     new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
                         new AndExpression<CardPlayedTriggeredEffectContext>(
                             Counter<CardPlayedTriggeredEffectContext>(
                                 RestraintArmed, ComparisonOperator.Greater, 0),
                             new ComparisonExpression<CardPlayedTriggeredEffectContext>(
-                                NonJunkPlayedThisTurn<CardPlayedTriggeredEffectContext>(),
+                                RealPlayedThisTurn<CardPlayedTriggeredEffectContext>(),
                                 ComparisonOperator.GreaterOrEqual,
                                 new ConstantExpression<CardPlayedTriggeredEffectContext>(4))),
                         new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
@@ -230,6 +294,11 @@ public static partial class BossRelicRules
     //
     // The hand cannot be read where a turn's end is answered — the turn's end puts it away first — so what
     // is left is read off the act's own hand budget.
+    //
+    // ★ The card kept back cannot be kept by a retain mark written here: the turn's end has already queued the
+    // hand's discard by the time a TurnEnded rule speaks, so the mark landed on a card already on its way out
+    // and the ring never kept anything (audit 2026-11-25). The card is MARKED instead, and the next hand
+    // fetches it back from wherever the discard and the shuffle put it.
     public static readonly StatusData CountersealedRingOfKeeping = Rule(
         "countersealed_ring_of_keeping", "Countersealed Ring of Keeping",
         "Empty your hand of real cards and the next turn opens with 1 Energy and two extra cards. Keep "
@@ -238,38 +307,46 @@ public static partial class BossRelicRules
             Trigger(new EffectProgram<TurnEndedTriggeredEffectContext>(
                 new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(
                     new ComparisonExpression<TurnEndedTriggeredEffectContext>(
-                        ActThree.RealCardsLeftInHand<TurnEndedTriggeredEffectContext>(),
+                        RealCardsInHand<TurnEndedTriggeredEffectContext>(),
                         ComparisonOperator.LessOrEqual,
                         new ConstantExpression<TurnEndedTriggeredEffectContext>(0)),
                     SetCounter<TurnEndedTriggeredEffectContext>(RingMatched, 2),
                     KeepOneBack())),
                 nameof(TriggerEvent.TurnEnded)),
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
-                new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
-                    Counter<CardsDrawnTriggeredEffectContext>(RingMatched, ComparisonOperator.Equal, 2),
-                    new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
-                    [
-                        Hold<CardsDrawnTriggeredEffectContext>(1),
-                        Draw<CardsDrawnTriggeredEffectContext>(2),
-                        SetCounter<CardsDrawnTriggeredEffectContext>(RingMatched, 0),
-                    ]))),
+                new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+                [
+                    FetchMarked(KeepMark),
+                    new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
+                        Counter<CardsDrawnTriggeredEffectContext>(RingMatched, ComparisonOperator.Equal, 2),
+                        new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+                        [
+                            Hold<CardsDrawnTriggeredEffectContext>(1),
+                            Draw<CardsDrawnTriggeredEffectContext>(2),
+                            SetCounter<CardsDrawnTriggeredEffectContext>(RingMatched, 0),
+                        ])),
+                ])),
                 nameof(TriggerEvent.CardsDrawn)),
         ]);
 
+    // The first real card in hand, marked to come back and a point cheaper (until it is played).
     private static IEffectNode<TurnEndedTriggeredEffectContext> KeepOneBack() =>
         new ForEachCardInZoneNode<TurnEndedTriggeredEffectContext>(
             Self, CardZone.Hand,
-            new CausalSequenceEffectNode<TurnEndedTriggeredEffectContext>(
-            [
-                new MarkCardInstanceNode<TurnEndedTriggeredEffectContext>(
-                    Self, new IteratedCardExpression<TurnEndedTriggeredEffectContext>(),
-                    StandardCombatIds.RetainedCardMark),
-                new SetCardInstanceMarkCounterNode<TurnEndedTriggeredEffectContext>(
-                    Self, new IteratedCardExpression<TurnEndedTriggeredEffectContext>(),
-                    StandardCombatIds.CardCostDeltaCounter,
-                    new ConstantExpression<TurnEndedTriggeredEffectContext>(-1), relative: true),
-            ]),
-            takeFirst: 1);
+            new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(
+                new AndExpression<TurnEndedTriggeredEffectContext>(
+                    IsRealCard(new IteratedCardExpression<TurnEndedTriggeredEffectContext>()),
+                    new ClaimLatchExpression<TurnEndedTriggeredEffectContext>(
+                        Self, KeepChosen, new RoundNumberExpression<TurnEndedTriggeredEffectContext>())),
+                new CausalSequenceEffectNode<TurnEndedTriggeredEffectContext>(
+                [
+                    new MarkCardInstanceNode<TurnEndedTriggeredEffectContext>(
+                        Self, new IteratedCardExpression<TurnEndedTriggeredEffectContext>(), KeepMark),
+                    new SetCardInstanceMarkCounterNode<TurnEndedTriggeredEffectContext>(
+                        Self, new IteratedCardExpression<TurnEndedTriggeredEffectContext>(),
+                        StandardCombatIds.CardCostDeltaCounter,
+                        new ConstantExpression<TurnEndedTriggeredEffectContext>(-1), relative: true),
+                ])));
 
     // The price of the card just played, plus one, so that a free card is a price and not an empty cell.
     private static ICombatExpression<CardPlayedTriggeredEffectContext, int> PlayedCostPlusOne() =>
@@ -304,14 +381,15 @@ public static partial class BossRelicRules
         ActThreeBossRelicCards.CushionId, ActThreeBossRelicCards.CushionTag,
         "Once a turn you may take 14 Block. Then end the turn holding a real card, or it costs you 6 HP.",
         kept: new ComparisonExpression<TurnEndedTriggeredEffectContext>(
-            ActThree.RealCardsLeftInHand<TurnEndedTriggeredEffectContext>(),
+            RealCardsInHand<TurnEndedTriggeredEffectContext>(),
             ComparisonOperator.GreaterOrEqual, new ConstantExpression<TurnEndedTriggeredEffectContext>(1)));
 
     public static readonly StatusData LastSliceTin = Grandmothers(
         "last_slice_tin", "Last-Slice Tin", TinUsed, ActThreeBossRelicCards.TinId, ActThreeBossRelicCards.TinTag,
         "Once a turn you may draw 2. Then play no more than four real cards, or it costs you 6 HP.",
         kept: new ComparisonExpression<TurnEndedTriggeredEffectContext>(
-            ActThree.RealCardsPlayed<TurnEndedTriggeredEffectContext>(),
+            // Not the tin's own card: it is the hand reaching for the slice, not one of the four.
+            RealPlayedThisTurn<TurnEndedTriggeredEffectContext>(),
             ComparisonOperator.LessOrEqual, new ConstantExpression<TurnEndedTriggeredEffectContext>(4)));
 
     // One shape for all three: the offer at the bell, and the reckoning at the turn's end — and the clause
@@ -345,6 +423,18 @@ public static partial class BossRelicRules
         "The largest thing on the field is a landmark. Each time you first bring it past three quarters, "
         + "half and a quarter of its health, take 1 Energy and a card.",
         [
+            // The landmark is chosen ONCE, at the first hand, and wears a badge: measuring "the largest" anew
+            // at every card moved the landmark to another enemy as soon as the first one was worn below it, and
+            // nothing was paid (audit 2026-11-25).
+            Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
+                new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
+                    new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
+                        new RoundNumberExpression<CardsDrawnTriggeredEffectContext>(),
+                        ComparisonOperator.Equal, new ConstantExpression<CardsDrawnTriggeredEffectContext>(1)),
+                    new ApplyStatusNode<CardsDrawnTriggeredEffectContext>(
+                        CombatantTargetSelectors.HighestHealthEnemyOfSource, new StatusDefinitionId(LandmarkId),
+                        new ConstantExpression<CardsDrawnTriggeredEffectContext>(1)))),
+                nameof(TriggerEvent.CardsDrawn)),
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
                 new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
                 [
@@ -353,9 +443,22 @@ public static partial class BossRelicRules
                 nameof(TriggerEvent.CardPlayed)),
         ]);
 
+    public static readonly StatusData Landmark = new()
+    {
+        Id = LandmarkId,
+        NameKey = "Landmark",
+        DescriptionKey = "The Surveyed Milestone measures this one: bringing it past three quarters, half and a "
+            + "quarter of its health each pays 1 Energy and a card.",
+        Polarity = StatusPolarity.Neutral,
+        StackingBehavior = StatusStackingBehavior.MergeWithExistingInstance,
+        UsesStacks = true,
+    };
+
     private static IEffectNode<CardPlayedTriggeredEffectContext> Milestone(int percent, int step)
     {
-        var landmark = CombatantTargetSelectors.HighestHealthEnemyOfSource;
+        // A landmark that has fallen has been brought past every mark it had left.
+        var landmark = CombatantTargetSelectors.FirstTarget(
+            CombatantTargetSelectors.AllEnemiesOfSourceWithStatus(new StatusDefinitionId(LandmarkId)));
 
         return new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
             new AndExpression<CardPlayedTriggeredEffectContext>(
@@ -459,8 +562,10 @@ public static partial class BossRelicRules
                             LoadstoneWeight, ComparisonOperator.Greater, 0)),
                     new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
                     [
+                        // At the Deed's own target — it used to land on the weakest enemy, whoever the
+                        // Deed was played at (audit 2026-11-25).
                         new DealDamageNode<CardPlayedTriggeredEffectContext>(
-                            CombatantTargetSelectors.LowestHealthEnemyOfSource,
+                            CombatantTargetSelectors.EventTarget,
                             new CombatantCounterExpression<CardPlayedTriggeredEffectContext>(
                                 Self, LoadstoneWeight)),
                         SetCounter<CardPlayedTriggeredEffectContext>(LoadstoneWeight, 0),
@@ -518,9 +623,25 @@ public static partial class BossRelicRules
     // and the next card you play that turn costs 0."
     public static readonly StatusData SilverNameTally = Rule(
         "silver_name_tally", "Silver Name-Tally",
-        "Once a combat, name one: its guard is gone, its next blow is 10 lighter, and your next card that "
-        + "turn is free.",
+        "Once a combat, name an enemy: its guard is gone, you gain 10 Block, and your next card that turn "
+        + "is refunded.",
         [
+            // The refund the Silver Name armed: the next card played this turn, whatever sits in the hand.
+            Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
+                new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
+                    new AndExpression<CardPlayedTriggeredEffectContext>(
+                        new NotExpression<CardPlayedTriggeredEffectContext>(
+                            PlayedHasTag(ActThreeBossRelicCards.TallyTag.value)),
+                        Counter<CardPlayedTriggeredEffectContext>(TallyRefund, ComparisonOperator.Greater, 0)),
+                    new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
+                    [
+                        SetCounter<CardPlayedTriggeredEffectContext>(TallyRefund, 0),
+                        RefundThePrice(),
+                    ]))),
+                nameof(TriggerEvent.CardPlayed)),
+            Trigger(new EffectProgram<TurnEndedTriggeredEffectContext>(
+                SetCounter<TurnEndedTriggeredEffectContext>(TallyRefund, 0)),
+                nameof(TriggerEvent.TurnEnded)),
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
                     Counter<CardsDrawnTriggeredEffectContext>(TallyUsed, ComparisonOperator.Equal, 0),
