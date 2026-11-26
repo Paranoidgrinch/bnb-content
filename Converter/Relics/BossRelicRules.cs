@@ -51,6 +51,7 @@ public static partial class BossRelicRules
         // The discounts and bonuses these relics hand out are statuses of their own, for the same reason the
         // other pools' are: a passive modifier's PRESENCE is its condition, so it has to be removable.
         SealedStrike, DefusedIntent, TestimonySeal, ConcludedStrike,
+        .. TypeDiscounts(),
         // Six of these promise Energy at a moment the pool is full; they all hold it instead (HeldEnergy).
         Converter.HeldEnergy.Status,
     ];
@@ -74,10 +75,11 @@ public static partial class BossRelicRules
     // The thread's draw names its own card, because the relic cares WHICH card came in.
     private static readonly EffectResultKey<OrderedTargetOutcomes<DrawCardsOutcome>> Referenced =
         new("concordance_thread.referenced");
-    private static readonly TagId PremiseDiscountMark = new("premise_discount");
 
     private static CounterId Docket => new("unfinished_docket");
     private static CounterId Sash => new("priority_sash");
+    private static CounterId SashDamage => new("priority_sash_damage");
+    private static CounterId SashRound => new("priority_sash_round");
     private static CounterId Disc => new("ivory_number_disc");
     private static CounterId DiscHealth => new("ivory_number_disc_hp");
     private static CounterId ExpeditionDone => new("expedition_writ_done");
@@ -97,7 +99,6 @@ public static partial class BossRelicRules
     private static CounterId Ledger => new("settled_ledger");
     private static CounterId Premise => new("premise_slip_type");
     private static CounterId Conclusion => new("conclusion_leaf_type");
-    private static CounterId Backlog => new("backlog_in_hand");
     private static CounterId BellTurn => new("brass_bell_turn");
     private static CounterId AppointmentTurn => new("appointment_turn");
     private static CounterId KeyUsed => new("master_release_key_used");
@@ -193,56 +194,6 @@ public static partial class BossRelicRules
         return holds;
     }
 
-    // The Registry Tab's discount: the first card in hand of the registered type.
-    private static IEffectNode<CardsDrawnTriggeredEffectContext> CheapenFirstOfType(int registered, string tag) =>
-        new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
-            Counter<CardsDrawnTriggeredEffectContext>(Registered, ComparisonOperator.Equal, registered),
-            new ForEachCardInZoneNode<CardsDrawnTriggeredEffectContext>(
-                Self, CardZone.Hand,
-                new SetCardInstanceMarkCounterNode<CardsDrawnTriggeredEffectContext>(
-                    Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(),
-                    StandardCombatIds.CardCostDeltaCounter,
-                    new ConstantExpression<CardsDrawnTriggeredEffectContext>(-1), relative: true),
-                tagFilter: new TagId(tag), takeFirst: 1));
-
-    // The Premise Slip's discount: every card in hand that is NOT the premise's type, marked so it can be
-    // taken back when the premise expires.
-    private static IEffectNode<CardPlayedTriggeredEffectContext> CheapenOtherTypes(string tag, int value) =>
-        new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
-            new NotExpression<CardPlayedTriggeredEffectContext>(
-                Counter<CardPlayedTriggeredEffectContext>(Premise, ComparisonOperator.Equal, value)),
-            new ForEachCardInZoneNode<CardPlayedTriggeredEffectContext>(
-                Self, CardZone.Hand,
-                new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
-                [
-                    new SetCardInstanceMarkCounterNode<CardPlayedTriggeredEffectContext>(
-                        Self, new IteratedCardExpression<CardPlayedTriggeredEffectContext>(),
-                        StandardCombatIds.CardCostDeltaCounter,
-                        new ConstantExpression<CardPlayedTriggeredEffectContext>(-1), relative: true),
-                    new MarkCardInstanceNode<CardPlayedTriggeredEffectContext>(
-                        Self, new IteratedCardExpression<CardPlayedTriggeredEffectContext>(),
-                        PremiseDiscountMark),
-                ]),
-                tagFilter: new TagId(tag)));
-
-    private static IEffectNode<CardPlayedTriggeredEffectContext> ExpirePremise() =>
-        ExpirePremiseAt<CardPlayedTriggeredEffectContext>();
-
-    // The premise is spent: every card it marked down goes back to its own price.
-    private static IEffectNode<TContext> ExpirePremiseAt<TContext>() where TContext : class =>
-        new ForEachCardInZoneNode<TContext>(
-            Self, CardZone.Hand,
-            new CausalSequenceEffectNode<TContext>(
-            [
-                new SetCardInstanceMarkCounterNode<TContext>(
-                    Self, new IteratedCardExpression<TContext>(),
-                    StandardCombatIds.CardCostDeltaCounter,
-                    new ConstantExpression<TContext>(1), relative: true),
-                new MarkCardInstanceNode<TContext>(
-                    Self, new IteratedCardExpression<TContext>(), PremiseDiscountMark, remove: true),
-            ]),
-            markFilter: PremiseDiscountMark);
-
     // The Warden's two: one card held back in hand, and returned free the turn after.
     //
     // ⚠ Both halves answer the TURN's draw only. They used to answer every draw: a card that draws (First Orders)
@@ -251,6 +202,27 @@ public static partial class BossRelicRules
     // run once a round; the release goes first, and the card it lets go is not taken straight back.
     private static readonly TagId FreedMark = new("custody_freed");
 
+    // ⚠ "Free NEXT TURN" — one turn. The release set the card's cost to nothing and nothing ever set it back, so a
+    // card kept back unplayed stayed free for the rest of the fight (audit 2026-11-25). The free turn is a mark now,
+    // and the next turn's draw gives an unplayed card its cost back (a played one spent its price on the play).
+    private static readonly TagId FreeTurnMark = new("custody_free_turn");
+
+    private static IEffectNode<TContext> EndFreeTurn<TContext>() where TContext : class =>
+        SweepMark<TContext>(FreeTurnMark,
+            new SetCardInstanceMarkCounterNode<TContext>(
+                Self, new IteratedCardExpression<TContext>(), StandardCombatIds.CardCostDeltaCounter,
+                new CardInstanceBaseCostExpression<TContext>(
+                    new IteratedCardExpression<TContext>(), StandardCombatIds.EnergyResource),
+                relative: true));
+
+    private static StatusTriggerData PlayedOnItsFreeTurn() =>
+        Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
+            new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
+                new CardInstanceHasMarkExpression<CardPlayedTriggeredEffectContext>(
+                    new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(), FreeTurnMark),
+                Unmark(FreeTurnMark))),
+            nameof(TriggerEvent.CardPlayed));
+
     private static IEffectNode<CardsDrawnTriggeredEffectContext> ReleaseFromCustody(string latch) =>
         new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
             new ClaimLatchExpression<CardsDrawnTriggeredEffectContext>(Self, new CounterId(latch), new RoundNumberExpression<CardsDrawnTriggeredEffectContext>()),
@@ -258,14 +230,15 @@ public static partial class BossRelicRules
                 Self, CardZone.Hand,
                 new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
                 [
-                    // Free for this turn: exactly its own cost taken off.
+                    // Free for this turn: exactly its own cost taken off, and marked so it is put back.
                     new SetCardInstanceMarkCounterNode<CardsDrawnTriggeredEffectContext>(
                         Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(),
                         StandardCombatIds.CardCostDeltaCounter,
                         new NegateExpression<CardsDrawnTriggeredEffectContext>(
                             new CardInstanceBaseCostExpression<CardsDrawnTriggeredEffectContext>(
                                 new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), StandardCombatIds.EnergyResource)),
-                        relative: false),
+                        relative: true),
+                    new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), FreeTurnMark),
                     new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), CustodyMark, remove: true),
                     new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(
                         Self, new IteratedCardExpression<CardsDrawnTriggeredEffectContext>(), StandardCombatIds.RetainedCardMark, remove: true),
@@ -332,10 +305,6 @@ public static partial class BossRelicRules
         new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
             Counter<CardsDrawnTriggeredEffectContext>(AppointmentTurn, ComparisonOperator.Equal, turn), body);
 
-    // What the hand holds right now, written down for the turn's end to read.
-    private static IEffectNode<TContext> RecordHand<TContext>() where TContext : class =>
-        new SetCombatantCounterNode<TContext>(Self, Backlog, NonJunkInHand<TContext>(), relative: false);
-
     // Custody is let go: the card stays a card like any other.
     private static IEffectNode<TContext> ReleaseCustody<TContext>() where TContext : class =>
         new ForEachCardInZoneNode<TContext>(
@@ -366,7 +335,9 @@ public static partial class BossRelicRules
             new CombatantZoneCardCountExpression<TContext>(
                 Self, CardZone.Hand, new TagId(CardAuthoring.JunkTag)));
 
-    // "Out of Energy with cards still in hand, and this relic has not fired yet in this fight."
+    // "Out of Energy with cards still in hand, and this relic has not fired yet in this fight." Asked when a card is
+    // played, and ⚠ the played card is still in the hand then: a hand of ONE is a hand that will be empty, which
+    // used to spend the once-a-fight writ on a turn with nothing left to play (audit 2026-11-25).
     private static ICombatExpression<TContext, bool> SpentOut<TContext>(CounterId done) where TContext : class =>
         new AndExpression<TContext>(
             Counter<TContext>(done, ComparisonOperator.Equal, 0),
@@ -374,7 +345,9 @@ public static partial class BossRelicRules
                 new ComparisonExpression<TContext>(
                     new CombatantCurrentResourceExpression<TContext>(Self, StandardCombatIds.EnergyResource),
                     ComparisonOperator.Equal, new ConstantExpression<TContext>(0)),
-                HoldsACard<TContext>()));
+                new ComparisonExpression<TContext>(
+                    new CombatantZoneCardCountExpression<TContext>(Self, CardZone.Hand),
+                    ComparisonOperator.Greater, new ConstantExpression<TContext>(1))));
 
     private static StatusData Once(
         string id, string name, string description, IEffectNode<CardsDrawnTriggeredEffectContext> body,
@@ -507,44 +480,40 @@ public static partial class BossRelicRules
                             StandardCombatIds.RetainedCardMark),
                     ]))),
                 nameof(TriggerEvent.CardsDrawn)),
+            // ⚠ Played, the card is an ordinary card again. The ribbon, the retain mark and the discount used to go
+            // with it into the discard pile: it came back kept and cheaper for good, and while it sat in hand no
+            // new card was ever ribboned (audit 2026-11-25).
+            Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
+                new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
+                    new CardInstanceHasMarkExpression<CardPlayedTriggeredEffectContext>(
+                        new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(), RibbonedMark),
+                    Unmark(RibbonedMark, StandardCombatIds.RetainedCardMark))),
+                nameof(TriggerEvent.CardPlayed)),
         ]);
 
-    // "At end of turn gain 4 Block per unplayed non-Junk card, max 8."
+    // "At end of turn gain 4 Block per unplayed card, max 8."
     //
-    // ADAPTATION: a turn-end program cannot see the hand — the engine discards it before the turn-end triggers
-    // run (DiscardHandOnTurnEndedHandler is registered ahead of them). So the hand is written down as it
-    // stands, at the draw and after every card played, and the turn's end pays out what was last written.
+    // A turn-end program cannot see the hand — the engine discards it before the turn-end triggers run. It used to
+    // write the hand down at the draw and after every card played, and pay what was written last; a last card that
+    // DRAWS (Scattered Notes) left the count at what the hand held before the draw, and two cards left paid nothing
+    // (player log 2026-11-25). Now the turn-end discard itself is heard: it reports how many cards went, and what
+    // is still in hand then is what stayed (a retained card), so the two together are the hand the turn ended on.
     public static readonly StatusData BacklogCounterseal = Rule(
         "backlog_counterseal", "Backlog Counterseal",
         "What you did not get to defends you: 4 Block per card left in hand, up to 8.",
         [
-            Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
-                RecordHand<CardsDrawnTriggeredEffectContext>()), nameof(TriggerEvent.CardsDrawn)),
-            // ⚠ The card being played is still in the hand when its play is heard, so it is taken off the count
-            // (run 2026-11-22: the last card played left an empty hand and still paid 4 Block). Junk was never
-            // counted, so a Junk card played takes nothing off.
-            Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
-                new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
-                    new TriggerEventSourceCardHasTagExpression<CardPlayedTriggeredEffectContext>(new TagId(CardAuthoring.JunkTag)),
-                    RecordHand<CardPlayedTriggeredEffectContext>(),
-                    new SetCombatantCounterNode<CardPlayedTriggeredEffectContext>(
-                        Self, Backlog,
-                        new MaxExpression<CardPlayedTriggeredEffectContext>(
-                            new ConstantExpression<CardPlayedTriggeredEffectContext>(0),
-                            new SubtractExpression<CardPlayedTriggeredEffectContext>(
-                                NonJunkInHand<CardPlayedTriggeredEffectContext>(),
-                                new ConstantExpression<CardPlayedTriggeredEffectContext>(1))),
-                        relative: false))),
-                nameof(TriggerEvent.CardPlayed)),
-            Trigger(new EffectProgram<TurnEndedTriggeredEffectContext>(
-                new GainBlockNode<TurnEndedTriggeredEffectContext>(
+            Trigger(new EffectProgram<HandDiscardedTriggeredEffectContext>(
+                new GainBlockNode<HandDiscardedTriggeredEffectContext>(
                     Self,
-                    new MinExpression<TurnEndedTriggeredEffectContext>(
-                        new ConstantExpression<TurnEndedTriggeredEffectContext>(8),
-                        new MultiplyExpression<TurnEndedTriggeredEffectContext>(
-                            new ConstantExpression<TurnEndedTriggeredEffectContext>(4),
-                            new CombatantCounterExpression<TurnEndedTriggeredEffectContext>(Self, Backlog))))),
-                nameof(TriggerEvent.TurnEnded)),
+                    new MinExpression<HandDiscardedTriggeredEffectContext>(
+                        new ConstantExpression<HandDiscardedTriggeredEffectContext>(8),
+                        new MultiplyExpression<HandDiscardedTriggeredEffectContext>(
+                            new ConstantExpression<HandDiscardedTriggeredEffectContext>(4),
+                            new AddExpression<HandDiscardedTriggeredEffectContext>(
+                                new EventAmountExpression<HandDiscardedTriggeredEffectContext>(),
+                                new CombatantZoneCardCountExpression<HandDiscardedTriggeredEffectContext>(
+                                    Self, CardZone.Hand)))))),
+                nameof(TriggerEvent.HandDiscarded)),
         ]);
 
     // ── The Queue Commissioner — the queue ─────────────────────────────────────────────────────────────────
@@ -578,16 +547,34 @@ public static partial class BossRelicRules
         "priority_sash", "Priority Sash",
         "The first time you deal 15 damage in a turn, you gain 8 Block.",
         [
-            Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
-                new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
-                    new ComparisonExpression<CardPlayedTriggeredEffectContext>(
-                        new DamageDealtThisTurnExpression<CardPlayedTriggeredEffectContext>(Self),
-                        ComparisonOperator.GreaterOrEqual,
-                        new ConstantExpression<CardPlayedTriggeredEffectContext>(15)),
-                    OnceEachTurn<CardPlayedTriggeredEffectContext>(
-                        Sash, Block<CardPlayedTriggeredEffectContext>(8)))),
-                nameof(TriggerEvent.CardPlayed)),
-            ClearLatch(Sash),
+            // ⚠ Heard on the damage itself. It listened for a card PLAYED, which is heard before the card's damage
+            // lands, so the card that crossed 15 paid nothing and the sash waited for the next card (audit
+            // 2026-11-25). A multi-hit card raises the event once a hit, so the claim is a latch stamped with the round.
+            // The turn's tally is kept here: the engine's own count of damage dealt this turn grows only after the
+            // hit's triggers have run. A tally stamped with an older round starts again from this hit.
+            Trigger(new EffectProgram<DamageDealtTriggeredEffectContext>(
+                new CausalSequenceEffectNode<DamageDealtTriggeredEffectContext>(
+                [
+                    new ConditionalEffectNode<DamageDealtTriggeredEffectContext>(
+                        new ComparisonExpression<DamageDealtTriggeredEffectContext>(
+                            new CombatantCounterExpression<DamageDealtTriggeredEffectContext>(Self, SashRound),
+                            ComparisonOperator.NotEqual, new RoundNumberExpression<DamageDealtTriggeredEffectContext>()),
+                        new CausalSequenceEffectNode<DamageDealtTriggeredEffectContext>(
+                        [
+                            SetCounter<DamageDealtTriggeredEffectContext>(SashDamage, 0),
+                            new SetCombatantCounterNode<DamageDealtTriggeredEffectContext>(Self, SashRound, new RoundNumberExpression<DamageDealtTriggeredEffectContext>(), relative: false),
+                        ])),
+                    new SetCombatantCounterNode<DamageDealtTriggeredEffectContext>(Self, SashDamage, new EventAmountExpression<DamageDealtTriggeredEffectContext>(), relative: true),
+                    new NoOpEffectNode<DamageDealtTriggeredEffectContext>(),
+                    new ConditionalEffectNode<DamageDealtTriggeredEffectContext>(
+                        new AndExpression<DamageDealtTriggeredEffectContext>(
+                            new ComparisonExpression<DamageDealtTriggeredEffectContext>(
+                                new CombatantCounterExpression<DamageDealtTriggeredEffectContext>(Self, SashDamage),
+                                ComparisonOperator.GreaterOrEqual, new ConstantExpression<DamageDealtTriggeredEffectContext>(15)),
+                            new ClaimLatchExpression<DamageDealtTriggeredEffectContext>(Self, Sash, new RoundNumberExpression<DamageDealtTriggeredEffectContext>())),
+                        Block<DamageDealtTriggeredEffectContext>(8)),
+                ])),
+                nameof(TriggerEvent.DamageDealt)),
         ]);
 
     // "Enemy turn ends with no HP loss → advance. At 2, reset; next turn gain 1 Energy and draw 1."
@@ -773,15 +760,18 @@ public static partial class BossRelicRules
         "continuance_fragment", "Continuance Fragment",
         "Up to 8 Block survives into your next turn.",
         [
-            Trigger(new EffectProgram<TurnEndedTriggeredEffectContext>(
-                new SetCombatantCounterNode<TurnEndedTriggeredEffectContext>(
+            // ⚠ Read when the next turn starts, before its clear: what CARRIES is what the enemies left standing.
+            // It was read at the turn's end, before the enemies hit, so Block they had already knocked off came
+            // back anyway (audit 2026-11-25: 10 Block, 6 taken, 8 returned).
+            Trigger(new EffectProgram<TurnStartedTriggeredEffectContext>(
+                new SetCombatantCounterNode<TurnStartedTriggeredEffectContext>(
                     Self, Continuance,
-                    new MinExpression<TurnEndedTriggeredEffectContext>(
-                        new ConstantExpression<TurnEndedTriggeredEffectContext>(8),
-                        new CombatantDefensivePoolExpression<TurnEndedTriggeredEffectContext>(
+                    new MinExpression<TurnStartedTriggeredEffectContext>(
+                        new ConstantExpression<TurnStartedTriggeredEffectContext>(8),
+                        new CombatantDefensivePoolExpression<TurnStartedTriggeredEffectContext>(
                             Self, StandardCombatIds.BlockDefensivePool)),
                     relative: false)),
-                nameof(TriggerEvent.TurnEnded)),
+                nameof(TriggerEvent.TurnStarted)),
             // Paid after the turn-start clear, which is what makes it a retention rather than a doubling.
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
@@ -810,9 +800,18 @@ public static partial class BossRelicRules
                             Self, RedressStart,
                             new CombatantCurrentHealthExpression<CardsDrawnTriggeredEffectContext>(Self),
                             relative: false)),
-                    // The redress owed from what happened since.
+                    // ⚠ The loss is judged HERE, as the turn opens, so the enemy turn that took the twelfth HP is
+                    // redressed on the very next turn. It was judged at the end of the player's turn, before the
+                    // enemies acted, and so paid a whole turn late (audit 2026-11-25).
                     new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
-                        Counter<CardsDrawnTriggeredEffectContext>(RedressPaid, ComparisonOperator.Equal, 1),
+                        new AndExpression<CardsDrawnTriggeredEffectContext>(
+                            Counter<CardsDrawnTriggeredEffectContext>(RedressPaid, ComparisonOperator.Equal, 0),
+                            new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
+                                new SubtractExpression<CardsDrawnTriggeredEffectContext>(
+                                    new CombatantCounterExpression<CardsDrawnTriggeredEffectContext>(Self, RedressStart),
+                                    new CombatantCurrentHealthExpression<CardsDrawnTriggeredEffectContext>(Self)),
+                                ComparisonOperator.GreaterOrEqual,
+                                new ConstantExpression<CardsDrawnTriggeredEffectContext>(12))),
                         new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
                         [
                             Block<CardsDrawnTriggeredEffectContext>(15),
@@ -821,18 +820,6 @@ public static partial class BossRelicRules
                         ])),
                 ])),
                 nameof(TriggerEvent.CardsDrawn)),
-            Trigger(new EffectProgram<TurnEndedTriggeredEffectContext>(
-                new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(
-                    new AndExpression<TurnEndedTriggeredEffectContext>(
-                        Counter<TurnEndedTriggeredEffectContext>(RedressPaid, ComparisonOperator.Equal, 0),
-                        new ComparisonExpression<TurnEndedTriggeredEffectContext>(
-                            new SubtractExpression<TurnEndedTriggeredEffectContext>(
-                                new CombatantCounterExpression<TurnEndedTriggeredEffectContext>(Self, RedressStart),
-                                new CombatantCurrentHealthExpression<TurnEndedTriggeredEffectContext>(Self)),
-                            ComparisonOperator.GreaterOrEqual,
-                            new ConstantExpression<TurnEndedTriggeredEffectContext>(12))),
-                    SetCounter<TurnEndedTriggeredEffectContext>(RedressPaid, 1))),
-                nameof(TriggerEvent.TurnEnded)),
         ]);
 
     // "Once per combat after an enemy intent is revealed, replace it with another legal non-identical intent."
@@ -987,14 +974,74 @@ public static partial class BossRelicRules
                         RegisterIfHighest(CardAuthoring.DeedTag, 1),
                     ]))),
                 nameof(TriggerEvent.TurnEnded)),
+            // ⚠ The discount is a STATUS priced on the type, spent by the first card of that type played. It used
+            // to be a mark on the first such card IN HAND: a different copy played first paid full price, and the
+            // mark went into the discard pile with the card and came back with it, a little cheaper every time
+            // (audit 2026-11-25).
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
                 [
-                    CheapenFirstOfType(1, CardAuthoring.DeedTag),
-                    CheapenFirstOfType(2, CardAuthoring.WorkingTag),
-                    CheapenFirstOfType(3, CardAuthoring.RiteTag),
+                    .. Types.Select(type => (IEffectNode<CardsDrawnTriggeredEffectContext>)
+                        new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
+                            Counter<CardsDrawnTriggeredEffectContext>(Registered, ComparisonOperator.Equal, type.Value),
+                            new ApplyStatusNode<CardsDrawnTriggeredEffectContext>(
+                                Self, new StatusDefinitionId(RegisteredId(type.Tag)),
+                                new ConstantExpression<CardsDrawnTriggeredEffectContext>(1)))),
                 ])),
                 nameof(TriggerEvent.CardsDrawn)),
+            Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
+                new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
+                [
+                    .. Types.Select(type => (IEffectNode<CardPlayedTriggeredEffectContext>)
+                        new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
+                            PlayedHasTag(type.Tag),
+                            new RemoveStatusNode<CardPlayedTriggeredEffectContext>(
+                                Self, new StatusDefinitionId(RegisteredId(type.Tag))))),
+                ])),
+                nameof(TriggerEvent.CardPlayed)),
+            Trigger(new EffectProgram<TurnStartedTriggeredEffectContext>(
+                RemoveAll<TurnStartedTriggeredEffectContext>(RegisteredId)), nameof(TriggerEvent.TurnStarted)),
+        ]);
+
+    // The discounts the Registry Tab and the Premise Slip hand out: one status per card type, its PRESENCE the
+    // discount, priced on that type only.
+    public static string RegisteredId(string typeTag) => "registered_" + typeTag;
+    public static string OffPremiseId(string typeTag) => "off_premise_" + typeTag;
+
+    private static string TypeName(string typeTag) => typeTag switch
+    {
+        CardAuthoring.DeedTag => "Deed", CardAuthoring.WorkingTag => "Working", _ => "Rite",
+    };
+
+    private static IEnumerable<StatusData> TypeDiscounts() =>
+        Types.SelectMany(type => new[]
+        {
+            TypeDiscount(RegisteredId(type.Tag), "Registered " + TypeName(type.Tag),
+                $"Your first {TypeName(type.Tag)} this turn costs 1 less.", type.Tag),
+            TypeDiscount(OffPremiseId(type.Tag), "Off the Premise",
+                $"Your {TypeName(type.Tag)} cards cost 1 less until you follow your premise.", type.Tag),
+        });
+
+    private static StatusData TypeDiscount(string id, string name, string description, string typeTag) => new()
+    {
+        Id = id,
+        NameKey = name,
+        DescriptionKey = description,
+        Polarity = StatusPolarity.Buff,
+        StackingBehavior = StatusStackingBehavior.MergeWithExistingInstance,
+        UsesStacks = true,
+        PassiveModifiers =
+        [
+            new PassiveModifierData(PassiveModifierPipeline.CardCost, PassiveModifierOperation.AddFlat, -1,
+                RestrictDamageKind: null, RestrictSourceCardTag: typeTag),
+        ],
+    };
+
+    private static IEffectNode<TContext> RemoveAll<TContext>(Func<string, string> id) where TContext : class =>
+        new CausalSequenceEffectNode<TContext>(
+        [
+            .. Types.Select(type => (IEffectNode<TContext>)
+                new RemoveStatusNode<TContext>(Self, new StatusDefinitionId(id(type.Tag)))),
         ]);
 
     // ── The Warden of Sealed Volumes — what is held back ───────────────────────────────────────────────────
@@ -1014,6 +1061,7 @@ public static partial class BossRelicRules
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
                 [
+                    EndFreeTurn<CardsDrawnTriggeredEffectContext>(),
                     ReleaseFromCustody("custody_release_round"),
                     TakeIntoCustody(),
                 ])),
@@ -1027,6 +1075,7 @@ public static partial class BossRelicRules
                     ReleaseCustody<CardPlayedTriggeredEffectContext>())),
                 nameof(TriggerEvent.CardPlayed)),
             PlayedOutOfCustody(),
+            PlayedOnItsFreeTurn(),
         ]);
 
     // "After opening draw choose 1 non-Junk card and Seal it; turn 2 return it to hand costing 0 that turn."
@@ -1036,6 +1085,7 @@ public static partial class BossRelicRules
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
             [
+                EndFreeTurn<CardsDrawnTriggeredEffectContext>(),
                 ReleaseFromCustody("master_key_release_round"),
                 Unfreeze(),
                 new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
@@ -1057,52 +1107,50 @@ public static partial class BossRelicRules
             ])),
                 nameof(TriggerEvent.CardsDrawn)),
             PlayedOutOfCustody(),
+            PlayedOnItsFreeTurn(),
         ]);
 
     // "After normal draw mark a random playable base-cost-1+ non-Junk card as Evidence: cost −1 that turn and
     // gain 4 Block when played."
+    //
+    // ⚠ The tag is THIS turn's. It used to be taken back at the turn's start, from the hand — which the turn's end
+    // had already emptied — so every tagged card kept its tag and its discount in the discard pile, and came back
+    // tagged: two, three tagged cards a turn, each a little cheaper every time round (audit 2026-11-25). Playing the
+    // card or the next turn's draw gives the tag back now, wherever the card is.
     public static readonly StatusData ReleaseTag = Rule(
         "release_tag", "Release Tag",
         "Each turn one card in hand is tagged: it costs 1 less and pays 4 Block when played.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
-                new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
-                    HoldsACard<CardsDrawnTriggeredEffectContext>(),
-                    new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
-                    [
-                        new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(
-                            Self,
-                            new RandomCardInOwnerZoneExpression<CardsDrawnTriggeredEffectContext>(
-                                Self, CardZone.Hand),
-                            EvidenceMark),
-                        new SetCardInstanceMarkCounterNode<CardsDrawnTriggeredEffectContext>(
-                            Self, Evidence<CardsDrawnTriggeredEffectContext>(),
-                            StandardCombatIds.CardCostDeltaCounter,
-                            new ConstantExpression<CardsDrawnTriggeredEffectContext>(-1), relative: true),
-                    ]))),
+                new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+                [
+                    SweepMark(EvidenceMark, RestoreIterated<CardsDrawnTriggeredEffectContext>(1)),
+                    new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
+                        HoldsACard<CardsDrawnTriggeredEffectContext>(),
+                        new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+                        [
+                            new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(
+                                Self,
+                                new RandomCardInOwnerZoneExpression<CardsDrawnTriggeredEffectContext>(
+                                    Self, CardZone.Hand),
+                                EvidenceMark),
+                            new SetCardInstanceMarkCounterNode<CardsDrawnTriggeredEffectContext>(
+                                Self, Evidence<CardsDrawnTriggeredEffectContext>(),
+                                StandardCombatIds.CardCostDeltaCounter,
+                                new ConstantExpression<CardsDrawnTriggeredEffectContext>(-1), relative: true),
+                        ])),
+                ])),
                 nameof(TriggerEvent.CardsDrawn)),
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
                 new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
                     new CardInstanceHasMarkExpression<CardPlayedTriggeredEffectContext>(
                         new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(), EvidenceMark),
-                    Block<CardPlayedTriggeredEffectContext>(4))),
-                nameof(TriggerEvent.CardPlayed)),
-            // The tag is this turn's: what was not played goes back to its own price.
-            Trigger(new EffectProgram<TurnStartedTriggeredEffectContext>(
-                new ForEachCardInZoneNode<TurnStartedTriggeredEffectContext>(
-                    Self, CardZone.Hand,
-                    new CausalSequenceEffectNode<TurnStartedTriggeredEffectContext>(
+                    new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
                     [
-                        new SetCardInstanceMarkCounterNode<TurnStartedTriggeredEffectContext>(
-                            Self, new IteratedCardExpression<TurnStartedTriggeredEffectContext>(),
-                            StandardCombatIds.CardCostDeltaCounter,
-                            new ConstantExpression<TurnStartedTriggeredEffectContext>(1), relative: true),
-                        new MarkCardInstanceNode<TurnStartedTriggeredEffectContext>(
-                            Self, new IteratedCardExpression<TurnStartedTriggeredEffectContext>(),
-                            EvidenceMark, remove: true),
-                    ]),
-                    markFilter: EvidenceMark)),
-                nameof(TriggerEvent.TurnStarted)),
+                        Block<CardPlayedTriggeredEffectContext>(4),
+                        Unmark(EvidenceMark),
+                    ]))),
+                nameof(TriggerEvent.CardPlayed)),
         ]);
 
     // ── The Curator of Misplaced Hours — time borrowed and owed ────────────────────────────────────────────
@@ -1212,28 +1260,27 @@ public static partial class BossRelicRules
         ]);
 
     // "Track Energy actually spent on cards. Every 4 spent → gain 1 Energy; excess carries within combat."
+    //
+    // ⚠ What was SPENT: the payment itself is heard. It read the card's printed cost, so a free or discounted card
+    // filled the ledger as if paid in full (audit 2026-11-25).
     public static readonly StatusData SettledLedger = Rule(
         "settled_ledger", "Settled Ledger",
         "Every 4 Energy you spend, the ledger returns 1.",
         [
-            Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
-                new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
+            Trigger(new EffectProgram<CardCostPaidTriggeredEffectContext>(
+                new CausalSequenceEffectNode<CardCostPaidTriggeredEffectContext>(
                 [
-                    new SetCombatantCounterNode<CardPlayedTriggeredEffectContext>(
-                        Self, Ledger,
-                        new CardCostExpression<CardPlayedTriggeredEffectContext>(
-                            new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(),
-                            StandardCombatIds.EnergyResource),
-                        relative: true),
-                    new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
-                        Counter<CardPlayedTriggeredEffectContext>(Ledger, ComparisonOperator.GreaterOrEqual, 4),
-                        new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
+                    new SetCombatantCounterNode<CardCostPaidTriggeredEffectContext>(
+                        Self, Ledger, new EventAmountExpression<CardCostPaidTriggeredEffectContext>(), relative: true),
+                    new ConditionalEffectNode<CardCostPaidTriggeredEffectContext>(
+                        Counter<CardCostPaidTriggeredEffectContext>(Ledger, ComparisonOperator.GreaterOrEqual, 4),
+                        new CausalSequenceEffectNode<CardCostPaidTriggeredEffectContext>(
                         [
-                            AddCounter<CardPlayedTriggeredEffectContext>(Ledger, -4),
-                            Energy<CardPlayedTriggeredEffectContext>(1),
+                            AddCounter<CardCostPaidTriggeredEffectContext>(Ledger, -4),
+                            Energy<CardCostPaidTriggeredEffectContext>(1),
                         ])),
                 ])),
-                nameof(TriggerEvent.CardPlayed)),
+                nameof(TriggerEvent.CardCostPaid)),
         ]);
 
     // ── The Grand Cross-Reference — one card read against the next ─────────────────────────────────────────
@@ -1253,29 +1300,37 @@ public static partial class BossRelicRules
                     PlayedNonJunk(),
                     new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
                         Counter<CardPlayedTriggeredEffectContext>(Premise, ComparisonOperator.Equal, 0),
-                        // The premise itself: recorded, and the hand is marked against it.
+                        // The premise itself: recorded, and every OTHER type is priced down while it stands —
+                        // a status per type, so a card drawn later is priced down too, and nothing outlives it.
+                        // (It marked the cards in hand: a turn that never followed its premise left them marked
+                        // and cheaper in the discard pile for good — audit 2026-11-25.)
                         new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
                         [
                             RecordPlayedType(Premise),
-                            CheapenOtherTypes(CardAuthoring.DeedTag, 1),
-                            CheapenOtherTypes(CardAuthoring.WorkingTag, 2),
-                            CheapenOtherTypes(CardAuthoring.RiteTag, 3),
+                            .. Types.Select(type => (IEffectNode<CardPlayedTriggeredEffectContext>)
+                                new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
+                                    new NotExpression<CardPlayedTriggeredEffectContext>(PlayedHasTag(type.Tag)),
+                                    new ApplyStatusNode<CardPlayedTriggeredEffectContext>(
+                                        Self, new StatusDefinitionId(OffPremiseId(type.Tag)),
+                                        new ConstantExpression<CardPlayedTriggeredEffectContext>(1)))),
                         ]),
                         // The card that answers it.
-                        @else: new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
-                        [
-                            new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
-                                PlayedTypeIsCounter(Premise),
-                                Block<CardPlayedTriggeredEffectContext>(6)),
-                            ExpirePremise(),
-                            SetCounter<CardPlayedTriggeredEffectContext>(Premise, -1),
-                        ])))),
+                        @else: new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
+                            Counter<CardPlayedTriggeredEffectContext>(Premise, ComparisonOperator.Greater, 0),
+                            new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
+                            [
+                                new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
+                                    PlayedTypeIsCounter(Premise),
+                                    Block<CardPlayedTriggeredEffectContext>(6)),
+                                RemoveAll<CardPlayedTriggeredEffectContext>(OffPremiseId),
+                                SetCounter<CardPlayedTriggeredEffectContext>(Premise, -1),
+                            ]))))),
                 nameof(TriggerEvent.CardPlayed)),
             // A new turn, a new premise.
             Trigger(new EffectProgram<TurnStartedTriggeredEffectContext>(
                 new CausalSequenceEffectNode<TurnStartedTriggeredEffectContext>(
                 [
-                    ExpirePremiseAt<TurnStartedTriggeredEffectContext>(),
+                    RemoveAll<TurnStartedTriggeredEffectContext>(OffPremiseId),
                     SetCounter<TurnStartedTriggeredEffectContext>(Premise, 0),
                 ])),
                 nameof(TriggerEvent.TurnStarted)),
@@ -1283,18 +1338,29 @@ public static partial class BossRelicRules
 
     // "After normal draw link a random playable non-Junk hand card to the next non-Junk draw-pile card.
     // Playing the linked hand card draws the referenced card; it costs 1 less that turn. One link per turn."
+    //
+    // ⚠ One thread a turn, and its discount for that turn. The thread used to stay on a card once played and the
+    // discount on the card it drew, so threads piled up turn after turn and every reference stayed cheaper for good
+    // (audit 2026-11-25). The draw takes the old thread and the old discount back before it threads a new card.
+    private static readonly TagId ThreadDiscountMark = new("thread_discount");
+
     public static readonly StatusData ConcordanceThread = Rule(
         "concordance_thread", "Concordance Thread",
         "One card in hand is threaded to the deck: playing it draws its reference, one cheaper.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
-                new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
-                    HoldsACard<CardsDrawnTriggeredEffectContext>(),
-                    new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(
-                        Self,
-                        new RandomCardInOwnerZoneExpression<CardsDrawnTriggeredEffectContext>(
-                            Self, CardZone.Hand),
-                        ThreadMark))),
+                new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
+                [
+                    SweepMark<CardsDrawnTriggeredEffectContext>(ThreadMark),
+                    SweepMark(ThreadDiscountMark, RestoreIterated<CardsDrawnTriggeredEffectContext>(1)),
+                    new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
+                        HoldsACard<CardsDrawnTriggeredEffectContext>(),
+                        new MarkCardInstanceNode<CardsDrawnTriggeredEffectContext>(
+                            Self,
+                            new RandomCardInOwnerZoneExpression<CardsDrawnTriggeredEffectContext>(
+                                Self, CardZone.Hand),
+                            ThreadMark)),
+                ])),
                 nameof(TriggerEvent.CardsDrawn)),
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
                 new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
@@ -1302,6 +1368,9 @@ public static partial class BossRelicRules
                         new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(), ThreadMark),
                     new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
                     [
+                        new MarkCardInstanceNode<CardPlayedTriggeredEffectContext>(
+                            Self, new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(),
+                            ThreadMark, remove: true),
                         new DrawCardsNode<CardPlayedTriggeredEffectContext>(
                             Self, new ConstantExpression<CardPlayedTriggeredEffectContext>(1),
                             resultKey: Referenced),
@@ -1310,7 +1379,17 @@ public static partial class BossRelicRules
                             Self, new DrawCardOutcomeExpression<CardPlayedTriggeredEffectContext>(Referenced),
                             StandardCombatIds.CardCostDeltaCounter,
                             new ConstantExpression<CardPlayedTriggeredEffectContext>(-1), relative: true),
+                        new MarkCardInstanceNode<CardPlayedTriggeredEffectContext>(
+                            Self, new DrawCardOutcomeExpression<CardPlayedTriggeredEffectContext>(Referenced),
+                            ThreadDiscountMark),
                     ]))),
+                nameof(TriggerEvent.CardPlayed)),
+            // Played, the reference is an ordinary card again.
+            Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
+                new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
+                    new CardInstanceHasMarkExpression<CardPlayedTriggeredEffectContext>(
+                        new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(), ThreadDiscountMark),
+                    Unmark(ThreadDiscountMark))),
                 nameof(TriggerEvent.CardPlayed)),
         ]);
 
@@ -1370,6 +1449,42 @@ public static partial class BossRelicRules
                 nameof(TriggerEvent.CardPlayed)),
         ],
     };
+
+    // The card just played gives back what a relic marked on it: the mark, and any other marks named. Its discount
+    // needs no giving back — the engine spends a copy's price mark on the play that paid it (CardPlay).
+    private static IEffectNode<CardPlayedTriggeredEffectContext> Unmark(TagId mark, params TagId[] also)
+    {
+        var card = new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>();
+        return new CausalSequenceEffectNode<CardPlayedTriggeredEffectContext>(
+        [
+            new MarkCardInstanceNode<CardPlayedTriggeredEffectContext>(Self, card, mark, remove: true),
+            .. also.Select(m => (IEffectNode<CardPlayedTriggeredEffectContext>)
+                new MarkCardInstanceNode<CardPlayedTriggeredEffectContext>(Self, card, m, remove: true)),
+        ]);
+    }
+
+    // Every card of the holder's that still carries `mark` — in hand, in the draw pile or in the discard pile —
+    // gives it back, and `restore` is added to its cost: how a relic's "this turn" discount is taken off cards the
+    // turn's end swept away with the mark still on them.
+    private static IEffectNode<TContext> SweepMark<TContext>(TagId mark, IEffectNode<TContext>? restore = null)
+        where TContext : class =>
+        new CausalSequenceEffectNode<TContext>(
+        [
+            .. new[] { CardZone.Hand, CardZone.DrawPile, CardZone.DiscardPile }.Select(zone =>
+                (IEffectNode<TContext>)new ForEachCardInZoneNode<TContext>(
+                    Self, zone,
+                    new CausalSequenceEffectNode<TContext>(
+                    [
+                        .. restore is null ? Array.Empty<IEffectNode<TContext>>() : [restore],
+                        new MarkCardInstanceNode<TContext>(Self, new IteratedCardExpression<TContext>(), mark, remove: true),
+                    ]),
+                    markFilter: mark)),
+        ]);
+
+    private static IEffectNode<TContext> RestoreIterated<TContext>(int amount) where TContext : class =>
+        new SetCardInstanceMarkCounterNode<TContext>(
+            Self, new IteratedCardExpression<TContext>(), StandardCombatIds.CardCostDeltaCounter,
+            new ConstantExpression<TContext>(amount), relative: true);
 
     private static StatusTriggerData Trigger<TContext>(
         EffectProgram<TContext> program, string trigger,
