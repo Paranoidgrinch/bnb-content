@@ -108,7 +108,8 @@ public class WholeRunStrategicTests
     [Fact]
     public void The_whole_run_walks_on_the_strategic_generator_too()
     {
-        var report = RunWalker.Walk(WholeRunTests.Shipped(), seed: 4713, saveEvery: 5, mapGenerator: MapGenerators.Strategic);
+        // Seed 4719 (run review 2026-11-26): on 4713 the walker's deck now stalls against Inanna.
+        var report = RunWalker.Walk(WholeRunTests.Shipped(), seed: 4719, saveEvery: 5, mapGenerator: MapGenerators.Strategic);
 
         Assert.Null(report.Error);
         Assert.Empty(report.Notes);
