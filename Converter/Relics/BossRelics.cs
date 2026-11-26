@@ -165,7 +165,7 @@ public static class BossRelics
             "Your first real card each turn sets a price; the next card at that price is refunded. A turn with no match ends in 5 Block.",
             combatRule: BossRelicRules.CountersealedRingOfPassage),
         Boss("countersealed_ring_of_restraint", "Countersealed Ring of Restraint", NotaryOfOldGrowth,
-            "Play three real cards and the fourth is refunded and draws a card. A turn that never reaches three keeps the ring armed.",
+            "Each turn, the fourth real card you play is refunded and draws you a card.",
             combatRule: BossRelicRules.CountersealedRingOfRestraint),
         Boss("countersealed_ring_of_keeping", "Countersealed Ring of Keeping", NotaryOfOldGrowth,
             "Empty your hand of real cards and the next turn opens with 1 Energy and two extra cards; keep something back and one card stays, cheaper.",
@@ -224,7 +224,7 @@ public static class BossRelics
             combatRule: BossRelicRules.EternalCartouche),
 
         Boss("feather_of_perfect_measure", "Feather of Perfect Measure", WeigherOfTheUnspokenHeart,
-            "Whichever kind you lead with costs 1 less, and the first answer in the other kind draws 1 and "
+            "Your first real card each turn costs 1 less. The first card of another kind after it draws 1 and "
             + "gains 8 Block.",
             combatRule: BossRelicRules.FeatherOfPerfectMeasure),
         Boss("acquittal_scarab", "Acquittal Scarab", WeigherOfTheUnspokenHeart,
@@ -232,8 +232,8 @@ public static class BossRelics
             + "judgment further ahead than anyone else.",
             combatRule: BossRelicRules.AcquittalScarab),
         Boss("balance_of_the_two_pans", "Balance of the Two Pans", WeigherOfTheUnspokenHeart,
-            "End a turn with as many Deeds as Workings, one of each at least, to heal 2 and open the next "
-            + "turn with an Energy. An unbalanced turn ends in 12 Block.",
+            "End a turn with as many Deeds as Workings, one of each at least: heal 2 (10 a fight at most), "
+            + "next turn +1 Energy. Otherwise 12 Block.",
             combatRule: BossRelicRules.BalanceOfTheTwoPans),
 
         Boss("impossible_capstone", "Impossible Capstone", ArchitectOfTheImpossiblePyramid,
@@ -261,11 +261,12 @@ public static class BossRelics
             combatRule: BossRelicRules.RationSeal),
 
         Boss("palimpsest_reed", "Palimpsest Reed", FirstScribeOfTheHouseOfLife,
-            "The first real card you play each turn is copied down; the copy is in your hand next turn, and "
-            + "it is free.",
+            "The first real card you play each turn is copied down; the one-use copy is in your hand next "
+            + "turn, and it is free.",
             combatRule: BossRelicRules.PalimpsestReed),
         Boss("erasure_tablet", "Erasure Tablet", FirstScribeOfTheHouseOfLife,
-            "Once a combat you may erase what the enemies were about to do; they guard for 20 instead.",
+            "Once a combat you may erase the enemies' next blows: they deal no damage, and guard for 20 "
+            + "instead.",
             combatRule: BossRelicRules.ErasureTablet),
         Boss("correction_reed", "Correction Reed", FirstScribeOfTheHouseOfLife,
             "Once a turn you may correct the record: a card away, a card back out of the discard pile, and "
