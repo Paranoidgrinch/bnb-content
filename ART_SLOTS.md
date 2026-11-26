@@ -353,10 +353,10 @@ The catalogue number is the design canon's, and it is not part of the file name:
 
 | # | code | title | rarity | the object |
 |---:|---|---|---|---|
-| 207 | `tooth_from_the_false_lid_1` | Tooth From the False Lid I | mimic | The first blow of every fight glances off the tooth: 4 Block. It comes with a splinter of the oak it grew through. |
-| 208 | `tooth_from_the_false_lid_2` | Tooth From the False Lid II | mimic | The first blow of every fight glances off the tooth: 8 Block. It comes with a brass hinge, still screwed to it. |
-| 209 | `tooth_from_the_false_lid_3` | Tooth From the False Lid III | mimic | The first blow of every fight glances off the tooth: 12 Block and heal 2. It comes with the lock-plate, its keyhole ringed with tooth-marks. |
-| 210 | `tooth_from_the_false_lid_4` | Tooth From the False Lid IV | mimic | The first blow of every fight glances off the tooth: 16 Block and heal 4. It comes with the whole false lid, folded shut around it like a jaw at rest. |
+| 207 | `tooth_from_the_false_lid_1` | Tooth From the False Lid I | mimic | Every fight opens behind the tooth: 4 Block. It comes with a splinter of the oak it grew through. |
+| 208 | `tooth_from_the_false_lid_2` | Tooth From the False Lid II | mimic | Every fight opens behind the tooth: 8 Block. It comes with a brass hinge, still screwed to it. |
+| 209 | `tooth_from_the_false_lid_3` | Tooth From the False Lid III | mimic | Every fight opens behind the tooth: 12 Block and heal 2. It comes with the lock-plate, its keyhole ringed with tooth-marks. |
+| 210 | `tooth_from_the_false_lid_4` | Tooth From the False Lid IV | mimic | Every fight opens behind the tooth: 16 Block and heal 4. It comes with the whole false lid, folded shut around it like a jaw at rest. |
 
 ## Bodies — 142 pictures
 
@@ -1056,7 +1056,7 @@ Handed over by a boss, a door or an event rather than offered; never in a reward
 | `drink_from_the_cup` | Drink from the Cup | Gain 1 Energy. The Cup gains 2 Claims. Unplayed, it is gone at the end of the turn. |
 | `edict_of_the_open_audience_action` | Open the Audience | Once a combat: cards in your hand cost 0 this turn. |
 | `erasure_tablet_action` | Erase the Line | Once a combat: every enemy's next action deals no damage; they gain 20 Block instead. |
-| `file_the_request` | File the Request | Resolve the Request for Additional Review. |
+| `file_the_request` | File the Request | Retain. Resolve the Request for Additional Review. |
 | `fine_print` | Fine Print | Unplayable. While in hand, your first card each turn costs 1 more. |
 | `heavy_pie` | Heavy Pie | Gain 2 Energy. Gain 2 Doubt. Grandmother loses 6 HP. |
 | `heavy_pie_dear` | Heavy Pie | Gain 2 Energy. Gain 2 Doubt. Grandmother loses 6 HP. |
