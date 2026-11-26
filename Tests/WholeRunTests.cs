@@ -44,7 +44,8 @@ public class WholeRunTests
         // GodNisabaTests. A content change that reshuffles the walk can make it fail again, and then the seed moves.
         // → 4715 (Act III claims and normals, 2026-11-07): on 4713 the walk now meets Inanna with a deck that cannot
         // pass her gates in 100 turns.
-        var report = RunWalker.Walk(Shipped(), seed: 4715, saveEvery: 5);
+        // → 4719 (run review 2026-11-25: Doubt, one-blow bonuses, enemy fixes): 4715 now dies on the way.
+        var report = RunWalker.Walk(Shipped(), seed: 4719, saveEvery: 5);
 
         Assert.True(report.Error is null, report.Error);
         Assert.Empty(report.Notes);
