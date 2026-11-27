@@ -151,8 +151,8 @@ public static class EventRelics
 
         Event(ActFourEventRelicRules.KnotId, "Red Linen Knot",
             "The Red Linen Procession — Follow Until the Last Gate.",
-            "Every fight opens with 8 Block, and the first time an affliction is held on you instead of "
-            + "fading you are wrapped again for 8.",
+            "Every fight opens with 8 Block. The first affliction laid on you each fight wraps you again: 8 Block "
+            + "at your next hand.",
             combatRule: ActFourEventRelicRules.RedLinenKnot),
 
         Event(ActFourEventRelicRules.CartoucheId, "Blank Cartouche",

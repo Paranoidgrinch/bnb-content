@@ -183,6 +183,23 @@ public class ActFourEventRelicTests
         without.Dispose();
     }
 
+    // Reworked 2026-11-27: the first affliction laid on you each fight wraps you again at your next hand.
+    [Fact]
+    public void The_first_affliction_wraps_you_again_at_the_next_hand_and_only_the_first()
+    {
+        var (with, ws, _) = WithRelic(ActFourEventRelicRules.KnotId, intent: Marking);
+        var (without, os, _) = WithRelic(null, intent: Marking);
+        EndTurn(with, ws);                      // marked: 7 damage and a Doubt
+        EndTurn(without, os);
+        Assert.True(FightProbe.StacksOf(Hero(with), "doubt") > 0);
+        Assert.Equal(Block(Hero(without)) + 8, Block(Hero(with)));
+        EndTurn(with, ws);                      // marked again: nothing more
+        EndTurn(without, os);
+        Assert.Equal(Block(Hero(without)), Block(Hero(with)));
+        with.Dispose();
+        without.Dispose();
+    }
+
     [Fact]
     public void The_cartouche_adds_a_card_to_the_first_hand_only()
     {

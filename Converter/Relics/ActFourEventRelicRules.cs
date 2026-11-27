@@ -56,6 +56,7 @@ public static class ActFourEventRelicRules
     private static CounterId CupUsed => new("cup_of_the_lowest_mark_used");
     private static CounterId CupOwed => new("cup_of_the_lowest_mark_owed");
     private static CounterId KnotUsed => new("red_linen_knot_used");
+    private static CounterId KnotOwed => new("red_linen_knot_owed");
     private static CounterId CartoucheUsed => new("blank_cartouche_used");
     private static CounterId JarUsed => new("jar_of_borrowed_breath_used");
     private static CounterId JarOwed => new("jar_of_borrowed_breath_owed");
@@ -126,36 +127,51 @@ public static class ActFourEventRelicRules
     // which is also the only place Block may be given, since Block expires at the start of its owner's turn.
     public static StatusData RedLinenKnot => Rule(
         KnotId, "Red Linen Knot",
-        "The fight opens with 8 Block. The first time an affliction is held on you instead of fading, you "
-        + "are wrapped again: 8 Block.",
+        "The fight opens with 8 Block. The first affliction laid on you each fight wraps you again: 8 Block "
+        + "at your next hand.",
         [
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
                 new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
                 [
                     new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
                         FirstRound<CardsDrawnTriggeredEffectContext>(),
-                        new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
-                        [
-                            new GainBlockNode<CardsDrawnTriggeredEffectContext>(
-                                You, new ConstantExpression<CardsDrawnTriggeredEffectContext>(KnotBlock)),
-                        ])),
+                        new GainBlockNode<CardsDrawnTriggeredEffectContext>(
+                            You, new ConstantExpression<CardsDrawnTriggeredEffectContext>(KnotBlock))),
                     new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
-                        new AndExpression<CardsDrawnTriggeredEffectContext>(
-                            Unspent<CardsDrawnTriggeredEffectContext>(KnotUsed),
-                            new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
-                                new CombatantCounterExpression<CardsDrawnTriggeredEffectContext>(
-                                    You, ActFour.DecaysPreserved),
-                                ComparisonOperator.Greater,
-                                new ConstantExpression<CardsDrawnTriggeredEffectContext>(0))),
+                        new ComparisonExpression<CardsDrawnTriggeredEffectContext>(
+                            new CombatantCounterExpression<CardsDrawnTriggeredEffectContext>(You, KnotOwed),
+                            ComparisonOperator.Greater, new ConstantExpression<CardsDrawnTriggeredEffectContext>(0)),
                         new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
                         [
-                            Spend<CardsDrawnTriggeredEffectContext>(KnotUsed),
+                            Set<CardsDrawnTriggeredEffectContext>(KnotOwed, 0),
                             new GainBlockNode<CardsDrawnTriggeredEffectContext>(
                                 You, new ConstantExpression<CardsDrawnTriggeredEffectContext>(KnotBlock)),
                         ])),
                 ])),
                 nameof(TriggerEvent.CardsDrawn)),
+            Trigger(Wrapped<StatusAppliedTriggeredEffectContext>(), nameof(TriggerEvent.StatusApplied)),
+            Trigger(Wrapped<StatusMergedTriggeredEffectContext>(), nameof(TriggerEvent.StatusMerged)),
         ]);
+
+    // REWORKED (user, 2026-11-27): the second wrapping used to wait for an affliction HELD instead of fading,
+    // which only a standing Natron Bearer does — so it almost never came. Now the first affliction that lands
+    // on the wearer each fight is owed back as 8 Block at the next hand (Block given on the enemy's turn would
+    // be gone before it could guard anything).
+    // ⚠ In a status-application event the Source is whoever APPLIED it, so the wearer is found by its rule.
+    private static EffectProgram<TContext> Wrapped<TContext>() where TContext : class
+    {
+        var wearer = ActFour.Bearer(KnotId);
+        return new EffectProgram<TContext>(
+            new ConditionalEffectNode<TContext>(
+                new AndExpression<TContext>(
+                    new AndExpression<TContext>(
+                        new TargetHasStatusExpression<TContext>(
+                            CombatantTargetSelectors.EventTarget, new StatusDefinitionId(KnotId)),
+                        new TriggerEventStatusPolarityIsExpression<TContext>(StatusPolarity.Debuff)),
+                    new ClaimLatchExpression<TContext>(wearer, KnotUsed, new ConstantExpression<TContext>(1))),
+                new SetCombatantCounterNode<TContext>(
+                    wearer, KnotOwed, new ConstantExpression<TContext>(1), relative: false)));
+    }
 
     // ── Blank Cartouche ───────────────────────────────────────────────────────────────────────────────────
 
