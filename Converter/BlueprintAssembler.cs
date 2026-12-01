@@ -88,9 +88,10 @@ public static class BlueprintAssembler
                 // Bureaucrat's game reads moves.
                 .. Witch.WitchCards.Compile(),
                 .. Witch.WitchActions.All(),
-                // The Sorcerer's Apprentice's cards and his five wand actions (Apprentice/), after hers.
-                .. Apprentice.ApprenticeCards.Compile(),
-                .. Apprentice.ApprenticeWand.All(),
+                // The Sorcerer's Apprentice's cards and his five wand actions (Apprentice/), after hers, while he is
+                // not shelved (Archived).
+                .. Archived.WithApprentice(() => Apprentice.ApprenticeCards.Compile()),
+                .. Archived.WithApprentice(() => Apprentice.ApprenticeWand.All()),
                 // The Lieutenant's cards (Lieutenant/), after his.
                 .. Lieutenant.LieutenantCards.Compile(),
             ],
@@ -171,11 +172,12 @@ public static class BlueprintAssembler
                 .. Events.ActOneEventObjects.Statuses(), .. Events.ActTwoEventObjects.Statuses(),
                 .. Events.ActThreeEventObjects.Statuses(),
                 .. Witch.WitchKeywords.All(), .. Witch.WitchRules.All(),
-                .. Apprentice.ApprenticeKeywords.All(),
+                .. Archived.WithApprentice(() => Apprentice.ApprenticeKeywords.All()),
                 .. Lieutenant.LieutenantKeywords.All(),
             ]),
             // The Apprentice's wand: who carries one, and every number it works with (Apprentice/ApprenticeWand).
-            Wand = Apprentice.ApprenticeWand.Rules,
+            // No wand at all while he is shelved: nobody else carries one.
+            Wand = Archived.Apprentice ? null : Apprentice.ApprenticeWand.Rules,
             // ONLY THE AUTHORED POOLS SHIP. Until 2026-09-10 every ported v2 relic whose id did not meet a
             // final one shipped alongside them — 47 of them — because the ported events granted some by
             // name. Nothing does any more: every faucet in the game (elite, boss, mimic, treasure, shop, the
@@ -203,11 +205,14 @@ public static class BlueprintAssembler
                     UnlockFlag = CharacterUnlocks.FlagOf(Witch.WitchCharacter.Id),
                     Tutorial = Tutorial.Build(maps[0].Map.Spec, Tutorial.WitchLearner(Witch.WitchCharacter.StartWith(witchHot))),
                 },
-                Apprentice.ApprenticeCharacter.Roster() with
+                .. Archived.WithApprentice(() => new[]
                 {
-                    UnlockFlag = CharacterUnlocks.FlagOf(Apprentice.ApprenticeCharacter.Id),
-                    Tutorial = Tutorial.Build(maps[0].Map.Spec, Apprentice.ApprenticeCharacter.Start),
-                },
+                    Apprentice.ApprenticeCharacter.Roster() with
+                    {
+                        UnlockFlag = CharacterUnlocks.FlagOf(Apprentice.ApprenticeCharacter.Id),
+                        Tutorial = Tutorial.Build(maps[0].Map.Spec, Apprentice.ApprenticeCharacter.Start),
+                    },
+                }),
                 Lieutenant.LieutenantCharacter.Roster() with
                 {
                     Tutorial = Tutorial.Build(maps[0].Map.Spec, Tutorial.LieutenantLearner(Lieutenant.LieutenantCharacter.Start)),
@@ -251,7 +256,7 @@ public static class BlueprintAssembler
         };
         // …and so do the Apprentice's five wand actions.
         var withWand = new Dictionary<string, EntityPresentation>(blueprint.Presentation.Cards, StringComparer.Ordinal);
-        foreach (var id in Apprentice.ApprenticeWand.Actions)
+        foreach (var id in Archived.WithApprentice(() => Apprentice.ApprenticeWand.Actions))
             withWand[id] = new EntityPresentation
             {
                 Art = $"cards/{id}.png",
@@ -261,16 +266,25 @@ public static class BlueprintAssembler
         blueprint = blueprint with { Presentation = blueprint.Presentation with { Cards = withWand } };
         // …and where the archive shelves each card and relic (ArchiveSections).
         var annotated = ArchiveSections.Annotate(blueprint);
+        // The general cards' wand parts (their "Wand:" lines and imprints) only while the Apprentice is not shelved.
+        var cooked = Witch.WitchFamilies.Mark(ArchiveSections.MarkUncookable(blueprint, annotated));
         var finished = blueprint with
         {
-            Presentation = Apprentice.ApprenticeProxies.Describe(annotated),
-            Cards = Cards.CardAuthoring.MarkFleeting(
-                Apprentice.ApprenticeProxies.Mark(Witch.WitchFamilies.Mark(ArchiveSections.MarkUncookable(blueprint, annotated)))),
+            Presentation = Archived.Apprentice ? annotated : Apprentice.ApprenticeProxies.Describe(annotated),
+            Cards = Cards.CardAuthoring.MarkFleeting(Archived.Apprentice ? cooked : Apprentice.ApprenticeProxies.Mark(cooked)),
         };
         // …and, last, how hard each act hits (ActTuning). `tuned: false` is the document as AUTHORED — what the
         // mechanics tests pin, number for number; the shipped game is tuned.
         finished = ShortTexts(finished, data.CardTexts);
         return tuned ? ActTuning.ApplyApprenticeDamage(ActTuning.Apply(finished, data)) : finished;
+    }
+
+    // A shelved character's face leaves the roster's presentation with it (Archived).
+    private static Dictionary<string, EntityPresentation> Unshelved(Dictionary<string, EntityPresentation> characters)
+    {
+        if (Archived.Apprentice)
+            characters.Remove(Apprentice.ApprenticeCharacter.Id);
+        return characters;
     }
 
     // THE SHORT CARD TEXTS (source-data/cards/card_texts.json, playtest 3 F1) replace a card's description and the
@@ -357,7 +371,7 @@ public static class BlueprintAssembler
         var enemyRoles = EnemyRole.Of(data);
         return new()
         {
-            Cards = Cards.FinalCards.All().Concat(Witch.WitchCards.All()).Concat(Apprentice.ApprenticeCards.All())
+            Cards = Cards.FinalCards.All().Concat(Witch.WitchCards.All()).Concat(Archived.WithApprentice(() => Apprentice.ApprenticeCards.All()))
                 .Concat(Lieutenant.LieutenantCards.All()).ToDictionary(
                 c => c.Id,
                 c => new EntityPresentation
@@ -405,7 +419,9 @@ public static class BlueprintAssembler
                 .Concat(BossPhases.Markers.Select(id => KeyValuePair.Create(
                     id, new EntityPresentation { Tags = [BossPhases.PhaseTag] })))
                 // …and the log-only statuses that are authored here rather than ported (LogOnlyStatuses).
-                .Concat(LogOnlyStatuses.Ids.Where(id => data.Statuses.All(s => s.Id != id)).Select(id => KeyValuePair.Create(
+                // (The wand's tag goes with the Apprentice while he is shelved: Archived.)
+                .Concat(LogOnlyStatuses.Ids.Where(id => data.Statuses.All(s => s.Id != id))
+                    .Where(id => !(Archived.Apprentice && id == Apprentice.ApprenticeKeywords.Wand)).Select(id => KeyValuePair.Create(
                     id, new EntityPresentation { Tags = [LogOnlyStatuses.Tag] })))
                 // …and Act V's live rule-area statuses (the decree and the moon, now and next), which are phases too:
                 // their tags are merged, not replaced.
@@ -459,7 +475,7 @@ public static class BlueprintAssembler
             Events = authored.ToDictionary(
                 a => a.Id,
                 a => new EntityPresentation { FlavorText = a.Name, Tags = a.Tags ?? [] }),
-            Characters = new Dictionary<string, EntityPresentation>
+            Characters = Unshelved(new Dictionary<string, EntityPresentation>
             {
                 [data.Bureaucrat.Id] = new()
                 {
@@ -481,7 +497,7 @@ public static class BlueprintAssembler
                     Art = $"characters/{Lieutenant.LieutenantCharacter.Id}.png",
                     FlavorText = "New stripes on an old uniform, and always first through the door.",
                 },
-            },
+            }),
             Game = new EntityPresentation
             {
                 Art = "title.png",

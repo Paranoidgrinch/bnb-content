@@ -266,10 +266,12 @@ public static class CardAuthoring
     //
     // The Witch's Hexed and Misfortune and the Apprentice's Singe were missing until the sharpening pass
     // (2026-10-21), so Black Tribunal and Compound Indictment counted only the Bureaucrat's and the general ones.
+    // Singe leaves the list while the Apprentice is shelved (Archived): the game has no such status then.
     public static readonly string[] NegativeStatuses =
     [
         Keywords.Paperwork, Keywords.Doubt, Keywords.Liable, Keywords.Seal, Keywords.Lien, Keywords.Citation, Keywords.BloodInk,
-        Witch.WitchKeywords.Hexed, Witch.WitchKeywords.Misfortune, Apprentice.ApprenticeKeywords.Singe,
+        Witch.WitchKeywords.Hexed, Witch.WitchKeywords.Misfortune,
+        .. Archived.WithApprentice(() => new[] { Apprentice.ApprenticeKeywords.Singe }),
         "panic", "fatigue", "poison",
     ];
 

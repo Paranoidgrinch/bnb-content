@@ -260,7 +260,8 @@ public static partial class ArtSlots
             ("Lieutenant", [.. Lieutenant.LieutenantCards.All()]),
         };
 
-        foreach (var (heading, cards) in groups)
+        // A shelved character's cards need no pictures (Archived).
+        foreach (var (heading, cards) in groups.Where(g => !(Archived.Apprentice && g.Heading == "Sorcerer's Apprentice")))
         {
             var members = cards.Where(c => slots.Contains(c.Id)).ToList();
             if (members.Count == 0)

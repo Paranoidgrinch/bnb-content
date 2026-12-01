@@ -21,7 +21,7 @@ public static class FinalRelics
         .. BossRelics.All(),
         .. EliteRelics.All(),
         .. Witch.WitchRelics.All(),
-        .. Apprentice.ApprenticeRelics.All(),
+        .. Archived.WithApprentice(() => Apprentice.ApprenticeRelics.All()),
         .. Lieutenant.LieutenantRelics.All(),
         EncounterTrial.Infirmary,
         .. ModifierRelics.All(NormalRelics.All()),

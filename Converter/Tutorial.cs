@@ -185,7 +185,7 @@ public static class Tutorial
     ];
 
     public static IReadOnlyDictionary<string, string> Extra() =>
-        Steps.Concat(WitchSteps).Concat(ApprenticeSteps).Concat(LieutenantSteps).SelectMany((step, index) => new[]
+        Steps.Concat(WitchSteps).Concat(Archived.WithApprentice(() => ApprenticeSteps)).Concat(LieutenantSteps).SelectMany((step, index) => new[]
         {
             KeyValuePair.Create($"tutorial:{step.Moment}", step.Title),
             KeyValuePair.Create($"tutorial.text:{step.Moment}", step.Text),

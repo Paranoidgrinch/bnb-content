@@ -281,7 +281,7 @@ public static class Compendium
     ];
 
     public static IReadOnlyDictionary<string, string> Extra() =>
-        Entries.Concat(ApprenticeEntries).Concat(LieutenantEntries).SelectMany(e => new[]
+        Entries.Concat(Archived.WithApprentice(() => ApprenticeEntries)).Concat(LieutenantEntries).SelectMany(e => new[]
             {
                 KeyValuePair.Create($"compendium:{e.Id}", e.Name),
                 KeyValuePair.Create($"compendium.plain:{e.Id}", e.Plain),

@@ -4,6 +4,9 @@ namespace BnbContent.Converter;
 // time — as anyone — unlocks the Sorcerer's Apprentice; beating the Act II boss AS HIM unlocks the Hedge Witch;
 // beating the Act III boss AS HER unlocks the Bureaucrat.
 //
+// While the Apprentice is shelved (Archived, 2026-12-01) the Hedge Witch takes his place: beating the Act I boss as
+// anyone unlocks her, and the rest of the chain stays as it was.
+//
 // The roster carries each lock as its UnlockFlag (the engine's gate, MetaProgression.AvailableCharacters). WHEN a
 // flag is earned is read by the frontend off the game's own words, "unlock:<character>" = "<who>:<bosses>" — who
 // must be playing (or "any"), and how many act bosses that run must have beaten — so the chain lives here, with
@@ -12,7 +15,18 @@ public static class CharacterUnlocks
 {
     public const string Any = "any";
 
-    public static readonly IReadOnlyList<(string Character, string Flag, string By, int Bosses, string Hint)> Chain =
+    public static IReadOnlyList<(string Character, string Flag, string By, int Bosses, string Hint)> Chain =>
+        Archived.Apprentice ? Shelved : Full;
+
+    private static readonly IReadOnlyList<(string Character, string Flag, string By, int Bosses, string Hint)> Shelved =
+    [
+        (Witch.WitchCharacter.Id, "bnb.unlocked.hedge_witch", Any, 1,
+            "Defeat the Act I boss to unlock."),
+        (ConversionPools.BureaucratId, "bnb.unlocked.bureaucrat", Witch.WitchCharacter.Id, 3,
+            "Defeat the Act III boss as the Hedge Witch to unlock."),
+    ];
+
+    private static readonly IReadOnlyList<(string Character, string Flag, string By, int Bosses, string Hint)> Full =
     [
         (Apprentice.ApprenticeCharacter.Id, "bnb.unlocked.sorcerers_apprentice", Any, 1,
             "Defeat the Act I boss to unlock."),
