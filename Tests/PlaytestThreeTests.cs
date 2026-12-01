@@ -31,7 +31,8 @@ public class PlaytestThreeTests
     public void Every_log_only_status_exists_and_is_tagged()
     {
         var statuses = FightProbe.Shipped.Statuses.Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
-        foreach (var id in LogOnlyStatuses.Ids)
+        // (The wand's tag is not in a game the Apprentice is shelved from: Archived.)
+        foreach (var id in LogOnlyStatuses.Ids.Where(id => !(Archived.Apprentice && id == Converter.Apprentice.ApprenticeKeywords.Wand)))
         {
             Assert.True(statuses.Contains(id), $"{id} is not a status");
             Assert.Contains(LogOnlyStatuses.Tag, FightProbe.Shipped.Presentation.Statuses[id].Tags);
@@ -199,7 +200,10 @@ public class PlaytestThreeTests
     {
         var data = BabData.Load(TestData.Directory);
         var cards = FightProbe.Shipped.Cards.ToDictionary(c => c.Id, StringComparer.Ordinal);
-        foreach (var (id, text) in data.CardTexts)
+        // (A shelved character's texts stay in the file for his return: Archived.)
+        var his = Converter.Apprentice.ApprenticeCards.All().Select(c => c.Id)
+            .Concat(Converter.Apprentice.ApprenticeWand.Actions).ToHashSet(StringComparer.Ordinal);
+        foreach (var (id, text) in data.CardTexts.Where(t => !(Archived.Apprentice && his.Contains(t.Key))))
         {
             Assert.True(cards.ContainsKey(id), $"{id} is not a card");
             Assert.Equal(text, cards[id].DescriptionKey);

@@ -1,4 +1,3 @@
-using BnbContent.Converter.Apprentice;
 using BnbContent.Converter.Cards;
 using RogueDeck.Core.Combat;
 using RogueDeck.Sandbox.Composition;
@@ -9,7 +8,7 @@ namespace BnbContent.Tests;
 // The sharpening pass after the content audit (2026-10-21): each test pins the DIRECTION of one change, so it is
 // red against the card or relic as it was before. The Hearth brew, the Iron Astrolabe and the Crown are pinned
 // beside their kin (HedgeWitchTests, HeldEnergyTests, ActFourBossRelicTests).
-public class SharpeningPassTests
+public partial class SharpeningPassTests
 {
     private const string Quiet = "ordinance_tablet";
     private const string QuietIntent = "stone_precedent";
@@ -110,46 +109,6 @@ public class SharpeningPassTests
     [InlineData("broom_dispatch")]
     public void A_form_says_so(string cardId) =>
         Assert.StartsWith("Form. ", Text(cardId));
-
-    // ── Apprentice ─────────────────────────────────────────────────────────────────────────────────────────
-
-    // Final Draft pays 2 for each Rote and Poise (was 1).
-    [Fact]
-    public void Final_draft_pays_two_for_each_rote()
-    {
-        var (play, session, enemy) = Fight(
-            ["ap_recitation", "ap_final_draft", "ap_candle_stub", "ap_candle_stub", "ap_candle_stub"],
-            character: ApprenticeCharacter.Id);
-        Play(play, session, "ap_recitation", enemy);               // 2 Rote
-        var before = Enemy(play, enemy).Health.Current;
-        Play(play, session, "ap_final_draft", enemy);
-        Assert.Equal(before - (14 + 2 * 2), Enemy(play, enemy).Health.Current);
-        play.Dispose();
-    }
-
-    // Lectern gives Poise as well as Rote, so it is no longer a dearer Recitation.
-    [Fact]
-    public void Lectern_gives_rote_and_poise()
-    {
-        var (play, session, enemy) = Fight(
-            ["ap_lectern", "ap_candle_stub", "ap_candle_stub", "ap_candle_stub", "ap_candle_stub"],
-            character: ApprenticeCharacter.Id);
-        Play(play, session, "ap_lectern", enemy);
-        Assert.Equal(3, FightProbe.StacksOf(Hero(play), ApprenticeKeywords.Rote));
-        Assert.Equal(3, FightProbe.StacksOf(Hero(play), ApprenticeKeywords.Poise));
-        play.Dispose();
-    }
-
-    // His six cards with a lasting effect are Rites, so everything that reads Rites sees them.
-    [Theory]
-    [InlineData("ap_copybook")]
-    [InlineData("ap_borrowed_grimoire")]
-    [InlineData("ap_burning_glass")]
-    [InlineData("ap_masters_hat")]
-    [InlineData("ap_examiners_bell")]
-    [InlineData("ap_apprentices_oath")]
-    public void His_lasting_cards_are_rites(string cardId) =>
-        Assert.Contains(FightProbe.Game.Cards.Single(c => c.Id == cardId).Tags, t => t.value == CardAuthoring.RiteTag);
 
     // ── Second round: O2–O10 of SHARPENING_PLAN.md ────────────────────────────────────────────────────────
 
@@ -303,8 +262,9 @@ public class SharpeningPassTests
         var pools = BnbContent.Converter.ConversionPools.Build(act);
         var source = Assert.IsType<RogueDeck.Run.PoolRewardSource>(pools.CardRewardSource());
         var generalIds = pools.GeneralCards.Select(c => "card-" + c.Id).ToHashSet();
-        foreach (var who in new[] { BnbContent.Converter.ConversionPools.BureaucratId,
-                     BnbContent.Converter.Witch.WitchCharacter.Id, ApprenticeCharacter.Id })
+        string[] characters = [BnbContent.Converter.ConversionPools.BureaucratId, BnbContent.Converter.Witch.WitchCharacter.Id,
+            .. BnbContent.Converter.Archived.WithApprentice(() => new[] { BnbContent.Converter.Apprentice.ApprenticeCharacter.Id })];
+        foreach (var who in characters)
         {
             var entries = source.Pool.Entries
                 .Where(e => e.Value.Tags?.Contains(BnbContent.Converter.ConversionPools.For(who)) == true).ToList();

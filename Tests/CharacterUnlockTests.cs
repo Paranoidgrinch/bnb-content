@@ -23,15 +23,24 @@ public class CharacterUnlockTests
             meta.SetFlag(flag);
             Assert.Contains(MetaProgression.AvailableCharacters(FightProbe.Game, meta), c => c.Id == character);
         }
-        Assert.Equal(4, MetaProgression.AvailableCharacters(FightProbe.Game, meta).Count);
+        Assert.Equal(FightProbe.Game.Characters.Count, MetaProgression.AvailableCharacters(FightProbe.Game, meta).Count);
     }
 
     [Fact]
     public void The_chain_is_written_for_the_frontend()
     {
         var extra = FightProbe.Game.Presentation.Game!.Extra;
-        Assert.Equal("any:1", extra["unlock:sorcerers_apprentice"]);
-        Assert.Equal("sorcerers_apprentice:2", extra["unlock:hedge_witch"]);
+        if (Archived.Apprentice)
+        {
+            // The Witch takes the shelved Apprentice's place: any Act I boss.
+            Assert.False(extra.ContainsKey("unlock:sorcerers_apprentice"));
+            Assert.Equal("any:1", extra["unlock:hedge_witch"]);
+        }
+        else
+        {
+            Assert.Equal("any:1", extra["unlock:sorcerers_apprentice"]);
+            Assert.Equal("sorcerers_apprentice:2", extra["unlock:hedge_witch"]);
+        }
         Assert.Equal("hedge_witch:3", extra["unlock:bureaucrat"]);
         Assert.All(CharacterUnlocks.Chain, c => Assert.False(string.IsNullOrWhiteSpace(extra[$"unlock.hint:{c.Character}"])));
     }
@@ -49,7 +58,7 @@ public class CharacterUnlockTests
             Assert.True(report.Error is null, $"{character.Id}: {report.Error}");
             Assert.Equal(RunResult.Victory, report.Result);
         }
-        foreach (var (moment, _, _) in Tutorial.ApprenticeSteps.Concat(Tutorial.LieutenantSteps))
+        foreach (var (moment, _, _) in Archived.WithApprentice(() => Tutorial.ApprenticeSteps).Concat(Tutorial.LieutenantSteps))
             Assert.False(string.IsNullOrWhiteSpace(extra[$"tutorial.text:{moment}"]), moment);
     }
 }

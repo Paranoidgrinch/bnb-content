@@ -58,7 +58,7 @@ public class LieutenantPoolTests
         Assert.Contains(drawn, id => LieutenantCards.RewardPool(act).Any(c => c.Id == id.TrimEnd('+')));
 
         var own = LieutenantCharacter.Exclusive.ToHashSet();
-        foreach (var other in new[] { ConversionPools.BureaucratId, Converter.Witch.WitchCharacter.Id, Converter.Apprentice.ApprenticeCharacter.Id })
+        foreach (var other in FightProbe.Game.Characters.Select(c => c.Id).Where(id => id != LieutenantCharacter.Id))
             Assert.DoesNotContain(Drawn(pools.CardRewardSource(), other), id => own.Contains(id));
     }
 
@@ -72,8 +72,8 @@ public class LieutenantPoolTests
             .SelectMany(o => o.Grant.OfType<AddRelicByIdRunEffect>()).Select(a => a.Relic.Value);
         var own = LieutenantRelics.All().Select(r => r.Id).ToHashSet();
         Assert.Contains(Relics(LieutenantCharacter.Id), own.Contains);
-        Assert.DoesNotContain(Relics(ConversionPools.BureaucratId), own.Contains);
-        Assert.DoesNotContain(Relics(Converter.Apprentice.ApprenticeCharacter.Id), own.Contains);
+        foreach (var other in FightProbe.Game.Characters.Select(c => c.Id).Where(id => id != LieutenantCharacter.Id))
+            Assert.DoesNotContain(Relics(other), own.Contains);
     }
 
     [Fact]
