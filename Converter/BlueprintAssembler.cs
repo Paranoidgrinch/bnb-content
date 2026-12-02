@@ -92,6 +92,8 @@ public static class BlueprintAssembler
                 // not shelved (Archived).
                 .. Archived.WithApprentice(() => Apprentice.ApprenticeCards.Compile()),
                 .. Archived.WithApprentice(() => Apprentice.ApprenticeWand.All()),
+                // …or, in his place, the rebuilt Apprentice's (Zauberlehrling/).
+                .. Archived.WithZauberlehrling(() => Zauberlehrling.ZlCards.Compile()),
                 // The Lieutenant's cards (Lieutenant/), after his.
                 .. Lieutenant.LieutenantCards.Compile(),
             ],
@@ -173,11 +175,14 @@ public static class BlueprintAssembler
                 .. Events.ActThreeEventObjects.Statuses(),
                 .. Witch.WitchKeywords.All(), .. Witch.WitchRules.All(),
                 .. Archived.WithApprentice(() => Apprentice.ApprenticeKeywords.All()),
+                .. Archived.WithZauberlehrling(() => Zauberlehrling.ZlKeywords.All()),
                 .. Lieutenant.LieutenantKeywords.All(),
             ]),
             // The Apprentice's wand: who carries one, and every number it works with (Apprentice/ApprenticeWand).
             // No wand at all while he is shelved: nobody else carries one.
             Wand = Archived.Apprentice ? null : Apprentice.ApprenticeWand.Rules,
+            // The rebuilt Apprentice's line of brooms (Zauberlehrling/ZlKeywords): who carries one and its numbers.
+            Brooms = Archived.Apprentice ? Zauberlehrling.ZlKeywords.Rules : null,
             // ONLY THE AUTHORED POOLS SHIP. Until 2026-09-10 every ported v2 relic whose id did not meet a
             // final one shipped alongside them — 47 of them — because the ported events granted some by
             // name. Nothing does any more: every faucet in the game (elite, boss, mimic, treasure, shop, the
@@ -211,6 +216,14 @@ public static class BlueprintAssembler
                     {
                         UnlockFlag = CharacterUnlocks.FlagOf(Apprentice.ApprenticeCharacter.Id),
                         Tutorial = Tutorial.Build(maps[0].Map.Spec, Apprentice.ApprenticeCharacter.Start),
+                    },
+                }),
+                .. Archived.WithZauberlehrling(() => new[]
+                {
+                    Zauberlehrling.ZlCharacter.Roster() with
+                    {
+                        UnlockFlag = CharacterUnlocks.FlagOf(Zauberlehrling.ZlCharacter.Id),
+                        Tutorial = Tutorial.Build(maps[0].Map.Spec, Zauberlehrling.ZlCharacter.Start),
                     },
                 }),
                 Lieutenant.LieutenantCharacter.Roster() with
@@ -279,11 +292,16 @@ public static class BlueprintAssembler
         return tuned ? ActTuning.ApplyApprenticeDamage(ActTuning.Apply(finished, data)) : finished;
     }
 
-    // A shelved character's face leaves the roster's presentation with it (Archived).
+    // A shelved character's face leaves the roster's presentation with it (Archived), and the rebuilt Apprentice's
+    // takes its place under the same id.
     private static Dictionary<string, EntityPresentation> Unshelved(Dictionary<string, EntityPresentation> characters)
     {
         if (Archived.Apprentice)
-            characters.Remove(Apprentice.ApprenticeCharacter.Id);
+            characters[Zauberlehrling.ZlCharacter.Id] = new()
+            {
+                Art = $"characters/{Zauberlehrling.ZlCharacter.Id}.png",
+                FlavorText = "Woke the brooms with half a spell, and cannot remember the word that stops them.",
+            };
         return characters;
     }
 
@@ -372,6 +390,7 @@ public static class BlueprintAssembler
         return new()
         {
             Cards = Cards.FinalCards.All().Concat(Witch.WitchCards.All()).Concat(Archived.WithApprentice(() => Apprentice.ApprenticeCards.All()))
+                .Concat(Archived.WithZauberlehrling(() => Zauberlehrling.ZlCards.All()))
                 .Concat(Lieutenant.LieutenantCards.All()).ToDictionary(
                 c => c.Id,
                 c => new EntityPresentation

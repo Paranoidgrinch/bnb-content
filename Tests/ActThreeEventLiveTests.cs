@@ -247,7 +247,8 @@ public class ActThreeEventLiveTests
         Assert.Equal(9, his.Count);
         Assert.Equal(8, his.Count(c => c.Requirement is not null));
         Assert.Equal(4, stock.Count(c => c.Id.StartsWith("witch-card-", StringComparison.Ordinal)));
-        Assert.Equal(Archived.Apprentice ? 0 : 4, stock.Count(c => c.Id.StartsWith("apprentice-card-", StringComparison.Ordinal)));
+        // The Apprentice's place is always held (by the rebuilt one while the old one is shelved: Archived).
+        Assert.Equal(4, stock.Count(c => c.Id.StartsWith("apprentice-card-", StringComparison.Ordinal)));
         Assert.Equal(4, stock.Count(c => c.Id.StartsWith("lieutenant-card-", StringComparison.Ordinal)));
     }
 
@@ -326,7 +327,7 @@ public class ActThreeEventLiveTests
             && !c.Id.StartsWith("apprentice-", StringComparison.Ordinal)
             && !c.Id.StartsWith("lieutenant-", StringComparison.Ordinal)));
         Assert.Equal(3, stock.Count(c => c.Id.StartsWith("witch-card-", StringComparison.Ordinal)));
-        Assert.Equal(Archived.Apprentice ? 0 : 3, stock.Count(c => c.Id.StartsWith("apprentice-card-", StringComparison.Ordinal)));
+        Assert.Equal(3, stock.Count(c => c.Id.StartsWith("apprentice-card-", StringComparison.Ordinal)));
         Assert.Equal(3, stock.Count(c => c.Id.StartsWith("lieutenant-card-", StringComparison.Ordinal)));
         var browse = FightProbe.Game.Events["the_travelling_chandler"].Situations["start"].Choices
             .Single(c => c.Id == "browse");

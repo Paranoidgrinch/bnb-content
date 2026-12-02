@@ -61,6 +61,7 @@ public class ShopShelfTests
         // The character shelf holds each character's own (the Witch's written for her, WitchPoolTests).
         var character = FinalCards.CharacterPool(act).Concat(Converter.Witch.WitchCards.RewardPool(act))
             .Concat(Converter.Apprentice.ApprenticeCards.RewardPool(act))
+            .Concat(Converter.Zauberlehrling.ZlCards.RewardPool(act))
             .Concat(Converter.Lieutenant.LieutenantCards.RewardPool(act))
             .Select(c => c.Id).ToHashSet();
 

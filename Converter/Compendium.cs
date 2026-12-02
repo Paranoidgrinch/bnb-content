@@ -257,6 +257,37 @@ public static class Compendium
     ];
 
     // ── the Lieutenant (lieutenant_master.md §2) ───────────────────────────────────────────────────────────
+    // The rebuilt Apprentice's (zauberlehrling_master.md §2), in his place while the old one is shelved (Archived).
+    public static readonly IReadOnlyList<Entry> ZauberlehrlingEntries =
+    [
+        new("brooms", "Brooms",
+            "The Sorcerer's Apprentice does not fight: his brooms do. They stand in a line in front of him, front first. At the end of his turn every broom that is not a bucket sweeps: it strikes the front enemy for its Momentum, adds 1 Puddle and gains 1 Momentum. He can have 5 brooms.",
+            "Two brooms with 3 and 2 Momentum sweep for 5 in all and become 4 and 3.",
+            Concept: true),
+        new("momentum", "Momentum",
+            "The number on a broom. It is what the broom strikes for, and the water it brings when it becomes a bucket. A broom keeps its Momentum as a bucket and back again.",
+            "Strike +3 with a front broom of 4 Momentum deals 7.",
+            Concept: true),
+        new("bucket", "Bucket",
+            "Block he gains goes into a bucket: his front broom stands still and brings its Momentum as water, and more Block is poured into the front bucket. Buckets do not sweep. Enemy hits drain the buckets front to back; a bucket hit for more than it holds breaks, the rest of the hit goes on, and that broom is gone for the fight. At the start of his turn the buckets tip out and stand up as brooms.",
+            "Hold the Pail with the Old Broom at 3: a bucket of 8. A hit of 6 leaves 2 in it; a hit of 10 breaks it and 2 reach him.",
+            Concept: true),
+        new("old_broom", "The Old Broom",
+            "The broom he starts every fight with, marked by a red string. It is never lost: if its bucket breaks, it stands up again at the start of his next turn with 1 Momentum.",
+            "The Old Broom's bucket breaks in the enemy turn; next turn it is back at the front with 1 Momentum.",
+            Concept: true),
+        new("puddles", "Puddles and the Overflow",
+            "Every sweep adds 1 Puddle; cards add and remove more. At 10 Puddles the Overflow comes: 10 damage to every enemy and to him, past Block and not an attack. Then the Puddles go back to 0.",
+            "At 9 Puddles, the next sweep brings the Overflow. Wring Out first turns the 9 into 9 damage to every enemy instead.",
+            Concept: true),
+        new("sweepings", "Sweepings",
+            "A pile on an enemy that never goes away. When the enemy's HP is at or below its Sweepings, it is swept out.",
+            "An enemy at 12 HP with 10 Sweepings: a strike for 2 sweeps it out."),
+        new("doused", "Doused",
+            "The next Overflow deals this enemy double damage, and then it is dry.",
+            "A Doused enemy takes 20 from the Overflow."),
+    ];
+
     public static readonly IReadOnlyList<Entry> LieutenantEntries =
     [
         new("authority", "Authority",
@@ -281,7 +312,8 @@ public static class Compendium
     ];
 
     public static IReadOnlyDictionary<string, string> Extra() =>
-        Entries.Concat(Archived.WithApprentice(() => ApprenticeEntries)).Concat(LieutenantEntries).SelectMany(e => new[]
+        Entries.Concat(Archived.WithApprentice(() => ApprenticeEntries)).Concat(Archived.WithZauberlehrling(() => ZauberlehrlingEntries))
+            .Concat(LieutenantEntries).SelectMany(e => new[]
             {
                 KeyValuePair.Create($"compendium:{e.Id}", e.Name),
                 KeyValuePair.Create($"compendium.plain:{e.Id}", e.Plain),

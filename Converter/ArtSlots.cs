@@ -257,11 +257,14 @@ public static partial class ArtSlots
             ("General — The Exhausted Pile", [.. GeneralExhausted.All()]),
             ("Hedge Witch", [.. Witch.WitchCards.All()]),
             ("Sorcerer's Apprentice", [.. Apprentice.ApprenticeCards.All()]),
+            ("Sorcerer's Apprentice — the brooms", [.. Zauberlehrling.ZlCards.All()]),
             ("Lieutenant", [.. Lieutenant.LieutenantCards.All()]),
         };
 
-        // A shelved character's cards need no pictures (Archived).
-        foreach (var (heading, cards) in groups.Where(g => !(Archived.Apprentice && g.Heading == "Sorcerer's Apprentice")))
+        // A shelved character's cards need no pictures (Archived); the rebuilt one's only while he holds the place.
+        foreach (var (heading, cards) in groups.Where(g =>
+            !(Archived.Apprentice && g.Heading == "Sorcerer's Apprentice")
+            && !(!Archived.Apprentice && g.Heading == "Sorcerer's Apprentice — the brooms")))
         {
             var members = cards.Where(c => slots.Contains(c.Id)).ToList();
             if (members.Count == 0)

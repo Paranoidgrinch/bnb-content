@@ -15,8 +15,9 @@ public static class CharacterUnlocks
 {
     public const string Any = "any";
 
-    public static IReadOnlyList<(string Character, string Flag, string By, int Bosses, string Hint)> Chain =>
-        Archived.Apprentice ? Shelved : Full;
+    // The rebuilt Apprentice (Zauberlehrling/) holds the shelved one's id and place, so the full chain stands again
+    // (2026-12-02). Shelved is the chain for a game with neither of them.
+    public static IReadOnlyList<(string Character, string Flag, string By, int Bosses, string Hint)> Chain => Full;
 
     private static readonly IReadOnlyList<(string Character, string Flag, string By, int Bosses, string Hint)> Shelved =
     [

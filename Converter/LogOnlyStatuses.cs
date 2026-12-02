@@ -13,7 +13,7 @@ public static class LogOnlyStatuses
     public static readonly IReadOnlySet<string> Ids = new HashSet<string>(StringComparer.Ordinal)
     {
         // character tags
-        "the_applicant", "lt_command", "hedge_witch_cauldron", "apprentice_wand",
+        "the_applicant", "lt_command", "hedge_witch_cauldron", "apprentice_wand", "zl_brooms",
         // the Bureaucrat's record of the past
         "attacked_this_round", "attacked_last_round", "queue_resolved", "junk_filed",
         // the Lieutenant's pulses and marks

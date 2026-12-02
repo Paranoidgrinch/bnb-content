@@ -12,9 +12,12 @@ writes `game.roguedeck.json`, a complete RunBlueprint as defined by the RogueDec
 | [bnb-runs](https://github.com/Paranoidgrinch/bnb-runs) | recorded playtest runs |
 
 The current export has five acts (The Old City Offices, The Archives, The Green Docket, The Licensing
-Labyrinth, The Divine Ledger) and three playable characters, the Lieutenant, the Hedge Witch and the
-Bureaucrat. The Sorcerer's Apprentice is shelved: his code (`Converter/Apprentice/`, `APPRENTICE_PLAN.md`) and his
-tests (`Tests/Archived/Apprentice/`) are kept, but nothing of him is in the game document. `Converter/Archived.cs`
+Labyrinth, The Divine Ledger) and four playable characters, the Lieutenant, the Sorcerer's Apprentice, the Hedge
+Witch and the Bureaucrat. The Sorcerer's Apprentice is being rebuilt as Goethe's Zauberlehrling, who fights through a
+line of brooms (`Converter/Zauberlehrling/`, `ZAUBERLEHRLING_PLAN.md`, design in
+`source-data/design/zauberlehrling_master.md`); his starters and Commons are in, his Uncommons, Rares and relics are
+to come. The earlier Apprentice with the wand is shelved: his code (`Converter/Apprentice/`, `APPRENTICE_PLAN.md`) and
+his tests (`Tests/Archived/Apprentice/`) are kept, but nothing of him is in the game document. `Converter/Archived.cs`
 says what that leaves out and how to bring him back. The `*_PLAN.md` files are the design and build plans per act
 and topic.
 

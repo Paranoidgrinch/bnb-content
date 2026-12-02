@@ -165,6 +165,22 @@ public static class Tutorial
     ];
 
     // THE LIEUTENANT'S LESSON: told only while the hero carries her command, each the first time the fight shows it.
+    // The rebuilt Apprentice's (zauberlehrling_master.md §6), under his id's "ap." moments while the old one is shelved.
+    public static readonly IReadOnlyList<(string Moment, string Title, string Text)> ZauberlehrlingSteps =
+    [
+        ("ap.brooms", "Your brooms",
+            "You do not fight; your brooms do. At the end of your turn every broom sweeps: it strikes the front enemy " +
+            "for its Momentum (the number under it), adds 1 Puddle and gains 1 Momentum."),
+        ("ap.bucket", "Buckets",
+            "Block goes into a bucket: your front broom stands still and holds the water. Hits drain buckets front to " +
+            "back; one hit for more than it holds breaks, and that broom is gone. The Old Broom always stands up again."),
+        ("ap.puddles", "Puddles",
+            "Every sweep adds a Puddle. At 10 the Overflow comes: 10 damage to every enemy and to you, past Block. " +
+            "Wring Out turns the Puddles into damage first."),
+        ("ap.sweepings", "Sweepings",
+            "Sweepings pile up on an enemy and never go away. When its HP is at or below its Sweepings, it is swept out."),
+    ];
+
     public static readonly IReadOnlyList<(string Moment, string Title, string Text)> LieutenantSteps =
     [
         ("lt.authority", "Authority",
@@ -185,7 +201,8 @@ public static class Tutorial
     ];
 
     public static IReadOnlyDictionary<string, string> Extra() =>
-        Steps.Concat(WitchSteps).Concat(Archived.WithApprentice(() => ApprenticeSteps)).Concat(LieutenantSteps).SelectMany((step, index) => new[]
+        Steps.Concat(WitchSteps).Concat(Archived.WithApprentice(() => ApprenticeSteps))
+            .Concat(Archived.WithZauberlehrling(() => ZauberlehrlingSteps)).Concat(LieutenantSteps).SelectMany((step, index) => new[]
         {
             KeyValuePair.Create($"tutorial:{step.Moment}", step.Title),
             KeyValuePair.Create($"tutorial.text:{step.Moment}", step.Text),

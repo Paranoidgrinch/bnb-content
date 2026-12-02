@@ -9,13 +9,19 @@ namespace BnbContent.Converter;
 //   - his cards, his five wand actions, his keywords and the wand's rules are left out of the document;
 //   - his 18 relics leave every pool (FinalRelics), and his card and relic entries leave every reward and shop;
 //   - the general cards lose their "Wand:" line (ApprenticeProxies);
-//   - his tutorial steps, compendium entries and ART_SLOTS section are left out;
-//   - the Hedge Witch takes his place in the unlock chain (CharacterUnlocks).
-// To bring him back, set Apprentice to false and put his tests back into Tests/BnbContent.Tests.csproj.
+//   - his tutorial steps, compendium entries and ART_SLOTS section are left out.
+// His place is held by the rebuilt Apprentice (Zauberlehrling/, 2026-12-02), under the same id, with his own cards,
+// broom rules, tutorial steps and compendium entries (WithZauberlehrling): exactly one of the two is ever in the game.
+// To bring the old one back, set Apprentice to false (which takes the rebuilt one out) and put his tests back into
+// Tests/BnbContent.Tests.csproj.
 public static class Archived
 {
     public static bool Apprentice => true;
 
     // What the Apprentice adds to a list, or nothing while he is shelved.
     public static IEnumerable<T> WithApprentice<T>(Func<IEnumerable<T>> his) => Apprentice ? [] : his();
+
+    // What the rebuilt Apprentice (Zauberlehrling/, zauberlehrling_master.md) adds to a list. He has the shelved one's
+    // id and takes his place, so exactly one of the two is ever in the game: the new one while the old one is shelved.
+    public static IEnumerable<T> WithZauberlehrling<T>(Func<IEnumerable<T>> his) => Apprentice ? his() : [];
 }

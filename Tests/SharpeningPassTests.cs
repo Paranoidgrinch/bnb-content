@@ -262,6 +262,7 @@ public partial class SharpeningPassTests
         var pools = BnbContent.Converter.ConversionPools.Build(act);
         var source = Assert.IsType<RogueDeck.Run.PoolRewardSource>(pools.CardRewardSource());
         var generalIds = pools.GeneralCards.Select(c => "card-" + c.Id).ToHashSet();
+        // (The rebuilt Apprentice is measured on his own below: his shelf holds only Commons until step 4.)
         string[] characters = [BnbContent.Converter.ConversionPools.BureaucratId, BnbContent.Converter.Witch.WitchCharacter.Id,
             .. BnbContent.Converter.Archived.WithApprentice(() => new[] { BnbContent.Converter.Apprentice.ApprenticeCharacter.Id })];
         foreach (var who in characters)

@@ -95,8 +95,11 @@ public sealed class ConversionPools
         WitchRewardCards = [.. Witch.WitchCards.RewardPool(act), .. Cards.FinalCards.GeneralPool(act)],
         WitchCharacterCards = Witch.WitchCards.RewardPool(act),
         // Empty while he is shelved (Archived): no reward, shop, stall or transform offers him anything.
-        ApprenticeRewardCards = [.. Archived.WithApprentice(() => Apprentice.ApprenticeCards.RewardPool(act).Concat(Cards.FinalCards.GeneralPool(act)))],
-        ApprenticeCharacterCards = [.. Archived.WithApprentice(() => Apprentice.ApprenticeCards.RewardPool(act))],
+        // While he is shelved (Archived) the rebuilt Apprentice (Zauberlehrling/) holds his place under his id.
+        ApprenticeRewardCards = [.. Archived.WithApprentice(() => Apprentice.ApprenticeCards.RewardPool(act).Concat(Cards.FinalCards.GeneralPool(act))),
+            .. Archived.WithZauberlehrling(() => Zauberlehrling.ZlCards.RewardPool(act).Concat(Cards.FinalCards.GeneralPool(act)))],
+        ApprenticeCharacterCards = [.. Archived.WithApprentice(() => Apprentice.ApprenticeCards.RewardPool(act)),
+            .. Archived.WithZauberlehrling(() => Zauberlehrling.ZlCards.RewardPool(act))],
         LieutenantRewardCards = [.. Lieutenant.LieutenantCards.RewardPool(act), .. Cards.FinalCards.GeneralPool(act)],
         LieutenantCharacterCards = Lieutenant.LieutenantCards.RewardPool(act),
         // The final relic pools, gated by who is being played. Neither can hold an Event or a Boss relic —
@@ -106,8 +109,9 @@ public sealed class ConversionPools
         NormalRelicStock = FinalRelics.Pool(Pool.Normal),
         WitchShopRelicStock = FinalRelics.Pool(Pool.Shop, Eligibility.HedgeWitch),
         WitchNormalRelicStock = FinalRelics.Pool(Pool.Normal, Eligibility.HedgeWitch),
-        ApprenticeShopRelicStock = [.. Archived.WithApprentice(() => FinalRelics.Pool(Pool.Shop, Eligibility.Apprentice))],
-        ApprenticeNormalRelicStock = [.. Archived.WithApprentice(() => FinalRelics.Pool(Pool.Normal, Eligibility.Apprentice))],
+        // His own relics leave FinalRelics while he is shelved, so the rebuilt one finds the general ones here.
+        ApprenticeShopRelicStock = FinalRelics.Pool(Pool.Shop, Eligibility.Apprentice),
+        ApprenticeNormalRelicStock = FinalRelics.Pool(Pool.Normal, Eligibility.Apprentice),
         LieutenantShopRelicStock = FinalRelics.Pool(Pool.Shop, Eligibility.Lieutenant),
         LieutenantNormalRelicStock = FinalRelics.Pool(Pool.Normal, Eligibility.Lieutenant),
     };
@@ -140,7 +144,7 @@ public sealed class ConversionPools
         new PoolRewardSource(new RunPool<RewardOffer>(
             [
                 .. CurveEntries(RewardCards, BureaucratId), .. CurveEntries(WitchRewardCards, Witch.WitchCharacter.Id),
-                .. Archived.WithApprentice(() => CurveEntries(ApprenticeRewardCards, Apprentice.ApprenticeCharacter.Id)),
+                .. CurveEntries(ApprenticeRewardCards, Apprentice.ApprenticeCharacter.Id),
                 .. CurveEntries(LieutenantRewardCards, Lieutenant.LieutenantCharacter.Id),
             ]),
             count) { UpgradeChancePercent = upgradedPercent ?? UpgradedShare };
@@ -225,6 +229,12 @@ public sealed class ConversionPools
         List<RunPool<RewardOffer>.Entry> Of(IReadOnlyList<Cards.CardAuthoring.BnbCard> pool, string forCharacter)
         {
             var eligible = pool.Where(c => c.Rarity == rarity).ToList();
+            // A shelf without that rarity yet offers the next one down. Only the rebuilt Apprentice's can be such
+            // a shelf, while his Uncommons and Rares are still to be built (ZAUBERLEHRLING_PLAN step 4); every
+            // other pool holds all three, so nothing else changes.
+            foreach (var lower in new[] { "rare", "uncommon", "common" }.SkipWhile(r => r != rarity).Skip(1))
+                if (eligible.Count == 0)
+                    eligible = pool.Where(c => c.Rarity == lower).ToList();
             if (eligible.Count == 0)
                 throw new ConversionException($"act {Act} card pool", $"holds no '{rarity}' card to offer");
             return [.. WithinClass(eligible).Select(p =>
@@ -234,7 +244,7 @@ public sealed class ConversionPools
             new RunPool<RewardOffer>(
             [
                 .. Of(RewardCards, BureaucratId), .. Of(WitchRewardCards, Witch.WitchCharacter.Id),
-                .. Archived.WithApprentice(() => Of(ApprenticeRewardCards, Apprentice.ApprenticeCharacter.Id)),
+                .. Of(ApprenticeRewardCards, Apprentice.ApprenticeCharacter.Id),
                 .. Of(LieutenantRewardCards, Lieutenant.LieutenantCharacter.Id),
             ]),
             count) { UpgradeChancePercent = UpgradedShare };
@@ -357,7 +367,7 @@ public sealed class ConversionPools
         [
             .. RelicEntries(where, mix, NormalRelicStock, BureaucratId),
             .. RelicEntries(where, mix, WitchNormalRelicStock, Witch.WitchCharacter.Id),
-            .. Archived.WithApprentice(() => RelicEntries(where, mix, ApprenticeNormalRelicStock, Apprentice.ApprenticeCharacter.Id)),
+            .. RelicEntries(where, mix, ApprenticeNormalRelicStock, Apprentice.ApprenticeCharacter.Id),
             .. RelicEntries(where, mix, LieutenantNormalRelicStock, Lieutenant.LieutenantCharacter.Id),
         ]), 1);
     }

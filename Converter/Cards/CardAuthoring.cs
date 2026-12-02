@@ -272,6 +272,8 @@ public static class CardAuthoring
         Keywords.Paperwork, Keywords.Doubt, Keywords.Liable, Keywords.Seal, Keywords.Lien, Keywords.Citation, Keywords.BloodInk,
         Witch.WitchKeywords.Hexed, Witch.WitchKeywords.Misfortune,
         .. Archived.WithApprentice(() => new[] { Apprentice.ApprenticeKeywords.Singe }),
+        // …and the rebuilt Apprentice's two in his place (Zauberlehrling/).
+        .. Archived.WithZauberlehrling(() => new[] { Zauberlehrling.ZlKeywords.Sweepings, Zauberlehrling.ZlKeywords.Doused }),
         "panic", "fatigue", "poison",
     ];
 
