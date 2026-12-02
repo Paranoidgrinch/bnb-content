@@ -2,8 +2,8 @@
 
 Generated: `dotnet run --project Converter -- --art-slots ART_SLOTS.md`. **Do not edit by hand.**
 
-**785 pictures**: 388 cards, 252 relics, 142 bodies
-(every enemy, elite and boss) and 3 the player can be. Every one of them is filled today by a PLACEHOLDER — a plate with the file's own
+**810 pictures**: 412 cards, 252 relics, 142 bodies
+(every enemy, elite and boss) and 4 the player can be. Every one of them is filled today by a PLACEHOLDER — a plate with the file's own
 name and the word placeholder on it, written by `bnb-godot/tools/make-card-art.py`,
 `make-relic-art.py` and `make-enemy-art.py`. A painted picture replaces one by being saved over it, so
 the list below can be worked down in any order and nothing has to be registered anywhere. A slot with no
@@ -509,7 +509,7 @@ ever met in a boss room is drawn as a boss, even if it also turns up as filler.
 | `wax_notary` | Wax Notary | 48 | 2 | The Wax Is Still Warm |
 | `wrong_window_scribe` | Wrong-Window Scribe | 25 | 2 | The Wrong Window |
 
-## Characters — 3 pictures
+## Characters — 4 pictures
 
 Drawn like a body and facing RIGHT — the player stands on the left of the arena.
 
@@ -518,8 +518,9 @@ Drawn like a body and facing RIGHT — the player stands on the left of the aren
 | `bureaucrat` | Bureaucrat | Armed with forms, stamps, and a fireproof sense of procedure. |
 | `hedge_witch` | The Hedge Witch | Turns cards into ingredients and hides behind the pot when she is not cooking. |
 | `lieutenant` | The Lieutenant | New stripes on an old uniform, and always first through the door. |
+| `sorcerers_apprentice` | The Sorcerer's Apprentice | Woke the brooms with half a spell, and cannot remember the word that stops them. |
 
-## Cards — 388 pictures
+## Cards — 412 pictures
 
 No visual canon was ever written for the cards, so the row carries the card's own rules
 text instead of a brief. Act = the act that unlocks it; the starters, the Junk and the
@@ -837,6 +838,35 @@ cards a boss or a door hands over are never offered and have no act.
 | `two_teeth` | Two Teeth | deed | common | Deal 4 damage twice. |
 | `winter_bark` | Winter Bark | working | rare | Gain 16 Block. After the enemy turn, up to 6 of your unused Block becomes Ward Wax. |
 | `wolf_at_the_door` | Wolf at the Door | deed | rare | Retain. Deal 20 damage. Each turn it waits in your hand, it costs 1 less. |
+
+### Sorcerer's Apprentice — the brooms — 24
+
+| code | title | type | rarity | what it does |
+|---|---|---|---|---|
+| `zl_beat_the_rug` | Beat the Rug | deed | common | Strike twice. |
+| `zl_broom_cupboard` | Broom Cupboard | working | common | Gain 3 Block for each broom. |
+| `zl_brush_off` | Brush Off | deed | common | Deal 7 damage. Apply 2 Sweepings. |
+| `zl_clean_corners` | Clean Corners | deed | common | Every broom strikes. |
+| `zl_cobwebs` | Cobwebs | working | common | Apply 3 Sweepings. Draw 1 card. |
+| `zl_dishwater` | Dishwater | deed | common | Deal damage equal to twice your Puddles. |
+| `zl_dust_up` | Dust Up | deed | common | Your front broom strikes ALL enemies. Apply 2 Sweepings to ALL enemies. |
+| `zl_elbow_grease` | Elbow Grease | working | common | Your front broom gains 3 Momentum. |
+| `zl_fill_the_basin` | Fill the Basin | working | common | Add 3 Puddles. Every broom gains 1 Momentum. |
+| `zl_hold_the_pail` | Hold the Pail | working | starter | Gain 5 Block. |
+| `zl_into_the_dustpan` | Into the Dustpan | deed | common | Strike. Apply 4 Sweepings. |
+| `zl_many_hands` | Many Hands | working | common | Every broom gains 1 Momentum. |
+| `zl_mop_up` | Mop Up | working | common | Remove 3 Puddles. Draw 1 card. |
+| `zl_pail_and_ladle` | Pail and Ladle | working | common | Gain 6 Block. Remove 2 Puddles. |
+| `zl_shoo` | Shoo! | deed | starter | Strike +3. |
+| `zl_slosh` | Slosh | deed | common | Tip out your front bucket. Deal damage equal to its water. |
+| `zl_soapsuds` | Soapsuds | working | common | Your front broom is Soaked. Draw 2 cards. |
+| `zl_spare_broom` | Spare Broom | working | common | Animate a broom. Draw 1 card. |
+| `zl_splash` | Splash | deed | common | Deal 6 damage. Apply Doused. |
+| `zl_swat` | Swat | deed | common | Deal 3 damage. Your front broom gains 1 Momentum. |
+| `zl_walle_walle` | Walle! Walle! | working | starter | Animate a broom. |
+| `zl_washtub` | Washtub | working | common | Gain 12 Block. Every other broom gains 1 Momentum. |
+| `zl_wet_mop` | Wet Mop | deed | common | Strike. Gain 4 Block. |
+| `zl_wring_out` | Wring Out | working | starter | Remove all Puddles. Deal that much damage to ALL enemies. |
 
 ### Lieutenant — 84
 
