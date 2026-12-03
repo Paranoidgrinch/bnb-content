@@ -97,6 +97,10 @@ public static class ZlKeywords
     private static IEffectNode<BroomMomentTriggeredEffectContext> AmountToAllEnemies() =>
         BM.Hit(CombatantTargetSelectors.AllEnemiesOfSource, BM.Amount);
 
+    // The rite's effect once for each of its stacks (a second copy played adds a stack).
+    private static IEffectNode<BroomMomentTriggeredEffectContext> PerStack(string rite, IEffectNode<BroomMomentTriggeredEffectContext> once) =>
+        new RepeatEffectNode<BroomMomentTriggeredEffectContext>(Own<BroomMomentTriggeredEffectContext>(rite), once);
+
     private static StatusData Rite(string id, string name, string description,
         IReadOnlyList<StatusTriggerData>? triggers = null, IReadOnlyList<string>? tags = null) =>
         Status(id, name, StatusPolarity.Buff, description, triggers: triggers, tags: tags);
@@ -121,10 +125,11 @@ public static class ZlKeywords
             "At the start of your turn, animate a broom with 2 more Momentum for each stack.",
             [On(TriggerEvent.TurnStarted, new RepeatEffectNode<TurnStartedTriggeredEffectContext>(
                 Own<TurnStartedTriggeredEffectContext>(TheyKeepComingPlus), Move(BroomMove.Animate, TS.C(2))))]),
-        Rite(MarchingInStep, "Marching in Step", "Whenever you animate a broom, every broom strikes.",
-            [On(TriggerEvent.BroomAnimated, Move<BroomMomentTriggeredEffectContext>(BroomMove.StrikeEvery))]),
-        Rite(MarchingInStepPlus, "Marching in Step+", "Whenever you animate a broom, every broom strikes +2.",
-            [On(TriggerEvent.BroomAnimated, Move(BroomMove.StrikeEvery, BM.C(2)))]),
+        // A rite played twice works twice (audit 2026-12-03): every trigger counts its own stacks.
+        Rite(MarchingInStep, "Marching in Step", "Whenever you animate a broom, every broom strikes, once for each stack.",
+            [On(TriggerEvent.BroomAnimated, PerStack(MarchingInStep, Move<BroomMomentTriggeredEffectContext>(BroomMove.StrikeEvery)))]),
+        Rite(MarchingInStepPlus, "Marching in Step+", "Whenever you animate a broom, every broom strikes +2, once for each stack.",
+            [On(TriggerEvent.BroomAnimated, PerStack(MarchingInStepPlus, Move(BroomMove.StrikeEvery, BM.C(2))))]),
         Rite(SleeplessBrooms, "Sleepless Brooms", "Every broom is Restless."),
         Rite(WaterButt, "Water Butt", "Your buckets don't tip out at the start of your turn.",
             tags: [StandardCombatIds.RetainBlockTag.value]),
@@ -137,10 +142,12 @@ public static class ZlKeywords
         Rite(RisingDampPlus, "Rising Damp+", "At the start of your turn, gain 1 Energy and add 1 Puddle.",
             [On(TriggerEvent.TurnStarted, TS.Seq(HeldEnergy.Hold<TurnStartedTriggeredEffectContext>(Own<TurnStartedTriggeredEffectContext>(RisingDampPlus)),
                 Move(BroomMove.Puddles, Own<TurnStartedTriggeredEffectContext>(RisingDampPlus))))]),
-        Rite(WetterAndWetter, "Wetter and Wetter", "Whenever you add Puddles, deal that much damage to a random enemy.",
-            [On(TriggerEvent.PuddlesAdded, AmountToRandomEnemy())]),
-        Rite(WetterAndWetterPlus, "Wetter and Wetter+", "Whenever you add Puddles, deal that much damage to ALL enemies.",
-            [On(TriggerEvent.PuddlesAdded, AmountToAllEnemies())]),
+        Rite(WetterAndWetter, "Wetter and Wetter",
+            "Whenever you add Puddles, deal that much damage to a random enemy, once for each stack.",
+            [On(TriggerEvent.PuddlesAdded, PerStack(WetterAndWetter, AmountToRandomEnemy()))]),
+        Rite(WetterAndWetterPlus, "Wetter and Wetter+",
+            "Whenever you add Puddles, deal that much damage to ALL enemies, once for each stack.",
+            [On(TriggerEvent.PuddlesAdded, PerStack(WetterAndWetterPlus, AmountToAllEnemies()))]),
         Rite(SpringCleaning, "Spring Cleaning", "At the end of your turn, ALL enemies gain 1 Sweepings per broom, for each stack.",
             [On(TriggerEvent.TurnEnded, TE.Apply(CombatantTargetSelectors.AllEnemiesOfSource, Sweepings,
                 new MultiplyExpression<TurnEndedTriggeredEffectContext>(

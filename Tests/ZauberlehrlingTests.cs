@@ -238,4 +238,48 @@ public class ZauberlehrlingTests
         Play(play, session, "zl_well_struck", enemy);
         Assert.Equal(hp - 3 * 10, Body(play, enemy).Health.Current);
     }
+
+    // A rite played twice works twice (audit 2026-12-03): two Marching in Step make two strike rounds per animate.
+    [Fact]
+    public void Marching_in_step_played_twice_strikes_twice_per_animate()
+    {
+        var (play, session, enemy) = Fight(Five("zl_marching_in_step", "zl_marching_in_step", "zl_walle_walle"));
+        using var _ = play;
+        Play(play, session, "zl_marching_in_step", enemy);
+        Play(play, session, "zl_marching_in_step", enemy);
+        var hp = Body(play, enemy).Health.Current;
+        Play(play, session, "zl_walle_walle", enemy);
+        Assert.Equal(hp - 2 * (3 + 2), Body(play, enemy).Health.Current);
+    }
+
+    // Two Wetter and Wetter: three Puddles added hit for 3, twice.
+    [Fact]
+    public void Wetter_and_wetter_played_twice_hits_twice()
+    {
+        var (play, session, enemy) = Fight(Five("zl_wetter_and_wetter", "zl_wetter_and_wetter", "zl_fill_the_basin"));
+        using var _ = play;
+        Play(play, session, "zl_wetter_and_wetter", enemy);
+        Play(play, session, "zl_wetter_and_wetter", enemy);
+        var hp = Body(play, enemy).Health.Current;
+        Play(play, session, "zl_fill_the_basin", enemy);
+        Assert.Equal(hp - 2 * 3, Body(play, enemy).Health.Current);
+    }
+
+    // Rag Bag animates a broom when Out the Door sweeps an enemy out; Marching in Step makes every broom strike. Those
+    // strikes go to the enemy still standing, not to the body that is already at 0 (audit 2026-12-03).
+    [Fact]
+    public void A_broom_animated_by_a_sweep_out_strikes_the_next_enemy()
+    {
+        var (play, session, _) = FightProbe.Start(
+            FightProbe.Roster("rag_bag", 9, (Quiet, QuietIntent, 8), ("embossed_seal", "heavy_impression", 300)),
+            Five("zl_marching_in_step", "zl_cobwebs+", "zl_out_the_door"), character: ZlCharacter.Id, relics: [ZlRelics.RagBag]);
+        using var _ = play;
+        var enemies = Now(play).State.Combatants.Where(c => c.Id != Now(play).HeroId).Select(c => c.Id).ToList();
+        Play(play, session, "zl_marching_in_step", enemies[0]);
+        Play(play, session, "zl_cobwebs+", enemies[0]);
+        Play(play, session, "zl_out_the_door", enemies[0]);
+        Assert.False(Body(play, enemies[0]).IsAlive);
+        Assert.Equal(2, Line(play).Count);
+        Assert.Equal(300 - (3 + 2), Body(play, enemies[1]).Health.Current);
+    }
 }
