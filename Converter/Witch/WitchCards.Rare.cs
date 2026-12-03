@@ -19,7 +19,7 @@ public static partial class WitchCards
             "Deal 5 damage twice. Pluck twice.", Seq(Repeat(2, Damage(5)), Pluck(Fang, 2)), act: 1);
         var intoThePot = Rare("into_the_pot_with_you", "Into the Pot With You", DeedTag, 2, Fang,
             "Deal 10 damage. If it dies, it goes into the pot: Pluck 3 times.",
-            Seq(Damage(10), If(Killed, Pluck(Fang, 3))), act: 2);
+            Seq(Damage(10), IfKilled(Pluck(Fang, 3))), act: 2);
         var carrion = Rare("carrion_flight", "Carrion Flight", DeedTag, 2, Fang,
             "Apply 2 Ripe to ALL enemies. Deal 3 damage to random enemies 6 times.",
             Seq(Apply(WitchKeywords.Ripe, 2, AllEnemies), AtRandom(6, 3)), act: 2);
@@ -35,7 +35,7 @@ public static partial class WitchCards
         var illWishing = Rare("ill_wishing", "Ill-Wishing", RiteTag, 2, Hex,
             "At the start of your turn, ALL enemies gain 2 Hexed.", Apply(WitchRules.IllWishing, 2, You), act: 2);
         var reversed = Rare("name_written_backwards", "Reversed Name", WorkingTag, 1, Hex,
-            "Double its Hexed. Exhaust.", Apply(WitchKeywords.Hexed, Stacks(WitchKeywords.Hexed)), act: 2, tags: [ExhaustTag]);
+            "Double its Hexed. Exhaust.", DoubleIts(WitchKeywords.Hexed), act: 2, tags: [ExhaustTag]);
         var witchingHour = Rare("call_the_third_night", "Witching Hour", WorkingTag, 2, Hex,
             "Every Hex bursts twice.", EveryHexBursts(2), act: 3);
         var rafters = Rare("hex_in_the_rafters", "Hex in the Rafters", RiteTag, 2, Hex,
@@ -73,7 +73,7 @@ public static partial class WitchCards
         var finders = Rare("finders_keepers", "Finders Keepers", RiteTag, 1, Fortune,
             "Whenever an enemy becomes Jinxed, Pluck from it.", Apply(WitchRules.FindersKeepers, 1, You), act: 2);
         var doubleOr = Rare("double_or_nothing", "Double or Nothing", WorkingTag, 1, Fortune,
-            "Double its Misfortune.", Apply(WitchKeywords.Misfortune, Stacks(WitchKeywords.Misfortune)), act: 2);
+            "Double its Misfortune.", DoubleIts(WitchKeywords.Misfortune), act: 2);
         var sevenYears = Rare("seven_years_bad_luck", "Seven Years' Bad Luck", WorkingTag, 2, Fortune,
             "Apply 30% Misfortune. It keeps its Misfortune even when it lands.",
             Seq(Apply(WitchKeywords.Misfortune, 30), Apply(WitchRules.SevenYears, 1)), act: 3);
@@ -84,7 +84,7 @@ public static partial class WitchCards
         [
             bird, bird.Upgraded("Deal 7 damage twice. Pluck twice.", Seq(Repeat(2, Damage(7)), Pluck(Fang, 2))),
             intoThePot, intoThePot.Upgraded("Deal 15 damage. If it dies, it goes into the pot: Pluck 3 times.",
-                Seq(Damage(15), If(Killed, Pluck(Fang, 3)))),
+                Seq(Damage(15), IfKilled(Pluck(Fang, 3)))),
             carrion, carrion.Upgraded("Apply 2 Ripe to ALL enemies. Deal 3 damage to random enemies 8 times.",
                 Seq(Apply(WitchKeywords.Ripe, 2, AllEnemies), AtRandom(8, 3))),
             lastDrop, lastDrop.Upgraded("Deal 10 damage for each Brew in your hand.", Damage(Times(BrewsInHand, 10))),

@@ -27,7 +27,7 @@ public static class WitchHiddenRecipes
             "Deal 6 damage 3 times. Draw 2.", Seq(Repeat(3, Damage(6)), Draw(2)),
             "Four and twenty, baked with a little luck."),
         R(2, "into_the_pot_with_you", Fang, Fang, Hearth, "A Fine Kettle of Fish",
-            "Deal 20 damage. If it dies, gain 2 Energy.", Seq(Damage(20), If(Killed, Energy_(2))),
+            "Deal 20 damage. If it dies, gain 2 Energy.", Seq(Damage(20), IfKilled(Energy_(2))),
             "What went in whole comes out a supper."),
         R(3, "carrion_flight", Fang, Hex, Fortune, "Crow's Feast",
             "Apply 3 Ripe and 3 Hexed to ALL enemies.",

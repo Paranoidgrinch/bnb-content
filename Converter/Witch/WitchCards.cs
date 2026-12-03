@@ -213,6 +213,9 @@ public static partial class WitchCards
 
     public static CombatNodeModel Jinx(string to = Target) => Apply(WitchKeywords.Jinxed, 1, to);
 
+    // "Double its <status>": it gains what it has — nothing at all when it has none (no empty status left behind).
+    public static CombatNodeModel DoubleIts(string status) => If(HasStacks(status), Apply(status, Stacks(status)));
+
     // "Double every enemy's <status>": each gains what it has.
     public static CombatNodeModel DoubleOnEvery(string status) => OnEveryEnemyWith(status,
         Apply(status, Stacks(status, "iterationTarget"), "iterationTarget"));
@@ -231,7 +234,9 @@ public static partial class WitchCards
 
     public static CombatNodeModel EnergyNextTurn(int amount) => Apply(WitchRules.EnergyNextTurn, amount, You);
 
-    public static CombatConditionSpec Killed => new("downed", Target);
+    // "If it dies": the hit target is no longer alive. (Not "downed": a dead target is no longer resolved, so a
+    // downed check on it always reads false — the Lieutenant's Split Lip asks it this way round.)
+    public static CombatNodeModel IfKilled(CombatNodeModel then) => If(new CombatConditionSpec("isAlive", Target), Seq(), then);
 
     // "If it's your first card this turn": the cards played so far are written down, then asked (this one counts).
     private const string PlayedSoFar = "witch_played_so_far";

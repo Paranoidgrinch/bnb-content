@@ -36,7 +36,8 @@ public static class ZlCards
 
     private static CombatConditionSpec IntendsAttack(string who = Target) => new("intends", who, Id: nameof(IntentKind.Attack));
 
-    private static CombatConditionSpec Killed => new("downed", Target);
+    // "If it kills": the struck target is no longer alive ("downed" never reads true: a dead target is not resolved).
+    private static CombatNodeModel IfKilled(CombatNodeModel then) => If(new CombatConditionSpec("isAlive", Target), Seq(), then);
 
     // "Strike +N" (N = 0: "Strike."), Times times.
     private static CombatNodeModel Strike(int bonus = 0, int times = 1) => Broom(BroomMove.Strike, bonus, times);
@@ -268,9 +269,9 @@ public static class ZlCards
         var dustpanAndBrush = Uncommon("zl_dustpan_and_brush", "Dustpan and Brush", RiteTag, 1,
             "Whenever a broom strikes, apply 1 Sweepings.", Apply(ZlKeywords.DustpanAndBrush, 1, You));
         var cleanSweep = Uncommon("zl_clean_sweep", "Clean Sweep", DeedTag, 1,
-            "Strike. If it kills, gain 1 Energy and draw 1 card.", Seq(Strike(), If(Killed, Seq(Energy_(1), Draw(1)))));
+            "Strike. If it kills, gain 1 Energy and draw 1 card.", Seq(Strike(), IfKilled(Seq(Energy_(1), Draw(1)))));
         var underTheRug = Uncommon("zl_under_the_rug", "Under the Rug", WorkingTag, 1,
-            "Double an enemy's Sweepings.", Apply(Sweepings, Stacks(Sweepings)), act: 2);
+            "Double an enemy's Sweepings.", If(HasStacks(Sweepings), Apply(Sweepings, Stacks(Sweepings))), act: 2);
         var pileItUp = Uncommon("zl_pile_it_up", "Pile It Up", DeedTag, 1,
             "Deal damage equal to the enemy's Sweepings.", Damage(Stacks(Sweepings)));
         var dustSheet = Uncommon("zl_dust_sheet", "Dust Sheet", WorkingTag, 1,
@@ -330,7 +331,7 @@ public static class ZlCards
             dustpanAndBrush, dustpanAndBrush.Upgraded("Whenever a broom strikes, apply 1 Sweepings. Apply 3 to ALL enemies now.",
                 Seq(Apply(ZlKeywords.DustpanAndBrush, 1, You), Apply(Sweepings, 3, AllEnemies))),
             cleanSweep, cleanSweep.Upgraded("Strike +3. If it kills, gain 1 Energy and draw 1 card.",
-                Seq(Strike(3), If(Killed, Seq(Energy_(1), Draw(1))))),
+                Seq(Strike(3), IfKilled(Seq(Energy_(1), Draw(1))))),
             underTheRug, underTheRug.Upgraded("Double an enemy's Sweepings.", cost: 0),
             pileItUp, pileItUp.Upgraded("Retain. Deal damage equal to the enemy's Sweepings.", retainInHand: true),
             dustSheet, dustSheet.Upgraded("Gain 9 Block. Apply 3 Sweepings to ALL enemies.",

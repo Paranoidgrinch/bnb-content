@@ -23,6 +23,7 @@ public static class WitchPot
     public const string InRecipe = "in_recipe";      // one of the places the Brew is made from
     public const string Boiled = "boiled";           // one of the pot's places (the recipe and False-Bottom's fourth)
     private const string Kept = "kept_in_the_pot";   // stays after the boil (Never Wash the Pot, Yesterday's Jar)
+    private const string Carried = "carried_over";    // was kept by the last boil: alone, it never boils the pot again
 
     public const int Places = 3;
 
@@ -65,17 +66,30 @@ public static class WitchPot
         var card = new TriggerEventCardInstanceExpression<T>();
         ICombatExpression<T, bool> CardIs(string tag) => new CardInstanceHasTagExpression<T>(card, new TagId(tag));
 
-        var claim = new ClaimLatchExpression<T>(self, new CounterId(BoilLatch), N<T>.Plus(N<T>.Counter(self, Generation), N<T>.C(1)));
         var arrives = N<T>.Seq(
             N<T>.If(N<T>.Wears(self, WitchRules.SlowAndSteady), N<T>.Block(self, N<T>.Stacks(self, WitchRules.SlowAndSteady))),
             N<T>.If(N<T>.And(N<T>.Wears(self, WitchRelics.RowanPin), N<T>.Fresh(self, WitchKeywords.RowanPinLatch)),
                 N<T>.Block(self, 3)),
             N<T>.If(N<T>.And(CardIs(WitchBrews.MorselTag), N<T>.Wears(self, WitchRelics.BloodPudding)), LoseHp<T>(self, 1)),
             // The claim last: a pot that is not full must not spend it.
-            N<T>.If(N<T>.And(N<T>.Cmp(PlacesTaken<T>(), ComparisonOperator.GreaterOrEqual, Capacity<T>()), claim), Boil<T>()));
+            // A full pot boils — and boils again while what waited in it fills it once more: the Morsels of Wild
+            // Hunt or Carrion Flight landing in one step can fill it twice or three times over. Each round claims
+            // its own generation, so interleaved arrivals never boil one pot twice.
+            new RepeatEffectNode<T>(N<T>.C(MaxBoilsAtOnce), N<T>.If(FullAndClaimed<T>(), Boil<T>())));
 
         return N<T>.If(new TriggerEventCardZoneExpression<T>(CardZone.SetAsidePile), arrives);
     }
+
+    // The most boils one arrival chains (12 Morsels into a pot of three is four).
+    private const int MaxBoilsAtOnce = 6;
+
+    // Full with at least one card the last boil did not keep, and this program won the boil (the claim last: a pot
+    // that is not full must not spend it). The kept cards alone never boil again — Never Wash the Pot with
+    // Yesterday's Jar, or a kept Knotted Cord under Cracked Cauldron, would bottle Brews from nothing.
+    private static ICombatExpression<T, bool> FullAndClaimed<T>() where T : class =>
+        N<T>.And(N<T>.And(N<T>.Cmp(PlacesTaken<T>(), ComparisonOperator.GreaterOrEqual, Capacity<T>()),
+                N<T>.Above(N<T>.Minus(InPot<T>(), InPot<T>(mark: Carried)), N<T>.C(0))),
+            new ClaimLatchExpression<T>(N<T>.Self, new CounterId(BoilLatch), N<T>.Plus(N<T>.Counter(N<T>.Self, Generation), N<T>.C(1))));
 
     // ── the boil ──────────────────────────────────────────────────────────────────────────────────────────
 
@@ -241,7 +255,8 @@ public static class WitchPot
 
         return N<T>.Seq(
             N<T>.If(N<T>.Or(N<T>.Wears(self, WitchRules.NeverWashThePot), N<T>.Wears(self, WitchRules.NeverWashThePotPlus)), keepOne),
-            // Yesterday's Jar keeps the last ingredient: the one whose arrival boiled the pot.
+            // Yesterday's Jar keeps the last ingredient: the one whose arrival boiled the pot (kept, it is still in
+            // the pot when the same arrival boils it again).
             N<T>.If(N<T>.Wears(self, WitchRelics.YesterdaysJar),
                 new SetCardInstanceMarkCounterNode<T>(self, new TriggerEventCardInstanceExpression<T>(),
                     new CounterId(Kept), N<T>.C(1))),
@@ -251,6 +266,8 @@ public static class WitchPot
                         N<T>.If(new CardInstanceHasTagExpression<T>(card, new TagId(WitchBrews.MorselTag)),
                             new MoveCardToZoneNode<T>(self, card, CardZone.ExhaustPile),
                             new MoveCardToZoneNode<T>(self, card, CardZone.DiscardPile))),
+                    Unmark(Carried),
+                    N<T>.If(N<T>.Above(kept, N<T>.C(0)), new MarkCardInstanceNode<T>(self, card, new TagId(Carried))),
                     new SetCardInstanceMarkCounterNode<T>(self, card, new CounterId(Kept), N<T>.C(0)),
                     Unmark(InRecipe),
                     Unmark(Boiled))));
