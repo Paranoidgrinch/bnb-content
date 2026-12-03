@@ -318,11 +318,18 @@ v1 and stays as history.
 
 | Step | Content | State |
 |---|---|---|
-| V1 | design v2 + this plan | done |
-| V2 | keywords (Hexed, Misfortune, Jinxed, Ripe, terms), WitchPot (entry, boil), WitchBrews, Morsels, Into the Pot | |
-| V3 | 4 starters + 80 cards, rites and marks (WitchRules) | |
-| V4 | 18 relics, Hidden Recipes, recipe presentation | |
-| V5 | Progression.Witch, compendium, tutorial steps, archive, art slots | |
-| V6 | tests rewritten (keywords, boil, every card rule, relics, recipes, pools, progression) | |
-| V7 | Godot: pot with small cards and Morsels, drag preview, family badges, statuses, Recipe Book | |
-| V8 | bot runs (immortal), golden re-record, smoke probes | |
+| V1 | design v2 + this plan | done (78c7d88) |
+| V2–V5 | keywords, WitchPot, WitchBrews, Morsels, Into the Pot, 84 cards, rules, 18 relics, Hidden Recipes, presentation, Progression.Witch, compendium, tutorial | done (dd23715, bc1b923) |
+| V6 | tests: HedgeWitchTests (36 live), WitchShelfTests (8); all 1837 green | done |
+| V7 | Godot: pot with small cards and Morsels, drag hint, family badges, Jinxed intents, chips, Recipe Book, tutorial | done (bnb-godot cabbddf, b10bf2f) |
+| V8 | bot 12 immortal runs (no rule errors; Act V deaths and the Nanshe stall as before), golden, smoke probes | done |
+
+**Lessons from building v2** (engine facts, not rules of hers):
+- In a StatusApplied / StatusMerged / DamageTaken trigger the bearer is the EVENT TARGET; Source is whoever applied
+  or dealt it.
+- Two cards landing in the pot in one step are heard by two trigger programs that run interleaved: the boil is
+  claimed (ClaimLatchExpression, stamped with the pot's generation), and the recipe is the first places by pile order.
+- Counters written inside one ForEach loop are not seen by its later iterations; marks + counts in the next step are.
+- A passive cannot raise a 0 cost (the engine skips amounts ≤ 0): Apothecary's Scale's price became "Brews lose
+  Retain", as the chat first had it.
+- RandomTargets picks distinct targets: "a random enemy N times" is a repeat of single picks.
