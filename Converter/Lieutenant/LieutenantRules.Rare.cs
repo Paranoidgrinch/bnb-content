@@ -76,12 +76,13 @@ public static partial class LieutenantRules
             "This enemy was the last to strike the Lieutenant's Open Guard."),
         OpenVisorMark(),
         Status(RisingStar, "Rising Star", StatusPolarity.Buff,
-            "The first time each turn spending Authority leaves you with exactly 0, gain 1 Strength and 4 Block.",
+            "The first time each turn spending Authority leaves you with exactly 0, gain 1 Strength and 4 Block for each stack.",
             triggers:
             [
                 On(TriggerEvent.RuleAnnounced, RA.If(
                     RA.And(RA.Announced(AuthorityPaid), RA.And(RA.Is(RA.Stacks(Her, Authority), 0), RA.Fresh(Her, Latch(RisingStar)))),
-                    RA.Seq(RA.Spend(Her, Latch(RisingStar)), RA.Apply(Her, Strength, 1), RA.Block(Her, 4))), StatusTriggerScope.Anywhere),
+                    RA.Seq(RA.Spend(Her, Latch(RisingStar)), RA.Apply(Her, Strength, RA.Stacks(Her, RisingStar)),
+                        RA.Block(Her, RA.Times(RA.Stacks(Her, RisingStar), 4)))), StatusTriggerScope.Anywhere),
             ]),
         WatchwordMark(),
         WatchSurgeonRite(),
@@ -153,7 +154,7 @@ public static partial class LieutenantRules
         var heir = CombatantTargetSelectors.FirstTarget(standing);
         return Status(Succession, "Succession", StatusPolarity.Buff,
             "Once each turn, when you keep a Challenge, Challenge another enemy: hit it with a Deed before it acts " +
-            "(1 Authority). If there is none, draw 1 more card next turn.",
+            "(1 Authority, 1 Strength). If there is none, draw 1 more card next turn.",
             triggers:
             [
                 On(TriggerEvent.RuleAnnounced, RA.If(RA.And(RA.Announced(Obligations.ChallengeFulfilled), RA.Fresh(Her, Latch(Succession))),

@@ -308,6 +308,20 @@ public class LieutenantRareTests
     }
 
     [Fact]
+    public void Two_rising_stars_pay_twice_when_the_last_authority_goes()
+    {
+        using var d = One(Five("lt_rising_star", "lt_rising_star", "lt_signal", "lt_signal"));
+        d.P("lt_rising_star");
+        d.P("lt_rising_star");          // 2 Authority
+        d.P("lt_signal", choose: 0);    // 1 left: nothing yet
+        Assert.Equal(0, Strength(d));
+        d.P("lt_signal", choose: 0);    // the last one
+        Assert.Equal(0, Authority(d));
+        Assert.Equal(2, Strength(d));
+        Assert.Equal(2 + 2 + 8, Block(d.Me));
+    }
+
+    [Fact]
     public void Watchword_pays_next_turn_for_an_order_and_a_challenge_kept()
     {
         using var d = One([.. Five("lt_watchword", "lt_first_orders", "lt_new_stripes", "lt_watch_cut"), "lt_watch_cut"]);

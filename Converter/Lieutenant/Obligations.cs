@@ -327,13 +327,37 @@ public static class Obligations
         CombatantTargetSelectors.WithStatus(CombatantTargetSelectors.AllCombatants, new StatusDefinitionId(status), includeFallen: true);
 
     // One Challenge in the whole fight: every other is withdrawn, without success or failure (§2.4) — unless this
-    // one is a Redress copy, laid beside the first.
+    // one is a Redress copy, laid beside the first. A counted Challenge the issuing card's own hit has just met stays
+    // until the action closes, where it is judged and paid as any kept Challenge: the new one starts only after its
+    // card's damage (§2.4), so that hit struck the old one (audit 2026-12-03: New Stripes, then Marked Man on the
+    // same enemy, paid nothing). Judging it here instead nests too deep for the document (64 levels).
     private static IEffectNode<StatusAppliedTriggeredEffectContext> IssueChallenge(ChallengeSpec challenge) =>
         SA.If(SA.Is(SA.Counter(SA.Event, Copied(challenge.Id)), 0), SA.All(
         [
-            .. ChallengeList.Where(c => c.Id != challenge.Id).Select(c => SA.Each(Bearers(c.Id), SA.Remove(SA.It, c.Id))),
-            SA.Each(CombatantTargetSelectors.Except(Bearers(challenge.Id), SA.Event), SA.Remove(SA.It, challenge.Id)),
+            .. ChallengeList.Where(c => c.Id != challenge.Id).Select(c => SA.Each(Bearers(c.Id), Withdraw(c, SA.It))),
+            SA.Each(CombatantTargetSelectors.Except(Bearers(challenge.Id), SA.Event), Withdraw(challenge, SA.It)),
         ]));
+
+    private static IEffectNode<StatusAppliedTriggeredEffectContext> Withdraw(ChallengeSpec challenge, ICombatantTargetSelector bearer) =>
+        Counted(challenge.Kind)
+            ? SA.If(SA.And(SA.Is(SA.Counter(bearer, Armed(challenge.Id)), 1),
+                    SA.AtLeast(Reached<StatusAppliedTriggeredEffectContext>(challenge, bearer), Need(challenge))),
+                SA.Nothing, SA.Remove(bearer, challenge.Id))
+            : SA.Remove(bearer, challenge.Id);
+
+    // How far a counted Challenge has come, as its judgement will read it (a Distinct Deed's strike not yet added).
+    private static ICombatExpression<T, int> Reached<T>(ChallengeSpec challenge, ICombatantTargetSelector bearer) where T : class =>
+        challenge.Kind == ChallengeKind.DistinctDeeds
+            ? N<T>.Plus(N<T>.Counter(bearer, Progress(challenge.Id)), N<T>.Counter(bearer, Struck(challenge.Id)))
+            : N<T>.Counter(bearer, Progress(challenge.Id));
+
+    private static int Need(ChallengeSpec challenge) => challenge.Kind switch
+    {
+        ChallengeKind.SurviveThenHit => Survived + 1,
+        ChallengeKind.Pursuit => 2,
+        ChallengeKind.BigHit or ChallengeKind.HitByNextTurn => 1,
+        _ => challenge.N,
+    };
 
     // ── Orders ───────────────────────────────────────────────────────────────────────────────────────────
 
@@ -597,13 +621,7 @@ public static class Obligations
     private static IEffectNode<T> Judge<T>(ChallengeSpec challenge, ICombatantTargetSelector bearer) where T : class
     {
         var id = challenge.Id;
-        var need = challenge.Kind switch
-        {
-            ChallengeKind.SurviveThenHit => Survived + 1,
-            ChallengeKind.Pursuit => 2,
-            ChallengeKind.BigHit or ChallengeKind.HitByNextTurn => 1,
-            _ => challenge.N,
-        };
+        var need = Need(challenge);
         return N<T>.Seq(
             // One played Deed that struck it is one, however many hits it made.
             challenge.Kind == ChallengeKind.DistinctDeeds

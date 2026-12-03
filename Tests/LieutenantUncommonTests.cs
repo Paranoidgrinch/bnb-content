@@ -252,6 +252,60 @@ public class LieutenantUncommonTests
         Assert.Equal(2, Strength(d));
     }
 
+    // Rites stack by merging, so a second copy is a second answer (audit 2026-12-03: the second card bought nothing).
+    [Fact]
+    public void Two_scars_answer_the_same_blow_twice()
+    {
+        using var d = One(Five("lt_scar", "lt_scar"), enemy: Biter, intent: BiteIntent);
+        d.P("lt_scar");
+        d.P("lt_scar");
+        d.End();
+        Assert.Equal(4, Strength(d));
+    }
+
+    [Fact]
+    public void Two_under_the_colours_give_their_strength_twice()
+    {
+        using var d = One(Five("lt_under_the_colours", "lt_under_the_colours", "lt_first_orders", "lt_watch_cut"));
+        d.P("lt_under_the_colours");
+        d.P("lt_under_the_colours");
+        d.P("lt_first_orders");
+        d.P("lt_watch_cut");
+        Assert.Equal(2, Strength(d));
+    }
+
+    // Dispatch returns a Deed, and asks for Authority only when there is one (audit 2026-12-03).
+    [Fact]
+    public void Dispatch_asks_nothing_when_no_deed_waits_in_the_discard_pile()
+    {
+        using var d = One(Five("lt_buckler_up", "lt_dispatch"), hero: (LieutenantKeywords.Authority, 3));
+        d.P("lt_buckler_up");               // only a Working in the discard pile
+        d.P("lt_dispatch");
+        Assert.Null(d.Play.CombatDriver!.PendingOptionChoice);
+        Assert.Equal(3, Authority(d));
+    }
+
+    // Only a Deed: a Rite discarded unplayed lies in the discard pile too, and is no Deed (audit 2026-12-03).
+    [Fact]
+    public void Dispatch_offers_only_a_deed()
+    {
+        using var d = One(Five("lt_scar", "blacklisted", "lt_dispatch"), hero: (LieutenantKeywords.Authority, 3));
+        d.P("blacklisted");                 // Blunt Instrument: discard a card (the Scar), deal 18
+        var discard = d.Play.CombatDriver!.PendingCardChoice;
+        Assert.NotNull(discard);
+        d.Play.CombatDriver.SupplyCardChoice([discard.First(c => c.DefinitionId.value == "lt_scar").Id]);
+        Assert.Null(d.Session.Error);
+
+        d.P("lt_dispatch", choose: 0);
+        Assert.Equal(1, Authority(d));
+        var offered = d.Play.CombatDriver.PendingCardChoice;
+        Assert.NotNull(offered);
+        Assert.Equal("blacklisted", Assert.Single(offered).DefinitionId.value);
+        d.Play.CombatDriver.SupplyCardChoice([offered[0].Id]);
+        Assert.Null(d.Session.Error);
+        Assert.Contains(Now(d.Play).Hand, c => c.DefinitionId.value == "blacklisted");
+    }
+
     [Fact]
     public void Overreach_adds_four_to_every_deeds_first_hit_for_each_open_guard()
     {
@@ -291,6 +345,17 @@ public class LieutenantUncommonTests
         d.End();
         Assert.Equal(2, Authority(d));
         Assert.Equal(1, Strength(d));   // New Stripes' 1; Broken Nose pays Authority only
+    }
+
+    [Fact]
+    public void Two_broken_noses_pay_twice()
+    {
+        using var d = One(Five("lt_broken_nose", "lt_broken_nose", "lt_new_stripes"), enemy: Biter, intent: BiteIntent);
+        d.P("lt_broken_nose");
+        d.P("lt_broken_nose");
+        d.P("lt_new_stripes", choose: 0);
+        d.End();
+        Assert.Equal(4, Authority(d));
     }
 
     [Fact]

@@ -31,9 +31,11 @@ public static partial class LieutenantRules
     [
         RecoilMark(),
         PoiseMark(),
-        OnceAKeptOrder(UnderTheColours, "Under the Colours", 0, "The first time each turn you keep an Order, gain 1 Strength."),
+        // A Rite played twice pays twice (audit 2026-12-03): its payment is counted by its stacks.
+        OnceAKeptOrder(UnderTheColours, "Under the Colours", 0,
+            "The first time each turn you keep an Order, gain 1 Strength for each stack."),
         OnceAKeptOrder(UnderTheColoursPlus, "Under the Colours+", 3,
-            "The first time each turn you keep an Order, gain 1 Strength and 3 Block."),
+            "The first time each turn you keep an Order, gain 1 Strength and 3 Block for each stack."),
         ScarRite(),
         OverreachRite(),
         Status(OverreachCharge, "Overreach", StatusPolarity.Buff,
@@ -84,8 +86,8 @@ public static partial class LieutenantRules
                     RA.Seq(
                     [
                         RA.Spend(Her, Latch(id)),
-                        RA.Apply(Her, Strength, 1),
-                        .. block > 0 ? [RA.Block(Her, block)] : Array.Empty<IEffectNode<RuleAnnouncedTriggeredEffectContext>>(),
+                        RA.Apply(Her, Strength, RA.Stacks(Her, id)),
+                        .. block > 0 ? [RA.Block(Her, RA.Times(RA.Stacks(Her, id), block))] : Array.Empty<IEffectNode<RuleAnnouncedTriggeredEffectContext>>(),
                     ])), StatusTriggerScope.Anywhere),
             ]);
 
@@ -96,11 +98,11 @@ public static partial class LieutenantRules
         var hurt = AR.And(AR.Not(AR.Wears(AR.Self, Command)),
             AR.Above(AR.Counter(Her, HpBeforeAction), new CombatantCurrentHealthExpression<ActionResolvedTriggeredEffectContext>(Her)));
         return Status(Scar, "Scar", StatusPolarity.Buff,
-            "The first time each enemy phase an enemy Attack takes your HP, gain 2 Strength.",
+            "The first time each enemy phase an enemy Attack takes your HP, gain 2 Strength for each stack.",
             triggers:
             [
                 On(TriggerEvent.ActionResolved, AR.If(AR.And(hurt, AR.Fresh(Her, Latch(Scar))),
-                    AR.Seq(AR.Spend(Her, Latch(Scar)), AR.Apply(Her, Strength, 2))), StatusTriggerScope.Anywhere),
+                    AR.Seq(AR.Spend(Her, Latch(Scar)), AR.Apply(Her, Strength, AR.Times(AR.Stacks(Her, Scar), 2)))), StatusTriggerScope.Anywhere),
             ]);
     }
 
@@ -127,11 +129,12 @@ public static partial class LieutenantRules
     // Broken Nose: the first time each enemy phase Open Guard costs her HP she would have kept (§2.5). Authority,
     // where Scar gives Strength (content review A4).
     private static StatusData BrokenNoseRite() => Status(BrokenNose, "Broken Nose", StatusPolarity.Buff,
-        "The first time each enemy phase Open Guard costs you HP, gain 2 Authority.",
+        "The first time each enemy phase Open Guard costs you HP, gain 2 Authority for each stack.",
         triggers:
         [
             On(TriggerEvent.RuleAnnounced, RA.If(RA.And(RA.Announced(GuardHurt), RA.Fresh(Her, Latch(BrokenNose))),
-                RA.Seq(RA.Spend(Her, Latch(BrokenNose)), GainAuthority<RuleAnnouncedTriggeredEffectContext>(Her, 2))),
+                RA.Seq(RA.Spend(Her, Latch(BrokenNose)), GainAuthority<RuleAnnouncedTriggeredEffectContext>(Her,
+                    RA.Times(RA.Stacks(Her, BrokenNose), 2)))),
                 StatusTriggerScope.Anywhere),
         ]);
 }

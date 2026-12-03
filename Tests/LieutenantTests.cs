@@ -138,6 +138,22 @@ public class LieutenantTests
         play.Dispose();
     }
 
+    // Marked Man's own blow keeps New Stripes, and its Challenge then takes New Stripes' place. The kept one still
+    // pays (audit 2026-12-03: replaced before its action had closed, it went unpaid).
+    [Fact]
+    public void A_challenge_kept_by_the_blow_that_replaces_it_still_pays()
+    {
+        var (play, session, enemy) = Fight(["lt_new_stripes", "lt_marked_man", "lt_buckler_up", "lt_buckler_up", "lt_buckler_up"]);
+        Play(play, session, "lt_new_stripes", enemy, choose: 0);
+        Assert.Equal(1, Stacks(Hero(play), LieutenantKeywords.Strength));
+        Play(play, session, "lt_marked_man", enemy);
+        Assert.Equal(1, Stacks(Hero(play), LieutenantKeywords.Authority));
+        Assert.Equal(2, Stacks(Hero(play), LieutenantKeywords.Strength));     // New Stripes kept: 1 Strength
+        Assert.Equal(0, Stacks(Body(play, enemy), Promises.NewStripes.Id));
+        Assert.Equal(1, Stacks(Body(play, enemy), Promises.MarkedMan.Id));
+        play.Dispose();
+    }
+
     [Fact]
     public void A_challenge_not_kept_before_the_enemy_acts_has_failed()
     {

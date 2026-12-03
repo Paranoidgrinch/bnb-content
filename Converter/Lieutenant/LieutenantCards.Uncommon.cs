@@ -85,13 +85,14 @@ public static partial class LieutenantCards
     private static readonly BnbCard Whistle = Uncommon("lt_whistle", "Whistle", WorkingTag, 0,
         "Gain 3 Block. You may spend 1 Authority to draw 2 cards.", WhistleOut(3));
 
-    // A Deed back from the discard pile: the offer leaves out Workings, which is every Deed and nothing else she
-    // plays (Rites exhaust).
+    // A Deed back from the discard pile, and only a Deed: the offer used to leave out just the Workings, so a Rite
+    // discarded unplayed, or Junk, could come back for 2 Authority. Offered only with a Deed to return (audit
+    // 2026-12-03: a discard pile of Workings took 2 Authority for nothing).
     private static CombatNodeModel DispatchOut(int block) => Seq(Block(block),
-        SetScratch(new CombatAmountSpec("zoneCards", SelectorKey: You, Zone: CardZone.DiscardPile)),
+        SetScratch(CardsTagged(DeedTag, CardZone.DiscardPile)),
         If(ScratchAtLeast(1), MaySpendAuthority(2, "return a Deed from your discard pile to your hand",
             new CombatNodeModel("moveCardToZone", You,
-                Card: new CombatCardSpec("chosen", CardZone.DiscardPile, Purpose: "choose a Deed to return", ExcludeTag: WorkingTag),
+                Card: new CombatCardSpec("chosen", CardZone.DiscardPile, Purpose: "choose a Deed to return", RequireTag: DeedTag),
                 ToZone: CardZone.Hand))));
 
     private static readonly BnbCard Dispatch = Uncommon("lt_dispatch", "Dispatch", WorkingTag, 1,
