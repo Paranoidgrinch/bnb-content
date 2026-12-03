@@ -13,9 +13,7 @@ public static class BlueprintAssembler
     // the title cannot name one of them.
     public const string GameTitle = "Bureaucrats & Broomsticks";
 
-    // `witchHot`: the Hedge Witch's Hot-cauldron switch (plan E6), off in the shipped game; the converter's
-    // `--witch-hot` builds a document with it on, for a bench to compare.
-    public static RunBlueprint Build(BabData data, int seed, bool witchHot = false, bool tuned = true)
+    public static RunBlueprint Build(BabData data, int seed, bool tuned = true)
     {
         // One set of card pools and one set of map rules PER ACT, each drawing only from its own act. The run
         // is one walk across all of them: the engine lays every act out at run start (RunSetup.BuildActPlan,
@@ -173,7 +171,7 @@ public static class BlueprintAssembler
                 .. ActFive.All(),
                 .. Events.ActOneEventObjects.Statuses(), .. Events.ActTwoEventObjects.Statuses(),
                 .. Events.ActThreeEventObjects.Statuses(),
-                .. Witch.WitchKeywords.All(), .. Witch.WitchRules.All(),
+                .. Witch.WitchKeywords.All(), .. Witch.WitchRules.All(), .. Witch.WitchRelics.Statuses(),
                 .. Archived.WithApprentice(() => Apprentice.ApprenticeKeywords.All()),
                 .. Archived.WithZauberlehrling(() => Zauberlehrling.ZlKeywords.All()),
                 .. Archived.WithZauberlehrling(() => Zauberlehrling.ZlRelics.Statuses()),
@@ -206,10 +204,10 @@ public static class BlueprintAssembler
             [
                 new RunCharacter(data.Bureaucrat.Id, start, UnlockFlag: CharacterUnlocks.FlagOf(data.Bureaucrat.Id),
                     Exclusive: BureaucratExclusive()),
-                Witch.WitchCharacter.Roster(hotAfterBrew: witchHot) with
+                Witch.WitchCharacter.Roster() with
                 {
                     UnlockFlag = CharacterUnlocks.FlagOf(Witch.WitchCharacter.Id),
-                    Tutorial = Tutorial.Build(maps[0].Map.Spec, Tutorial.WitchLearner(Witch.WitchCharacter.StartWith(witchHot))),
+                    Tutorial = Tutorial.Build(maps[0].Map.Spec, Tutorial.WitchLearner(Witch.WitchCharacter.Start)),
                 },
                 .. Archived.WithApprentice(() => new[]
                 {
@@ -244,8 +242,8 @@ public static class BlueprintAssembler
 
         // …and then let anything the manifest did not name explain itself from its own rules text.
         blueprint = blueprint with { Presentation = WithEveryCard(blueprint.Presentation, blueprint.Cards) };
-        // The Witch's actions say what they are; BREW also carries every family recipe's name and effect, so the
-        // cauldron can say what it is about to make (Witch/WitchRecipes).
+        // The Witch's action says what it is, and carries what the pot can make — every Brew's name and effect and
+        // the Hidden Recipes with their clues — so the pot can say what it is about to make (Witch/WitchRecipes).
         blueprint = blueprint with
         {
             Presentation = blueprint.Presentation with
@@ -256,12 +254,6 @@ public static class BlueprintAssembler
                     {
                         Art = $"cards/{Witch.WitchActions.AddIngredient}.png",
                         FlavorText = blueprint.Cards.First(c => c.Id == Witch.WitchActions.AddIngredient).DescriptionKey,
-                        Tags = ["action"],
-                    },
-                    [Witch.WitchActions.Brew] = new()
-                    {
-                        Art = $"cards/{Witch.WitchActions.Brew}.png",
-                        FlavorText = blueprint.Cards.First(c => c.Id == Witch.WitchActions.Brew).DescriptionKey,
                         Tags = ["action"],
                         Extra = new Dictionary<string, string>(Witch.WitchRecipes.Presentation(), StringComparer.Ordinal),
                     },

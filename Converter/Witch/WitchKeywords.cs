@@ -1,204 +1,267 @@
-using System.Text.Json;
 using RogueDeck.Core.Combat;
 using RogueDeck.Sandbox.Composition;
 using RogueDeck.Scenario.Authoring;
+using BnbContent.Converter.Lieutenant;
+using static BnbContent.Converter.Lieutenant.Statuses;
 
 namespace BnbContent.Converter.Witch;
 
-// The Hedge Witch's keyword substrate (source-data/design/hedge_witch_master.md §2–§6): Hexed and its Threefold
-// cycle, Misfortune, and the character's own standing status — the cauldron — which every fight of hers opens
-// with (RunStart.CombatStatuses). Numbers marked BALANCE DRAFT in the canon are drafts here too.
+// The Hedge Witch's keywords (hedge_witch_master.md v2 §2, §4–§7): Hexed and its burst, Misfortune and its roll,
+// Jinxed, Ripe — and the cauldron, the hidden rule she wears every fight, which hears every card that lands in
+// the pot and boils it when it is full (WitchPot). Numbers are BALANCE DRAFTS.
+//
+// A burst and a roll are asked for by a MARK: the boil, a card or a Brew puts hex_burst / luck_roll on an enemy,
+// and that enemy's own Hexed / Misfortune hears the mark arrive and does the work — one burst and one roll in the
+// whole game, with every card's and relic's answer in one place. A mark goes only on an enemy that carries the
+// status meant to hear it; nothing else would ever take it off again.
 public static class WitchKeywords
 {
     public const string Hexed = "hexed";
     public const string Misfortune = "misfortune";
-    public const string Cauldron = "hedge_witch_cauldron";   // her standing rules, worn every fight
-    public const string FreeIngredient = "free_ingredient";  // "the first ingredient each turn costs nothing"
+    public const string Jinxed = "jinxed";
+    public const string Ripe = "ripe";
+    public const string Unlucky = "unlucky";                // Fortune Favours the Bold: double damage while Jinxed
+    public const string HexBurst = "hex_burst";             // the mark that bursts a Hex
+    public const string LuckRoll = "luck_roll";             // the mark that rolls a Misfortune
+    public const string LuckRollTwice = "luck_roll_twice";  // … twice, either may land (Black Cat's Collar)
+    public const string Cauldron = "hedge_witch_cauldron";  // her standing rule, worn every fight
+    public const string FreeIngredient = "free_ingredient"; // "the first ingredient each turn costs nothing"
+    public const string KettleOn = "kettle_on";             // Put the Kettle On / For What Ails You: the next ones too
 
-    // Hexed's Threefold step, kept on the hexed enemy.
-    public static CounterId ThreefoldStep => new("threefold_step");
+    public const string CombatStartHp = "combat_start_hp";
+    public const string BoilsThisTurn = "boils_this_turn";
+    private const string Landed = "luck_landed";
+    private const string RowanLatch = "rowan_pin_turn";
 
-    // The HP she began the fight on — Hearth healing may restore up to it and no further (§3.4).
-    public static CounterId CombatStartHp => new("combat_start_hp");
-
-    // How many Brews this turn — read by rules that reward the first (Greasy Ladle).
-    public static CounterId BrewsThisTurn => new("brews_this_turn");
-
-    // §5: 1 stack = 5 %, normal cap 60 % — BALANCE DRAFT.
-    public const int MisfortunePercentPerStack = 5;
-    public const int MisfortuneCapStacks = 12;
-
-    // §4: the burst is 3 × the current stacks every third enemy turn end — BALANCE DRAFT is the canon's own.
-    public const int ThreefoldMultiplier = 3;
+    // §5: written in %, 1 stack = 1 %, at most 60 % — BALANCE DRAFT.
+    public const int MisfortuneCap = 60;
 
     public static IReadOnlyList<StatusData> All() =>
-        [HexedStatus(), MisfortuneStatus(), CauldronStatus(), FreeIngredientStatus()];
+    [
+        HexedStatus(), MisfortuneStatus(), JinxedStatus(), RipeStatus(), UnluckyStatus(),
+        Marker(HexBurst, "Hex Burst"), Marker(LuckRoll, "Luck Roll"), Marker(LuckRollTwice, "Luck Roll"),
+        CauldronStatus(), FreeIngredientStatus(), KettleStatus(),
+        .. Terms.Select(t => Status(t.Id, t.Name, StatusPolarity.Neutral, t.Text)),
+    ];
 
-    // ── Hexed: Threefold Hex (§4) ─────────────────────────────────────────────────────────────────────────
-    //
-    // "At the end of that enemy's turn: advance threefold_step by 1; at 3 the enemy loses HP equal to 3 × its
-    // current Hexed; reset to 0. Hexed does not decrease. More Hexed does not reset the counter." Status HP loss,
-    // not Attack damage: it ignores Block and is what "an enemy loses HP because of a Status" listens for.
-    private static StatusData HexedStatus()
-    {
-        var self = CombatantTargetSelectors.Source;
-        ICombatExpression<TurnEndedTriggeredEffectContext, int> step =
-            new CombatantCounterExpression<TurnEndedTriggeredEffectContext>(self, ThreefoldStep);
-        // CAUSAL: the step is read AFTER it has been advanced — a plain sequence asks the question before the
-        // count it asks about has moved, and the third night never comes.
-        var program = new EffectProgram<TurnEndedTriggeredEffectContext>(
-            new CausalSequenceEffectNode<TurnEndedTriggeredEffectContext>(
+    // ── the Witch and the enemies, read from anywhere ─────────────────────────────────────────────────────
+
+    // The one who carries the cauldron.
+    public static ICombatantTargetSelector WitchSet =>
+        CombatantTargetSelectors.WithStatus(CombatantTargetSelectors.AllCombatants, new StatusDefinitionId(Cauldron));
+
+    public static ICombatantTargetSelector TheWitch => CombatantTargetSelectors.FirstTarget(WitchSet);
+
+    // Every living enemy of hers but this one.
+    public static ICombatantTargetSelector OtherEnemies(ICombatantTargetSelector one) =>
+        CombatantTargetSelectors.Except(CombatantTargetSelectors.Except(CombatantTargetSelectors.AllAliveCombatants, WitchSet), one);
+
+    public static ICombatantTargetSelector EnemiesWith(string status) =>
+        CombatantTargetSelectors.AllEnemiesOfSourceWithStatus(new StatusDefinitionId(status));
+
+    // ── Hexed (§4) ────────────────────────────────────────────────────────────────────────────────────────
+
+    private static StatusData HexedStatus() =>
+        Status(Hexed, "Hexed", StatusPolarity.Debuff,
+            "When your pot boils, this enemy's Hex bursts: it loses HP equal to its Hexed. Never fades.",
+            triggers:
             [
-                new SetCombatantCounterNode<TurnEndedTriggeredEffectContext>(
-                    self, ThreefoldStep, new ConstantExpression<TurnEndedTriggeredEffectContext>(1), relative: true),
-                new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(
-                    new ComparisonExpression<TurnEndedTriggeredEffectContext>(
-                        step, ComparisonOperator.GreaterOrEqual, new ConstantExpression<TurnEndedTriggeredEffectContext>(3)),
-                    new CausalSequenceEffectNode<TurnEndedTriggeredEffectContext>(
-                    [
-                        new DealDamageNode<TurnEndedTriggeredEffectContext>(
-                            self,
-                            new MultiplyExpression<TurnEndedTriggeredEffectContext>(
-                                new CombatantStatusStacksExpression<TurnEndedTriggeredEffectContext>(
-                                    self, new StatusDefinitionId(Hexed)),
-                                new ConstantExpression<TurnEndedTriggeredEffectContext>(ThreefoldMultiplier)),
-                            ignoresBlock: true, kind: DamageKind.DamageOverTime),
-                        new SetCombatantCounterNode<TurnEndedTriggeredEffectContext>(
-                            self, ThreefoldStep, new ConstantExpression<TurnEndedTriggeredEffectContext>(0),
-                            relative: false),
-                        WitchRules.OnBurst(),
-                    ])),
-                WitchRules.AfterTurn(),
-            ]));
-
-        return Status(Hexed, "Hexed", StatusPolarity.Debuff,
-            $"At the end of every third turn of this character, it loses HP equal to {ThreefoldMultiplier} × its Hexed. " +
-            "Hexed does not decay, and more Hexed does not reset the count.",
-            [Trigger(program, nameof(TriggerEvent.TurnEnded))]);
-    }
-
-    // ── Misfortune (§5) ───────────────────────────────────────────────────────────────────────────────────
-    //
-    // "Immediately before that enemy's next scheduled action, roll once. Success: the entire action fails —
-    // consumed, nothing resolves. After the roll, remove all Misfortune." 1 stack = 5 %, capped at 60 %.
-    private static StatusData MisfortuneStatus()
-    {
-        var self = CombatantTargetSelectors.Source;
-        ICombatExpression<ActionStartingTriggeredEffectContext, bool> Roll() =>
-            new ComparisonExpression<ActionStartingTriggeredEffectContext>(
-                new RandomBelowExpression<ActionStartingTriggeredEffectContext>(100),
-                ComparisonOperator.Less,
-                new MultiplyExpression<ActionStartingTriggeredEffectContext>(
-                    new MinExpression<ActionStartingTriggeredEffectContext>(
-                        new CombatantStatusStacksExpression<ActionStartingTriggeredEffectContext>(
-                            self, new StatusDefinitionId(Misfortune)),
-                        new ConstantExpression<ActionStartingTriggeredEffectContext>(MisfortuneCapStacks)),
-                    new ConstantExpression<ActionStartingTriggeredEffectContext>(MisfortunePercentPerStack)));
-        IEffectNode<ActionStartingTriggeredEffectContext> Lands() =>
-            new SequenceEffectNode<ActionStartingTriggeredEffectContext>(
-            [
-                new ApplyStatusNode<ActionStartingTriggeredEffectContext>(
-                    self, StandardCombatIds.ActionFailsStatus,
-                    new ConstantExpression<ActionStartingTriggeredEffectContext>(1)),
-                WitchRules.RollLanded(true),
+                On(TriggerEvent.StatusApplied, BurstOnMark<StatusAppliedTriggeredEffectContext>()),
+                On(TriggerEvent.StatusMerged, BurstOnMark<StatusMergedTriggeredEffectContext>()),
             ]);
 
-        var program = new EffectProgram<ActionStartingTriggeredEffectContext>(
-            new CausalSequenceEffectNode<ActionStartingTriggeredEffectContext>(
-            [
-                WitchRules.NoteRolled(),
-                new ConditionalEffectNode<ActionStartingTriggeredEffectContext>(
-                    // A sat-down black cat lands it outright; loaded knucklebones roll twice (WitchRules).
-                    WitchRules.Lands(Roll),
-                    Lands(),
-                    // Lost — unless Black Cat's Collar throws the first lost roll of the fight again.
-                    @else: new ConditionalEffectNode<ActionStartingTriggeredEffectContext>(WitchRules.CollarUnused,
-                        new CausalSequenceEffectNode<ActionStartingTriggeredEffectContext>(
-                        [
-                            WitchRules.SpendCollar(),
-                            new ConditionalEffectNode<ActionStartingTriggeredEffectContext>(Roll(), Lands(),
-                                @else: WitchRules.RollLanded(false)),
-                        ]),
-                        @else: WitchRules.RollLanded(false))),
-                new RemoveStatusNode<ActionStartingTriggeredEffectContext>(self, new StatusDefinitionId(Misfortune)),
-                // …and what the cards riding on the roll make of it (WitchRules).
-                WitchRules.AfterRoll(),
-            ]));
+    private static IEffectNode<T> BurstOnMark<T>() where T : class =>
+        N<T>.If(N<T>.StatusIs(HexBurst),
+            N<T>.Seq(
+                new RepeatEffectNode<T>(N<T>.Stacks(N<T>.Event, HexBurst), Burst<T>()),
+                N<T>.Remove(N<T>.Event, HexBurst)));
 
-        return Status(Misfortune, "Misfortune", StatusPolarity.Debuff,
-            $"Before this character's next action, roll: {MisfortunePercentPerStack}% per stack (at most " +
-            $"{MisfortuneCapStacks * MisfortunePercentPerStack}%) that the whole action fails. Then the Misfortune is gone.",
-            [Trigger(program, nameof(TriggerEvent.ActionStarting))]);
+    // One burst of the bearer's Hex, and what answers it. Thrice Named makes the next one happen twice.
+    private static IEffectNode<T> Burst<T>() where T : class =>
+        N<T>.Seq(
+            BurstOnce<T>(),
+            N<T>.If(N<T>.Wears(N<T>.Event, WitchRules.ThriceNamed),
+                N<T>.Seq(N<T>.Remove(N<T>.Event, WitchRules.ThriceNamed), BurstOnce<T>())));
+
+    private static IEffectNode<T> BurstOnce<T>() where T : class =>
+        N<T>.Seq(
+            new DealDamageNode<T>(N<T>.Event, N<T>.Stacks(N<T>.Event, Hexed), ignoresBlock: true, kind: DamageKind.DamageOverTime),
+            N<T>.If(N<T>.Wears(TheWitch, WitchRelics.ThreeKnotCord), N<T>.Apply(N<T>.Event, Hexed, 1)),
+            N<T>.If(N<T>.Wears(TheWitch, WitchRules.HexInTheRafters),
+                N<T>.Each(OtherEnemies(N<T>.Event),
+                    N<T>.Apply(N<T>.It, Hexed, N<T>.Stacks(TheWitch, WitchRules.HexInTheRafters)))));
+
+    // ── Misfortune and Jinxed (§5) ────────────────────────────────────────────────────────────────────────
+
+    private static StatusData MisfortuneStatus() =>
+        Status(Misfortune, "Misfortune", StatusPolarity.Debuff,
+            $"When your pot boils, roll: this many % (at most {MisfortuneCap}%) that this enemy is Jinxed. On a hit the " +
+            "Misfortune is gone; on a miss it stays.",
+            triggers:
+            [
+                On(TriggerEvent.StatusApplied, RollOnMark<StatusAppliedTriggeredEffectContext>(LuckRoll, 1)),
+                On(TriggerEvent.StatusMerged, RollOnMark<StatusMergedTriggeredEffectContext>(LuckRoll, 1)),
+                On(TriggerEvent.StatusApplied, RollOnMark<StatusAppliedTriggeredEffectContext>(LuckRollTwice, 2)),
+                On(TriggerEvent.StatusMerged, RollOnMark<StatusMergedTriggeredEffectContext>(LuckRollTwice, 2)),
+            ]);
+
+    // Kept shallow on purpose: the game document is JSON, and its reader stops at 64 levels.
+    private static IEffectNode<T> RollOnMark<T>(string mark, int tries) where T : class =>
+        N<T>.If(N<T>.StatusIs(mark),
+            N<T>.Seq(
+                new RepeatEffectNode<T>(N<T>.Stacks(N<T>.Event, mark), Roll<T>(tries)),
+                N<T>.Remove(N<T>.Event, mark)));
+
+    // One roll: `tries` throws, any of which may land; Third Time Lucky adds two more.
+    private static IEffectNode<T> Roll<T>(int tries) where T : class
+    {
+        var self = N<T>.Event;
+        IEffectNode<T> Throw() =>
+            N<T>.If(N<T>.Cmp(new RandomBelowExpression<T>(100), ComparisonOperator.Less,
+                    N<T>.Min(N<T>.Stacks(self, Misfortune), N<T>.C(MisfortuneCap))),
+                N<T>.Set(self, Landed, 1));
+
+        return N<T>.If(N<T>.Above(N<T>.Stacks(self, Misfortune), N<T>.C(0)),
+            N<T>.Seq(
+            [
+                N<T>.Set(self, Landed, 0),
+                .. Enumerable.Range(0, tries).Select(_ => Throw()),
+                N<T>.If(N<T>.Wears(self, WitchRules.ThirdTimeLucky),
+                    N<T>.Seq(Throw(), Throw(), N<T>.Remove(self, WitchRules.ThirdTimeLucky))),
+                N<T>.If(N<T>.Is(N<T>.Counter(self, Landed), 1), RollLanded<T>(), RollMissed<T>()),
+            ]));
     }
 
-    // ── the cauldron: the Witch's own standing status (§2) ────────────────────────────────────────────────
-    //
-    // At the top of each of her turns: remember the HP the fight began on (once), clear this turn's tallies, and
-    // make the first ingredient free.
+    // A hit: Jinxed (Finders Keepers and Fortune Favours the Bold hear it arrive), and the Misfortune is spent.
+    private static IEffectNode<T> RollLanded<T>() where T : class =>
+        N<T>.Seq(
+            N<T>.Apply(N<T>.Event, Jinxed, 1),
+            N<T>.If(N<T>.Not(N<T>.Wears(N<T>.Event, WitchRules.SevenYears)), N<T>.Remove(N<T>.Event, Misfortune)));
+
+    private static IEffectNode<T> RollMissed<T>() where T : class =>
+        N<T>.Seq(
+            N<T>.If(N<T>.Wears(TheWitch, WitchRelics.FoundButton), N<T>.Each(WitchSet, N<T>.Block(N<T>.It, 4))),
+            N<T>.If(N<T>.Wears(N<T>.Event, WitchRules.BadPenny),
+                N<T>.Apply(N<T>.Event, Misfortune, N<T>.Stacks(N<T>.Event, WitchRules.BadPenny))));
+
+    // Its next action fails: the engine's mark, put on as the action is announced.
+    private static StatusData JinxedStatus() =>
+        Status(Jinxed, "Jinxed", StatusPolarity.Debuff, "This enemy's next action fails.",
+            triggers:
+            [
+                On(TriggerEvent.ActionStarting, N<ActionStartingTriggeredEffectContext>.Seq(
+                    N<ActionStartingTriggeredEffectContext>.Apply(N<ActionStartingTriggeredEffectContext>.Self,
+                        StandardCombatIds.ActionFailsStatus.value, 1),
+                    N<ActionStartingTriggeredEffectContext>.Remove(N<ActionStartingTriggeredEffectContext>.Self, Jinxed),
+                    N<ActionStartingTriggeredEffectContext>.Remove(N<ActionStartingTriggeredEffectContext>.Self, Unlucky))),
+            ],
+            tags: [StandardCombatIds.DebuffTag.value]);
+
+    private static StatusData UnluckyStatus() =>
+        Status(Unlucky, "Unlucky", StatusPolarity.Debuff, "Takes double damage while Jinxed.",
+            passives: [new PassiveModifierData(PassiveModifierPipeline.DamageReceived, PassiveModifierOperation.ScalePercent, 200)]);
+
+    // ── Ripe (§6) ─────────────────────────────────────────────────────────────────────────────────────────
+
+    // A hit is damage from one of her cards — a Deed or a Brew; a Hex burst is no hit.
+    private static StatusData RipeStatus()
+    {
+        var self = N<DamageReceivedTriggeredEffectContext>.Event;
+        return Status(Ripe, "Ripe", StatusPolarity.Debuff,
+            "Each of your next hits on this enemy, up to its Ripe, Plucks a Fang Morsel into your pot.",
+            triggers:
+            [
+                On(TriggerEvent.DamageTaken, N<DamageReceivedTriggeredEffectContext>.If(
+                    N<DamageReceivedTriggeredEffectContext>.And(
+                        N<DamageReceivedTriggeredEffectContext>.Above(
+                            N<DamageReceivedTriggeredEffectContext>.Stacks(self, Ripe),
+                            N<DamageReceivedTriggeredEffectContext>.C(0)),
+                        N<DamageReceivedTriggeredEffectContext>.Or(
+                            N<DamageReceivedTriggeredEffectContext>.CardTagged(Cards.CardAuthoring.DeedTag),
+                            N<DamageReceivedTriggeredEffectContext>.CardTagged(WitchBrews.BrewTag))),
+                    N<DamageReceivedTriggeredEffectContext>.Seq(
+                        N<DamageReceivedTriggeredEffectContext>.Adjust(self, Ripe, N<DamageReceivedTriggeredEffectContext>.C(-1)),
+                        WitchPot.Pluck<DamageReceivedTriggeredEffectContext>(WitchCards.Fang, WitchSet)))),
+            ]);
+    }
+
+    // ── the cauldron: her standing rule (§2) ──────────────────────────────────────────────────────────────
+
     private static StatusData CauldronStatus()
     {
-        var self = CombatantTargetSelectors.Source;
-        var program = new EffectProgram<TurnStartedTriggeredEffectContext>(
-            new SequenceEffectNode<TurnStartedTriggeredEffectContext>(
-            [
-                new ConditionalEffectNode<TurnStartedTriggeredEffectContext>(
-                    new ComparisonExpression<TurnStartedTriggeredEffectContext>(
-                        new CombatantCounterExpression<TurnStartedTriggeredEffectContext>(self, CombatStartHp),
-                        ComparisonOperator.Equal, new ConstantExpression<TurnStartedTriggeredEffectContext>(0)),
-                    new SetCombatantCounterNode<TurnStartedTriggeredEffectContext>(
-                        self, CombatStartHp, new CombatantCurrentHealthExpression<TurnStartedTriggeredEffectContext>(self),
-                        relative: false)),
-                new SetCombatantCounterNode<TurnStartedTriggeredEffectContext>(
-                    self, BrewsThisTurn, new ConstantExpression<TurnStartedTriggeredEffectContext>(0), relative: false),
-                new ConditionalEffectNode<TurnStartedTriggeredEffectContext>(
-                    new NotExpression<TurnStartedTriggeredEffectContext>(
-                        new TargetHasStatusExpression<TurnStartedTriggeredEffectContext>(
-                            self, new StatusDefinitionId(FreeIngredient))),
-                    new ApplyStatusNode<TurnStartedTriggeredEffectContext>(
-                        self, new StatusDefinitionId(FreeIngredient),
-                        new ConstantExpression<TurnStartedTriggeredEffectContext>(1))),
-            ]));
+        var self = N<TurnStartedTriggeredEffectContext>.Self;
+        var turnStart = N<TurnStartedTriggeredEffectContext>.Seq(
+            N<TurnStartedTriggeredEffectContext>.If(
+                N<TurnStartedTriggeredEffectContext>.Is(N<TurnStartedTriggeredEffectContext>.Counter(self, CombatStartHp), 0),
+                N<TurnStartedTriggeredEffectContext>.Set(self, CombatStartHp,
+                    new CombatantCurrentHealthExpression<TurnStartedTriggeredEffectContext>(self))),
+            N<TurnStartedTriggeredEffectContext>.Set(self, BoilsThisTurn, 0),
+            N<TurnStartedTriggeredEffectContext>.If(
+                N<TurnStartedTriggeredEffectContext>.And(
+                    N<TurnStartedTriggeredEffectContext>.Not(N<TurnStartedTriggeredEffectContext>.Wears(self, FreeIngredient)),
+                    N<TurnStartedTriggeredEffectContext>.Not(N<TurnStartedTriggeredEffectContext>.Wears(self, WitchRelics.YesterdaysJar))),
+                N<TurnStartedTriggeredEffectContext>.Apply(self, FreeIngredient, 1)));
 
         return Status(Cauldron, "The Cauldron", StatusPolarity.Neutral,
-            "Cards may go into the pot instead of being played; three in it can be Brewed. While it is empty, she " +
-            "shelters behind it.",
-            [Trigger(program, nameof(TriggerEvent.TurnStarted))]);
+            "Instead of playing a card you may put it into the pot. When the pot is full it boils: you get a Brew, " +
+            "every Hex bursts and every Misfortune rolls.",
+            triggers:
+            [
+                On(TriggerEvent.TurnStarted, turnStart),
+                On(TriggerEvent.CardMovedToZone, WitchPot.Entry<CardMovedToZoneTriggeredEffectContext>()),
+                On(TriggerEvent.CardInstanceCreated, WitchPot.Entry<CardInstanceCreatedTriggeredEffectContext>()),
+            ]);
     }
 
-    // "The first ingredient each turn costs 0 Energy" (§2.3, BALANCE DRAFT): a token worn until the first card
-    // goes in. A price read off a STATUS rather than a once-per-turn claim, so asking what an ingredient costs —
-    // which the screen does all the time — never spends the free one.
-    //
-    // NEUTRAL, NOT A BUFF: it is the cauldron's rule, not a blessing. As a buff it was eaten by whatever stops
-    // buffs — the Cartouche's wall turned it into Doubt — and the free ingredient was simply gone that turn.
+    // The first card into the pot each turn costs nothing. A STATUS rather than a once-a-turn claim, so asking what
+    // an ingredient costs — which the screen does all the time — never spends it. Neutral: it is the pot's rule,
+    // and as a buff it was eaten by whatever stops buffs.
     private static StatusData FreeIngredientStatus() =>
         Status(FreeIngredient, "Free Ingredient", StatusPolarity.Neutral,
-            "The next card you put into the cauldron this turn costs no Energy.",
-            passives:
-            [
-                new PassiveModifierData(PassiveModifierPipeline.CardCost, PassiveModifierOperation.AddFlat, -1,
-                    RestrictDamageKind: null, RestrictSourceCardTag: WitchActions.IngredientActionTag),
-            ]);
+            "The next card you put into the pot this turn costs no Energy.",
+            passives: [IngredientDiscount]);
 
-    // ── shared ────────────────────────────────────────────────────────────────────────────────────────────
+    private static StatusData KettleStatus() =>
+        Status(KettleOn, "Kettle On", StatusPolarity.Neutral,
+            "The next this-many cards you put into the pot this turn cost no Energy.",
+            triggers: [On(TriggerEvent.TurnEnded, N<TurnEndedTriggeredEffectContext>.Remove(N<TurnEndedTriggeredEffectContext>.Self, KettleOn))],
+            passives: [IngredientDiscount]);
 
-    private static StatusTriggerData Trigger<TContext>(EffectProgram<TContext> program, string trigger)
-        where TContext : class =>
-        new(trigger, JsonSerializer.SerializeToElement(program, CombatJson.CreateOptions<TContext>()));
+    public static PassiveModifierData IngredientDiscount =>
+        new(PassiveModifierPipeline.CardCost, PassiveModifierOperation.AddFlat, -1,
+            RestrictDamageKind: null, RestrictSourceCardTag: WitchActions.IngredientActionTag);
 
-    private static StatusData Status(
-        string id, string name, StatusPolarity polarity, string description,
-        IReadOnlyList<StatusTriggerData>? triggers = null,
-        IReadOnlyList<PassiveModifierData>? passives = null) => new()
-        {
-            Id = id,
-            NameKey = name,
-            DescriptionKey = description,
-            Polarity = polarity,
-            StackingBehavior = StatusStackingBehavior.MergeWithExistingInstance,
-            UsesStacks = true,
-            Tags = [],
-            PassiveModifiers = passives ?? [],
-            Triggers = triggers ?? [],
-        };
+    // A mark that lives only between its application and the status that hears it.
+    private static StatusData Marker(string id, string name) =>
+        Status(id, name, StatusPolarity.Neutral, "Being dealt with.");
+
+    // Rowan Pin's latch lives here because the pot's entry reads it.
+    public static string RowanPinLatch => RowanLatch;
+
+    // ── the words her cards use (Godot's glossary reads every status's name and description) ──────────────
+
+    public static readonly IReadOnlyList<(string Id, string Name, string Text)> Terms =
+    [
+        ("hw_term_pot", "pot",
+            "Her cauldron. Put a card in instead of playing it (the first each turn is free, then 1 Energy). When it " +
+            "holds three, it boils."),
+        ("hw_term_boils", "boils",
+            "The pot is full: you get a Brew, the ingredients go to your discard pile, every Hex bursts and every " +
+            "Misfortune rolls."),
+        ("hw_term_brew", "Brew",
+            "A card the pot makes: 0 Energy, Retain, Exhaust. Each ingredient adds its family's gift; three of one " +
+            "family make a Strong Brew."),
+        ("hw_term_burst", "bursts",
+            "A Hexed enemy loses HP equal to its Hexed, past Block."),
+        ("hw_term_pluck", "Pluck",
+            "Put a Morsel of the target into your pot: an ingredient of the card's family that vanishes once boiled."),
+        ("hw_term_morsel", "Morsel",
+            "A bit of an enemy in your pot. It counts as its family and vanishes once boiled."),
+        ("hw_term_mend", "Mend",
+            "Heal, but never above the HP you began this fight with."),
+        ("hw_term_places", "places",
+            "The pot has three. A card fills one."),
+        ("hw_term_roll", "roll",
+            "Its Misfortune is thrown: on a hit it is Jinxed and the Misfortune is gone; on a miss it stays."),
+    ];
 }

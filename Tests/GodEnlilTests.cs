@@ -22,15 +22,15 @@ public class GodEnlilTests
     private const string Deed = "paper_cut";              // 1, 6 damage
     private const string Working = "cower_behind_a_desk"; // 1, 5 Block
     private const string Charm = "sanctioned_charm";      // 0, 1 Energy and a card
-    private const string Poultice = "comfrey_poultice";   // 1, heal 3 (7 at half or less)
+    private const string Poultice = "honey_and_onion";    // 1, the Hedge Witch's: Mend 3, cleanse 2, draw 1
 
     private static (RunPlayback Play, InteractiveRunSession Session) Start(
-        string intent, string[] deck, int energy = 3, int strength = 0, int health = 3000)
+        string intent, string[] deck, int energy = 3, int strength = 0, int health = 3000, string? character = null)
     {
         var probe = strength > 0
             ? FightProbe.SoloAgainstHero(Enlil.EnemyId, intent, energy, ("strength", strength))
             : FightProbe.Solo(Enlil.EnemyId, intent, energy);
-        var (play, session, _) = FightProbe.Start(probe, deck, health: health);
+        var (play, session, _) = FightProbe.Start(probe, deck, health: health, character: character);
         return (play, session);
     }
 
@@ -145,7 +145,9 @@ public class GodEnlilTests
     [Fact]
     public void No_wound_closes()
     {
-        var (play, session) = Start("the_command_goes_forth", [.. Many(Poultice, 10), .. Many(Deed, 10)]);
+        // As the Hedge Witch: her Mend heals what this fight took — which the decree refuses.
+        var (play, session) = Start("the_command_goes_forth", [.. Many(Poultice, 10), .. Many(Deed, 10)],
+            character: Converter.Witch.WitchCharacter.Id);
         ToDecree(play, "wound");
         for (var turn = 0; turn < 4 && !play.CombatDriver!.Current!.Hand.Any(c => c.DefinitionId.value == Poultice); turn++)
             play.CombatDriver.EndTurn();

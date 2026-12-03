@@ -4,311 +4,149 @@ using static BnbContent.Converter.Cards.CardAuthoring;
 
 namespace BnbContent.Converter.Witch;
 
-// The Hedge Witch's twenty-five rares (hedge_witch_master.md §13): allowed to bend her own rules — the third
-// night, the roll, the pot, the heal cap — and to define whole runs. Numbers by the approved E7 rules; spread over
-// the acts as the Bureaucrat's are (plan E2): eight in Act I, six in II, six in III, five in IV.
+// Her 25 rares (hedge_witch_master.md v2 §8.2–§8.6), five a family, gated 6/8/7/4 over Acts I–IV. Every one hides a
+// recipe (WitchHiddenRecipes).
 public static partial class WitchCards
 {
-    // ── Fang ──────────────────────────────────────────────────────────────────────────────────────────────
+    private static BnbCard Rare(string id, string name, string type, int cost, string family, string text,
+        CombatNodeModel program, int act, IReadOnlyList<string>? tags = null, bool retain = false) =>
+        Card(id, name, type, cost, family, text, program, "rare", tags, act, retain);
 
-    private static readonly BnbCard WolfAtTheDoor = Witch(
-        "wolf_at_the_door", "Wolf at the Door", DeedTag, 2, WitchActions.Fang,
-        "Retain. Deal 20 damage. Each turn it waits in your hand, it costs 1 less.",
-        Wolf(20), "rare", act: 3) with { RetainInHand = true };
+    public static IReadOnlyList<BnbCard> Rares()
+    {
+        // ── Fang ──────────────────────────────────────────────────────────────────────────────────────────
+        var bird = Rare("bird_in_the_hand", "Bird in the Hand", DeedTag, 1, Fang,
+            "Deal 5 damage twice. Pluck twice.", Seq(Repeat(2, Damage(5)), Pluck(Fang, 2)), act: 1);
+        var intoThePot = Rare("into_the_pot_with_you", "Into the Pot With You", DeedTag, 2, Fang,
+            "Deal 10 damage. If it dies, it goes into the pot: Pluck 3 times.",
+            Seq(Damage(10), If(Killed, Pluck(Fang, 3))), act: 2);
+        var carrion = Rare("carrion_flight", "Carrion Flight", DeedTag, 2, Fang,
+            "Apply 2 Ripe to ALL enemies. Deal 3 damage to random enemies 6 times.",
+            Seq(Apply(WitchKeywords.Ripe, 2, AllEnemies), AtRandom(6, 3)), act: 2);
+        var lastDrop = Rare("last_drop", "Last Drop", DeedTag, 1, Fang,
+            "Deal 7 damage for each Brew in your hand.", Damage(Times(BrewsInHand, 7)), act: 3);
+        var wildHunt = Rare("wild_hunt", "Wild Hunt", DeedTag, 3, Fang,
+            "Deal 5 damage to ALL enemies 3 times. Every hit Plucks.", Hunt(5), act: 4);
 
-    private static readonly BnbCard CarrionFlight = Witch(
-        "carrion_flight", "Carrion Flight", DeedTag, 2, WitchActions.Fang,
-        "Deal 3 damage 6 times. Once the target has fallen, the rest strike a random enemy.", Carrion(6, 3), "rare", act: 2);
+        // ── Hex ───────────────────────────────────────────────────────────────────────────────────────────
+        var lastBreath = Rare("last_breath_hex", "Last-Breath Hex", WorkingTag, 1, Hex,
+            "Apply 6 Hexed. When it dies, ALL enemies gain its Hexed.",
+            Seq(Apply(WitchKeywords.Hexed, 6), Apply(WitchRules.LastBreath, 1)), act: 1);
+        var illWishing = Rare("ill_wishing", "Ill-Wishing", RiteTag, 2, Hex,
+            "At the start of your turn, ALL enemies gain 2 Hexed.", Apply(WitchRules.IllWishing, 2, You), act: 2);
+        var reversed = Rare("name_written_backwards", "Reversed Name", WorkingTag, 1, Hex,
+            "Double its Hexed. Exhaust.", Apply(WitchKeywords.Hexed, Stacks(WitchKeywords.Hexed)), act: 2, tags: [ExhaustTag]);
+        var witchingHour = Rare("call_the_third_night", "Witching Hour", WorkingTag, 2, Hex,
+            "Every Hex bursts twice.", EveryHexBursts(2), act: 3);
+        var rafters = Rare("hex_in_the_rafters", "Hex in the Rafters", RiteTag, 2, Hex,
+            "Whenever a Hex bursts, every other enemy gains 2 Hexed.", Apply(WitchRules.HexInTheRafters, 2, You), act: 3);
 
-    private static readonly BnbCard TeethInTheDark = Witch(
-        "teeth_in_the_dark", "Teeth in the Dark", DeedTag, 1, WitchActions.Fang,
-        "Deal 6 damage, and 4 more for each card in the cauldron.", Damage(PerInPot(6, 4)), "rare");
+        // ── Husk ──────────────────────────────────────────────────────────────────────────────────────────
+        var slow = Rare("slow_and_steady", "Slow and Steady", RiteTag, 1, Husk,
+            "Whenever a card goes into the pot, gain 3 Block.", Apply(WitchRules.SlowAndSteady, 3, You), act: 1);
+        var blackthorn = Rare("blackthorn_winter", "Blackthorn Winter", RiteTag, 2, Husk,
+            "Whenever you're attacked, the attacker takes 3 and gains 2 Hexed.", Apply(WitchRules.BlackthornWinter, 1, You), act: 2);
+        var watched = Rare("a_watched_pot", "A Watched Pot", RiteTag, 2, Husk,
+            "If the pot holds two cards at turn end, your Block doesn't fade.",
+            Apply(WitchRules.AWatchedPot, 1, You), act: 3);
+        var hedge = Rare("under_the_hedge", "Under the Hedge", RiteTag, 2, Husk,
+            "Whenever the pot boils, gain 4 Ward Wax.", Apply(WitchRules.UnderTheHedge, 4, You), act: 3);
+        var safe = Rare("safe_as_houses", "Safe as Houses", WorkingTag, 1, Husk,
+            "Gain 6 Block, +6 per Brew in your hand.", Block(Plus(CombatAmountSpec.FromConst(6), Times(BrewsInHand, 6))), act: 4);
 
-    private static readonly BnbCard Turnskin = Witch(
-        "turnskin", "Turnskin", DeedTag, 1, WitchActions.Fang,
-        "A Husk card in the cauldron turns into an Adder's Nip. Deal 9 damage.", Seq(Turn(1), Damage(9)), "rare", act: 3);
+        // ── Hearth ────────────────────────────────────────────────────────────────────────────────────────
+        var cooks = Rare("too_many_cooks", "Too Many Cooks", WorkingTag, 0, Hearth,
+            "Put 2 cards from your hand into the pot for free. Draw 2.",
+            Seq(IntoPotIfAny(), IntoPotIfAny(), Draw(2)), act: 1);
+        var fryingPan = Rare("out_of_the_frying_pan", "Out of the Frying Pan", WorkingTag, 1, Hearth,
+            "Fill the pot from the top of your draw pile.", FillFromDraw(), act: 1);
+        var keepBoiling = Rare("keep_the_pot_boiling", "Keep the Pot Boiling", RiteTag, 2, Hearth,
+            "Each turn, put the top card of your draw pile into the pot.", Apply(WitchRules.KeepThePotBoiling, 1, You), act: 2);
+        var hair = Rare("hair_of_the_dog", "Hair of the Dog", WorkingTag, 0, Hearth,
+            "The next Brew you play this turn is played twice.", Apply(WitchRules.HairOfTheDog, 1, You), act: 3);
+        var neverWash = Rare("never_wash_the_pot", "Never Wash the Pot", RiteTag, 2, Hearth,
+            "After each boil, one ingredient of your choice stays in the pot.", Apply(WitchRules.NeverWashThePot, 1, You), act: 4);
 
-    private static readonly BnbCard TheHareRunsLast = Witch(
-        "the_hare_runs_last", "Hare's Run", DeedTag, 1, WitchActions.Fang,
-        "Deal 8 damage. If its Hex bursts at the end of its next turn, it takes 8 damage again after the burst.",
-        Seq(Damage(8), Apply(WitchRules.HareRunsLast, 8)), "rare");
+        // ── Fortune ───────────────────────────────────────────────────────────────────────────────────────
+        var rabbit = Rare("rabbits_foot", "Rabbit's Foot", WorkingTag, 0, Fortune,
+            "Retain. Every enemy rolls its Misfortune now.", RollEvery(), act: 1, retain: true);
+        var finders = Rare("finders_keepers", "Finders Keepers", RiteTag, 1, Fortune,
+            "Whenever an enemy becomes Jinxed, Pluck from it.", Apply(WitchRules.FindersKeepers, 1, You), act: 2);
+        var doubleOr = Rare("double_or_nothing", "Double or Nothing", WorkingTag, 1, Fortune,
+            "Double its Misfortune.", Apply(WitchKeywords.Misfortune, Stacks(WitchKeywords.Misfortune)), act: 2);
+        var sevenYears = Rare("seven_years_bad_luck", "Seven Years' Bad Luck", WorkingTag, 2, Fortune,
+            "Apply 30% Misfortune. It keeps its Misfortune even when it lands.",
+            Seq(Apply(WitchKeywords.Misfortune, 30), Apply(WitchRules.SevenYears, 1)), act: 3);
+        var bold = Rare("fortune_favours_the_bold", "Fortune Favours the Bold", RiteTag, 2, Fortune,
+            "Jinxed enemies take double damage from you.", Bold(), act: 4);
 
-    // ── Hex ───────────────────────────────────────────────────────────────────────────────────────────────
+        return
+        [
+            bird, bird.Upgraded("Deal 7 damage twice. Pluck twice.", Seq(Repeat(2, Damage(7)), Pluck(Fang, 2))),
+            intoThePot, intoThePot.Upgraded("Deal 15 damage. If it dies, it goes into the pot: Pluck 3 times.",
+                Seq(Damage(15), If(Killed, Pluck(Fang, 3)))),
+            carrion, carrion.Upgraded("Apply 2 Ripe to ALL enemies. Deal 3 damage to random enemies 8 times.",
+                Seq(Apply(WitchKeywords.Ripe, 2, AllEnemies), AtRandom(8, 3))),
+            lastDrop, lastDrop.Upgraded("Deal 10 damage for each Brew in your hand.", Damage(Times(BrewsInHand, 10))),
+            wildHunt, wildHunt.Upgraded("Deal 7 damage to ALL enemies 3 times. Every hit Plucks.", Hunt(7)),
 
-    private static readonly BnbCard CallTheThirdNight = Witch(
-        "call_the_third_night", "Witching Hour", WorkingTag, 2, WitchActions.Hex,
-        "The target's Hex bursts now: it loses 3 HP for each Hexed. Its Threefold count starts again.",
-        ThirdNightNow(), "rare");
+            lastBreath, lastBreath.Upgraded("Apply 9 Hexed. When it dies, ALL enemies gain its Hexed.",
+                Seq(Apply(WitchKeywords.Hexed, 9), Apply(WitchRules.LastBreath, 1))),
+            illWishing, illWishing.Upgraded("At the start of your turn, ALL enemies gain 3 Hexed.", Apply(WitchRules.IllWishing, 3, You)),
+            reversed, reversed.Upgraded("Retain. Double its Hexed. Exhaust.", retainInHand: true),
+            witchingHour, witchingHour.Upgraded("Retain. Every Hex bursts twice.", retainInHand: true),
+            rafters, rafters.Upgraded("Whenever a Hex bursts, every other enemy gains 3 Hexed.", Apply(WitchRules.HexInTheRafters, 3, You)),
 
-    private static readonly BnbCard NameWrittenBackwards = Witch(
-        "name_written_backwards", "Reversed Name", WorkingTag, 1, WitchActions.Hex,
-        "Double the target's Hexed. Its Threefold count starts again.", Backwards(0), "rare", act: 2);
+            slow, slow.Upgraded("Whenever a card goes into the pot, gain 4 Block.", Apply(WitchRules.SlowAndSteady, 4, You)),
+            blackthorn, blackthorn.Upgraded("Whenever you're attacked, the attacker takes 4 and gains 3 Hexed.",
+                Apply(WitchRules.BlackthornWinterPlus, 1, You)),
+            watched, watched.Upgraded("Retain. If the pot holds two cards at turn end, your Block doesn't fade.",
+                retainInHand: true),
+            hedge, hedge.Upgraded("Whenever the pot boils, gain 6 Ward Wax.", Apply(WitchRules.UnderTheHedge, 6, You)),
+            safe, safe.Upgraded("Gain 9 Block, +8 per Brew in your hand.", Block(Plus(CombatAmountSpec.FromConst(9), Times(BrewsInHand, 8)))),
 
-    private static readonly BnbCard HexInTheRafters = Witch(
-        "hex_in_the_rafters", "Hex in the Rafters", RiteTag, 2, WitchActions.Hex,
-        "The first Hex burst each enemy turn gives every other enemy 3 Hexed.",
-        Apply(WitchRules.HexInTheRafters, 3, You), "rare", act: 4);
+            cooks, cooks.Upgraded("Put 2 cards from your hand into the pot for free. Draw 3.",
+                Seq(IntoPotIfAny(), IntoPotIfAny(), Draw(3))),
+            fryingPan, fryingPan.Upgraded("Fill the pot from the top of your draw pile. Draw 1.", Seq(FillFromDraw(), Draw(1))),
+            keepBoiling, keepBoiling.Upgraded("Each turn, put the top card of your draw pile into the pot. Draw 1.",
+                Apply(WitchRules.KeepThePotBoilingPlus, 1, You)),
+            hair, hair.Upgraded("Retain. The next Brew you play this turn is played twice.", retainInHand: true),
+            neverWash, neverWash.Upgraded("After each boil, one ingredient of your choice stays in the pot. Draw 1 when it does.",
+                Apply(WitchRules.NeverWashThePotPlus, 1, You)),
 
-    private static readonly BnbCard LastBreathHex = Witch(
-        "last_breath_hex", "Last-Breath Hex", WorkingTag, 1, WitchActions.Hex,
-        "Apply 6 Hexed. When the target dies, every other enemy takes on half its Hexed, rounded up, and its Threefold count.",
-        Seq(Apply(WitchKeywords.Hexed, 6), Apply(WitchRules.LastBreathHex, 1)), "rare", act: 2);
-
-    private static readonly BnbCard BaneRoot = Witch(
-        "bane_root", "Bane-Root", RiteTag, 1, WitchActions.Hex,
-        "After a Hex bursts, that enemy gains 2 Hexed.", Apply(WitchRules.BaneRoot, 2, You), "rare", act: 3);
-
-    // ── Husk ──────────────────────────────────────────────────────────────────────────────────────────────
-
-    private static readonly BnbCard ShutTheLid = Witch(
-        "shut_the_lid", "Shut the Lid", WorkingTag, 1, WitchActions.Husk,
-        "Gain 8 Block. Until your next turn the cauldron shelters you however full it is, and nothing goes in or out.",
-        Seq(Block(8), Apply(WitchRules.ShutTheLid, 1, You)), "rare", act: 2);
-
-    private static readonly BnbCard ScarBark = Witch(
-        "scar_bark", "Scar-Bark", WorkingTag, 1, WitchActions.Husk,
-        "Gain 5 Block, and 1 more for each HP attacks took from you last enemy turn (at most 15 more).",
-        Block(Scarred(5, 15)), "rare");
-
-    private static readonly BnbCard FullPot = Witch(
-        "full_pot", "Full Pot", WorkingTag, 1, WitchActions.Husk,
-        "Gain 4 Block, and 3 more for each card in the cauldron. If it is Ready, gain 6 more.",
-        Block(Plus(PerInPot(4, 3), Times(PotReady, 6))), "rare");
-
-    private static readonly BnbCard WinterBark = Witch(
-        "winter_bark", "Winter Bark", WorkingTag, 2, WitchActions.Husk,
-        "Gain 16 Block. After the enemy turn, up to 6 of your unused Block becomes Ward Wax.",
-        Seq(Block(16), Apply(WitchRules.WinterBark, 6, You)), "rare", act: 3);
-
-    private static readonly BnbCard Ironwood = Witch(
-        "ironwood", "Ironwood", RiteTag, 2, WitchActions.Husk,
-        "The first time each turn an attack gets through your Block, gain 4 Ward Wax.",
-        Apply(WitchRules.Ironwood, 4, You), "rare", act: 4);
-
-    // ── Hearth ────────────────────────────────────────────────────────────────────────────────────────────
-
-    private static readonly BnbCard GrannysPhysic = Witch(
-        "grannys_physic", "Granny's Physic", WorkingTag, 2, WitchActions.Hearth,
-        "Remove every negative Status from yourself. Heal 3 HP lost this combat, and 2 more for each stack removed " +
-        "(at most 10 more). Exhaust.", Physic(), "rare", tags: [ExhaustTag]);
-
-    private static readonly BnbCard StoneSoup = Witch(
-        "stone_soup", "Stone Soup", WorkingTag, 0, WitchActions.Hearth,
-        "Name a family: the first Junk card in your hand becomes a Soup Stone of it and goes into the cauldron. Draw 1 card.",
-        Seq(Soup(), Draw(1)), "rare", act: 3);
-
-    private static readonly BnbCard KeepTheDrippings = Witch(
-        "keep_the_drippings", "Drippings", RiteTag, 1, WitchActions.Hearth,
-        "Hearth healing that the combat-heal cap would waste becomes Ward Wax instead.",
-        Apply(WitchRules.KeepTheDrippings, 1, You), "rare", act: 4);
-
-    private static readonly BnbCard NeverWashThePot = Witch(
-        "never_wash_the_pot", "Seasoned Pot", RiteTag, 2, WitchActions.Hearth,
-        "After each Brew, keep one of its ingredients in the cauldron.",
-        Apply(WitchRules.NeverWashThePot, 1, You), "rare", act: 4);
-
-    private static readonly BnbCard ForWhatAilsYou = Witch(
-        "for_what_ails_you", "For What Ails You", WorkingTag, 1, WitchActions.Hearth,
-        "Choose one: heal 4 HP lost this combat; remove 2 stacks of negative Statuses from yourself; draw 2 cards; " +
-        "or your next card into the cauldron is free.", Ails(1), "rare", act: 2);
-
-    // ── Fortune ───────────────────────────────────────────────────────────────────────────────────────────
-
-    private static readonly BnbCard LoadedKnucklebones = Witch(
-        "loaded_knucklebones", "Loaded Bones", WorkingTag, 1, WitchActions.Fortune,
-        "Apply 3 Misfortune. Its next roll is rolled twice; either may land.",
-        Seq(Apply(WitchKeywords.Misfortune, 3), Apply(WitchRules.Loaded, 1)), "rare");
-
-    private static readonly BnbCard SevenYearsBadLuck = Witch(
-        "seven_years_bad_luck", "Seven Years", WorkingTag, 2, WitchActions.Fortune,
-        "Apply 8 Misfortune. Until it lands, every roll the target wins leaves half the Misfortune behind.",
-        Seq(Apply(WitchKeywords.Misfortune, 8), Apply(WitchRules.SevenYears, 1)), "rare", act: 2);
-
-    private static readonly BnbCard NinthLife = Witch(
-        "ninth_life", "Ninth Life", RiteTag, 1, WitchActions.Fortune,
-        "After the first Misfortune that lands this combat, that enemy is left 4 Misfortune.",
-        Apply(WitchRules.NinthLife, 4, You), "rare", act: 3);
-
-    private static readonly BnbCard BorrowedLuck = Witch(
-        "borrowed_luck", "Borrowed Luck", WorkingTag, 1, WitchActions.Fortune,
-        "Remove all Misfortune from an enemy. Gain 2 Block for each, and draw 1 card for every 4.", Borrow(2), "rare");
-
-    private static readonly BnbCard TheBlackCatSatDown = Witch(
-        "the_black_cat_sat_down", "Crossed Path", WorkingTag, 2, WitchActions.Fortune,
-        "The target's next action fails. Lose 4 HP. Shuffle 2 Mirror Shards into your draw pile. Exhaust.",
-        SatDown(), "rare", tags: [ExhaustTag], act: 4);
-
-    public static IReadOnlyList<BnbCard> Rares() =>
-    [
-        WolfAtTheDoor, WolfAtTheDoor.Upgraded("Retain. Deal 30 damage. Each turn it waits in your hand, it costs 1 less.", Wolf(30)),
-        CarrionFlight, CarrionFlight.Upgraded(
-            "Deal 3 damage 8 times. Once the target has fallen, the rest strike a random enemy.", Carrion(8, 3)),
-        TeethInTheDark, TeethInTheDark.Upgraded("Deal 8 damage, and 5 more for each card in the cauldron.",
-            Damage(PerInPot(8, 5))),
-        Turnskin, Turnskin.Upgraded("Every Husk card in the cauldron turns into an Adder's Nip. Deal 12 damage.",
-            Seq(Turn(null), Damage(12))),
-        TheHareRunsLast, TheHareRunsLast.Upgraded(
-            "Deal 12 damage. If its Hex bursts at the end of its next turn, it takes 12 damage again after the burst.",
-            Seq(Damage(12), Apply(WitchRules.HareRunsLast, 12))),
-
-        CallTheThirdNight, CallTheThirdNight.Upgraded(
-            "The target's Hex bursts now: it loses 3 HP for each Hexed. Its Threefold count starts again.", cost: 1),
-        NameWrittenBackwards, NameWrittenBackwards.Upgraded(
-            "Double the target's Hexed, then apply 3 more. Its Threefold count starts again.", Backwards(3)),
-        HexInTheRafters, HexInTheRafters.Upgraded(
-            "The first Hex burst each enemy turn gives every other enemy 3 Hexed.", cost: 1),
-        LastBreathHex, LastBreathHex.Upgraded(
-            "Apply 9 Hexed. When the target dies, every other enemy takes on half its Hexed, rounded up, and its Threefold count.",
-            Seq(Apply(WitchKeywords.Hexed, 9), Apply(WitchRules.LastBreathHex, 1))),
-        BaneRoot, BaneRoot.Upgraded("After a Hex bursts, that enemy gains 2 Hexed.", cost: 0),
-
-        ShutTheLid, ShutTheLid.Upgraded(
-            "Gain 10 Block and 3 Ward Wax. Until your next turn the cauldron shelters you however full it is, and nothing goes in or out.",
-            Seq(Block(10), Apply(Cards.Keywords.WardWax, 3, You), Apply(WitchRules.ShutTheLid, 1, You))),
-        ScarBark, ScarBark.Upgraded(
-            "Gain 8 Block, and 1 more for each HP attacks took from you last enemy turn (at most 25 more).",
-            Block(Scarred(8, 25))),
-        FullPot, FullPot.Upgraded("Gain 6 Block, and 4 more for each card in the cauldron. If it is Ready, gain 8 more.",
-            Block(Plus(PerInPot(6, 4), Times(PotReady, 8)))),
-        WinterBark, WinterBark.Upgraded("Gain 22 Block. After the enemy turn, up to 9 of your unused Block becomes Ward Wax.",
-            Seq(Block(22), Apply(WitchRules.WinterBark, 9, You))),
-        Ironwood, Ironwood.Upgraded("The first time each turn an attack gets through your Block, gain 4 Ward Wax.", cost: 1),
-
-        GrannysPhysic, GrannysPhysic.Upgraded(
-            "Remove every negative Status from yourself. Heal 3 HP lost this combat, and 2 more for each stack removed " +
-            "(at most 10 more). Exhaust.", cost: 1),
-        StoneSoup, StoneSoup.Upgraded(
-            "Name a family: the first Junk card in your hand becomes a Soup Stone of it and goes into the cauldron. Draw 2 cards.",
-            Seq(Soup(), Draw(2))),
-        KeepTheDrippings, KeepTheDrippings.Upgraded(
-            "Hearth healing that the combat-heal cap would waste becomes Ward Wax instead.", cost: 0),
-        NeverWashThePot, NeverWashThePot.Upgraded("After each Brew, keep one of its ingredients in the cauldron.", cost: 1),
-        ForWhatAilsYou, ForWhatAilsYou.Upgraded(
-            "Choose two: heal 4 HP lost this combat; remove 2 stacks of negative Statuses from yourself; draw 2 cards; " +
-            "or your next card into the cauldron is free.", Ails(2)),
-
-        LoadedKnucklebones, LoadedKnucklebones.Upgraded("Apply 6 Misfortune. Its next roll is rolled twice; either may land.",
-            Seq(Apply(WitchKeywords.Misfortune, 6), Apply(WitchRules.Loaded, 1))),
-        SevenYearsBadLuck, SevenYearsBadLuck.Upgraded(
-            "Apply 12 Misfortune. Until it lands, every roll the target wins leaves half the Misfortune behind.",
-            Seq(Apply(WitchKeywords.Misfortune, 12), Apply(WitchRules.SevenYears, 1))),
-        NinthLife, NinthLife.Upgraded("After the first Misfortune that lands this combat, that enemy is left 4 Misfortune.", cost: 0),
-        BorrowedLuck, BorrowedLuck.Upgraded(
-            "Remove all Misfortune from an enemy. Gain 3 Block for each, and draw 1 card for every 4.", Borrow(3)),
-        TheBlackCatSatDown, TheBlackCatSatDown.Upgraded(
-            "The target's next action fails. Lose 4 HP. Shuffle 2 Mirror Shards into your draw pile. Exhaust.", cost: 1),
-    ];
-
-    // ── Soup Stones: what Stone Soup makes of a Junk card — an ingredient of the family she named ─────────
-
-    public static string SoupStoneId(string family) => "soup_stone_" + family["fam_".Length..];
-
-    private static BnbCard SoupStone(string family, string familyName) => new(
-        SoupStoneId(family), $"Soup Stone ({familyName})", JunkTag, 0,
-        $"Unplayable. In the cauldron, it is {familyName}.", Seq(),
-        Rarity: "junk", Tags: [UnplayableTag, family, CharacterTag]);
-
-    // A property, not a field: the cards above are built during type initialisation and read it first.
-    private static (string Family, string Name)[] FamilyNames =>
-    [
-        (WitchActions.Fang, "Fang"), (WitchActions.Hex, "Hex"), (WitchActions.Husk, "Husk"),
-        (WitchActions.Hearth, "Hearth"), (WitchActions.Fortune, "Fortune"),
-    ];
-
-    public static IReadOnlyList<BnbCard> SoupStones() => [.. FamilyNames.Select(f => SoupStone(f.Family, f.Name))];
+            rabbit, rabbit.Upgraded("Retain. Every enemy rolls its Misfortune now. Draw 1.", Seq(RollEvery(), Draw(1))),
+            finders, finders.Upgraded("Whenever an enemy becomes Jinxed, Pluck from it and draw 1.", Apply(WitchRules.FindersKeepersPlus, 1, You)),
+            doubleOr, doubleOr.Upgraded("Retain. Double its Misfortune.", retainInHand: true),
+            sevenYears, sevenYears.Upgraded("Apply 45% Misfortune. It keeps its Misfortune even when it lands.",
+                Seq(Apply(WitchKeywords.Misfortune, 45), Apply(WitchRules.SevenYears, 1))),
+            bold, bold.Upgraded("Jinxed enemies take double damage from you. Apply 20% Misfortune to ALL enemies.",
+                Seq(Bold(), Apply(WitchKeywords.Misfortune, 20, AllEnemies))),
+        ];
+    }
 
     // ── shapes ────────────────────────────────────────────────────────────────────────────────────────────
 
-    // The wolf's price falls while it waits (WitchRules' Habits feed the discount); played, the waiting is over.
-    private static CombatNodeModel Wolf(int damage) =>
-        Seq(Damage(damage), new CombatNodeModel("removeStatus", You, StatusId: WitchRules.WolfWaits));
+    // Three rounds over every enemy, each hit plucking a Fang Morsel.
+    private static CombatNodeModel Hunt(int damage) =>
+        Repeat(3, new CombatNodeModel("forEachTarget", AllEnemies,
+            Children: [Seq(Damage(damage, "iterationTarget"), Pluck(Fang))]));
 
-    // Each strike asks whether the target still stands; once it has fallen, a random enemy takes the rest.
-    private static CombatNodeModel Carrion(int hits, int damage) =>
-        Repeat(hits, If(new CombatConditionSpec("isAlive", Target),
-            Damage(damage),
-            CombatNodeModel.RandomTargets(AllEnemies, CombatAmountSpec.FromConst(1), Damage(damage, "iterationTarget"))));
+    // The pot filled from the draw pile: as many cards as it has places free.
+    private static CombatNodeModel FillFromDraw() =>
+        CombatNodeModel.Repeat(
+            CombatAmountSpec.Binary("max", CombatAmountSpec.FromConst(0),
+                CombatAmountSpec.Binary("sub", PotCapacity, CardsInZone(CardZone.SetAsidePile))),
+            new CombatNodeModel("moveCardToZone", You, Card: new CombatCardSpec("inZone", CardZone.DrawPile, Index: 0),
+                ToZone: CardZone.SetAsidePile));
 
-    private static CombatAmountSpec PerInPot(int baseAmount, int per) =>
-        Plus(CombatAmountSpec.FromConst(baseAmount), Times(CardsInZone(CardZone.SetAsidePile), per));
+    // Three places; four with False-Bottom Pot; two with Cracked Cauldron.
+    private static CombatAmountSpec PotCapacity =>
+        CombatAmountSpec.Binary("sub",
+            Plus(CombatAmountSpec.FromConst(WitchPot.Places), Once(Stacks(WitchRelics.FalseBottomPot, You))),
+            Once(Stacks(WitchRelics.CrackedCauldron, You)));
 
-    // 1 when the pot is Ready — three in it — and 0 otherwise.
-    private static CombatAmountSpec PotReady =>
-        Once(CombatAmountSpec.Binary("max", CombatAmountSpec.FromConst(0),
-            CombatAmountSpec.Binary("sub", CardsInZone(CardZone.SetAsidePile), CombatAmountSpec.FromConst(WitchActions.Slots - 1))));
-
-    // A Husk card in the pot becomes an Adder's Nip — the first one, or every one (null).
-    private static CombatNodeModel Turn(int? first) =>
-        CombatNodeModel.ForEachCard(You, CardZone.SetAsidePile,
-            new CombatNodeModel("transformCard", You, Card: new CombatCardSpec("iterated"), ToDefinition: "adders_nip"),
-            tag: WitchActions.Husk, takeFirst: first);
-
-    // The third night, called: the burst's own HP loss, and the count starts again.
-    private static CombatNodeModel ThirdNightNow() =>
-        Seq(
-            new CombatNodeModel("dealDamage", Target,
-                Times(Stacks(WitchKeywords.Hexed), WitchKeywords.ThreefoldMultiplier),
-                IgnoresBlock: true, DamageKind: DamageKind.DamageOverTime),
-            ResetCount());
-
-    private static CombatNodeModel ResetCount() =>
-        new("setCombatantCounter", Target, CombatAmountSpec.FromConst(0),
-            CounterId: WitchKeywords.ThreefoldStep.value, Relative: false);
-
-    private static CombatNodeModel Backwards(int more) =>
-        Seq(Apply(WitchKeywords.Hexed, Plus(Stacks(WitchKeywords.Hexed), CombatAmountSpec.FromConst(more))), ResetCount());
-
-    private static CombatAmountSpec Scarred(int baseAmount, int ceiling) =>
-        Plus(CombatAmountSpec.FromConst(baseAmount),
-            AtMost(CombatAmountSpec.Counter(You, Cards.Keywords.StruckLastRoundCounter.value), ceiling));
-
-    private static CounterId Treated => new("grannys_physic_treated");
-
-    private static CombatNodeModel Physic() =>
-        Seq(
-            new CombatNodeModel("setCombatantCounter", You,
-                new CombatAmountSpec("stacksByPolarity", SelectorKey: You, Polarity: StatusPolarity.Debuff),
-                CounterId: Treated.value, Relative: false),
-            new CombatNodeModel("cleanse", You, Polarity: StatusPolarity.Debuff),
-            Heal(Plus(CombatAmountSpec.FromConst(3), AtMost(Times(CombatAmountSpec.Counter(You, Treated.value), 2), 10))));
-
-    // Name a family; the first Junk in hand becomes that family's Soup Stone, and into the pot it goes.
-    private static CombatNodeModel Soup() =>
-        CombatNodeModel.ChooseOptions(1,
-            [.. FamilyNames.Select(f => f.Name)],
-            [.. FamilyNames.Select(f => CombatNodeModel.ForEachCard(You, CardZone.Hand,
-                Seq(
-                    new CombatNodeModel("transformCard", You, Card: new CombatCardSpec("iterated"),
-                        ToDefinition: SoupStoneId(f.Family)),
-                    new CombatNodeModel("moveCardToZone", You, Card: new CombatCardSpec("iterated"),
-                        ToZone: CardZone.SetAsidePile)),
-                tag: JunkTag, takeFirst: 1))],
-            "name a family");
-
-    private static CombatNodeModel Ails(int picks) =>
-        CombatNodeModel.ChooseOptions(picks,
-            ["heal 4 HP lost this combat", "remove 2 stacks of negative Statuses", "draw 2 cards",
-             "your next card into the cauldron is free"],
-            [Heal(4), Cleanse(2), Draw(2), FreeIngredient()],
-            picks == 1 ? "choose one" : "choose two");
-
-    private static CounterId Borrowed => new("borrowed_luck_taken");
-
-    private static CombatNodeModel Borrow(int blockEach) =>
-        Seq(
-            new CombatNodeModel("setCombatantCounter", You, Stacks(WitchKeywords.Misfortune),
-                CounterId: Borrowed.value, Relative: false),
-            new CombatNodeModel("removeStatus", Target, StatusId: WitchKeywords.Misfortune),
-            Block(Times(CombatAmountSpec.Counter(You, Borrowed.value), blockEach)),
-            new CombatNodeModel("drawCards", You,
-                CombatAmountSpec.Binary("div", CombatAmountSpec.Counter(You, Borrowed.value), CombatAmountSpec.FromConst(4))));
-
-    // The cat sits: a roll that cannot fail (it needs a Misfortune to be rolled at all), and what it costs her.
-    private static CombatNodeModel SatDown() =>
-        Seq(
-            Apply(WitchRules.BlackCatSatDown, 1),
-            Apply(WitchKeywords.Misfortune, 1),
-            new CombatNodeModel("dealDamage", You, CombatAmountSpec.FromConst(4),
-                IgnoresBlock: true, DamageKind: DamageKind.DamageOverTime),
-            AddJunk(MirrorShardId, CardZone.DrawPile, 2));
+    // The rite, and every enemy already Jinxed made Unlucky at once.
+    private static CombatNodeModel Bold() =>
+        Seq(Apply(WitchRules.FortuneFavours, 1, You),
+            OnEveryEnemyWith(WitchKeywords.Jinxed, Apply(WitchKeywords.Unlucky, 1, "iterationTarget")));
 }

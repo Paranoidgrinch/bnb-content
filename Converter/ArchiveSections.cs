@@ -51,7 +51,7 @@ public static class ArchiveSections
                 return Apprentice;
             if (lieutenant.Contains(key))
                 return Lieutenant;
-            if (key is Witch.WitchActions.AddIngredient or Witch.WitchActions.Brew
+            if (key is Witch.WitchActions.AddIngredient
                 || global::BnbContent.Converter.Apprentice.ApprenticeWand.Actions.Contains(key))
                 return Actions;
             if (character.Contains(key) || bnb.GetValueOrDefault(key)?.Rarity == "starter")

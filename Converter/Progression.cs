@@ -89,7 +89,42 @@ public static class Progression
         Pay,
         LevelCosts);
 
-    public static IReadOnlyList<Definition> All => [Lieutenant, .. Archived.WithZauberlehrling(() => new[] { Apprentice })];
+    private static string[] Ids(string ids) => ids.Split([' ', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
+
+    // The Hedge Witch v2 (hedge_witch_master.md v2 §11), the same shape: 30 of her 80 cards to start (12 Common, 12
+    // Uncommon, the 6 Rares of Act I) and 9 of her 18 relics; the boosters deepen one family's axis at a time — Teeth,
+    // Curses, Shelter, Kitchen, Luck — twice, then cross them. The other 9 relics ride in the boosters of their axis.
+    public static Definition Witch { get; } = new(
+        Converter.Witch.WitchCharacter.Id,
+        Ids("""
+            two_teeth bramble_switch crows_peck evil_eye old_grudge birch_bark_wrap thorn_hedge shed_skin
+            feed_a_cold put_the_kettle_on black_cat spilled_salt
+            murder_of_crows briar_sweep kill_two_birds muttered_name take_down_a_peg full_pot hedgehog_curl winter_bark
+            honey_and_onion pass_the_jug one_for_sorrow under_the_ladder
+            bird_in_the_hand last_breath_hex slow_and_steady too_many_cooks out_of_the_frying_pan rabbits_foot
+            """),
+        Ids("rowan_pin three_knot_cord stock_bone greasy_ladle crows_toe bone_strainer cracked_cauldron yesterdays_jar mandrake_root"),
+        [
+            new(2, "Teeth I", Ids("early_bird ripe_for_picking bite_the_hand strike_while_its_hot"), []),
+            new(3, "Curses I", Ids("lock_of_hair third_knock thrice_spoken_name knotted_cord"), Ids("hag_stone")),
+            new(4, "Shelter I", Ids("snail_shell horn_spoon scar_bark witch_bottle"), Ids("iron_trivet")),
+            new(5, "Kitchen I", Ids("taste_the_broth waste_not stir_the_pot leftovers"), Ids("apothecarys_scale")),
+            new(6, "Luck I", Ids("knock_on_wood many_a_slip seven_magpies bad_penny"), Ids("found_button")),
+            new(7, "Teeth II", Ids("wolf_at_the_door into_the_pot_with_you carrion_flight last_drop"), Ids("blood_pudding")),
+            new(8, "Curses II", Ids("nail_in_the_doorpost dead_mans_hex bottle_tree ill_wishing"), Ids("passing_bell")),
+            new(9, "Shelter II", Ids("ironwood blackthorn_winter a_watched_pot under_the_hedge"), []),
+            new(10, "Kitchen II", Ids("for_what_ails_you stone_soup tell_the_bees keep_the_pot_boiling hair_of_the_dog"),
+                Ids("false_bottom_pot")),
+            new(11, "Luck II", Ids("third_time_lucky horseshoe_over_the_door broken_mirror finders_keepers double_or_nothing"),
+                Ids("black_cats_collar")),
+            new(12, "Crossings", Ids("name_written_backwards call_the_third_night hex_in_the_rafters seven_years_bad_luck"),
+                Ids("grandams_ember")),
+            new(13, "The final folder", Ids("wild_hunt safe_as_houses never_wash_the_pot fortune_favours_the_bold"), []),
+        ],
+        Pay,
+        LevelCosts);
+
+    public static IReadOnlyList<Definition> All => [Lieutenant, .. Archived.WithZauberlehrling(() => new[] { Apprentice }), Witch];
 
     public static IEnumerable<KeyValuePair<string, string>> Extra() =>
         All.Select(d => new KeyValuePair<string, string>(ExtraPrefix + d.Character, JsonSerializer.Serialize(d)));

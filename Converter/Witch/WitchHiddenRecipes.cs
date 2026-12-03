@@ -1,185 +1,119 @@
-using RogueDeck.Core.Combat;
 using RogueDeck.Scenario.Authoring;
+using static BnbContent.Converter.Cards.CardAuthoring;
+using static BnbContent.Converter.Witch.WitchCards;
 
 namespace BnbContent.Converter.Witch;
 
-// THE HIDDEN RECIPES (hedge_witch_master.md §9): three exact cards — whatever their upgrade, in any order — make a
-// brew of their own that REPLACES the ordinary one. The pot knows a card by its own ingredient tag (WitchCards.
-// Ingredient), so "Adder's Nip + Nettle Tea + Mugwort Poultice" is three counts. Which recipe was brewed is written
-// on her (`hidden_recipe_brewed`, its number) for the frontend's Recipe Book: discovery is the player's knowledge,
-// kept in the profile, never in the run. Numbers are drafts (§23): a recipe is about what its three cards and a
-// Brew would be, bent towards its theme.
+// EVERY RARE HIDES A RECIPE (hedge_witch_master.md v2 §9): the Rare in the pot with its two partner families (the
+// other two places) makes this instead of the ordinary Brew. Upgrades do not matter. Not with Cracked Cauldron's
+// two places or with Hag Stone. The Recipe Book shows the clue until it is made once.
 public static class WitchHiddenRecipes
 {
-    public static CounterId Brewed => new("hidden_recipe_brewed");
+    public sealed record HiddenRecipe(
+        int Number, string Id, string Name, string RareId, string RareFamily, string PartnerA, string PartnerB,
+        string Text, CombatNodeModel Program, string Clue);
 
-    public const string Dregs = "dregs";
+    private static HiddenRecipe R(int n, string rareId, string rareFamily, string a, string b, string name,
+        string text, CombatNodeModel program, string clue) =>
+        new(n, "recipe_" + Snake(name), name, rareId, rareFamily, a, b, text, program, clue);
 
-    public sealed record HiddenRecipe(int Number, string Name, IReadOnlyList<string> Ingredients, string Text,
-        Func<IEffectNode<CardPlayContext>> Effect);
+    private static string Snake(string name) =>
+        new string([.. name.ToLowerInvariant().Select(c => char.IsLetter(c) ? c : '_')]).Replace("__", "_").Trim('_');
 
-    private static ICombatantTargetSelector You => CombatantTargetSelectors.Source;
-    private static ICombatantTargetSelector Target => CombatantTargetSelectors.EventTarget;
-    private static ICombatExpression<CardPlayContext, int> Const(int value) => new ConstantExpression<CardPlayContext>(value);
-
-    public static IReadOnlyList<HiddenRecipe> All { get; } =
+    public static readonly IReadOnlyList<HiddenRecipe> All =
     [
-        new(1, "Snakebite Remedy", ["adders_nip", "nettle_tea", "mugwort_poultice"],
-            "Heal 6 HP lost this combat, remove 2 stacks of negative Statuses from yourself and gain 8 Block.",
-            () => Seq(Heal(6), Cleanse(2), Block(8))),
-        new(2, "Everpot", ["taste_the_broth", "put_the_kettle_on", "never_wash_the_pot"],
-            "Gain 8 Block. Keep one ingredient in the cauldron. Your next card into the cauldron is free.",
-            () => Seq(Block(8), WitchActions.PickOneToKeep(), Status(WitchKeywords.FreeIngredient, 1, You))),
-        new(3, "Thirteen Years", ["broken_mirror", "black_cat", "spilled_salt"],
-            "Apply 13 Misfortune. If its roll fails, 6 Misfortune stays for its next action.",
-            () => Seq(Status(WitchKeywords.Misfortune, 13, Target), Status(WitchRules.BadPenny, 6, Target))),
-        new(4, "Knock Three Times", ["third_knock", "third_bell", "crooked_finger"],
-            "Apply 9 Hexed. Its Threefold count moves on by 1.",
-            () => Seq(Status(WitchKeywords.Hexed, 9, Target), Step(1))),
-        new(5, "The Night Answers", ["third_knock", "thrice_spoken_name", "call_the_third_night"],
-            "Apply 6 Hexed. Then its Hex bursts now, and its Threefold count starts again.",
-            () => Seq(Status(WitchKeywords.Hexed, 6, Target), BurstNow())),
-        new(6, "Grandam's Cure", ["honey_and_onion", "bitter_tea", "hot_broth"],
-            "Heal 6 HP lost this combat, draw 2 cards and remove 2 stacks of negative Statuses from yourself.",
-            () => Seq(Heal(6), new DrawCardsNode<CardPlayContext>(You, Const(2)), Cleanse(2))),
-        new(7, "Bone-Mender", ["set_the_bone", "slough_off", "midwifes_hands"],
-            "Heal 10 HP lost this combat, remove every negative Status from yourself and gain 5 Ward Wax.",
-            () => Seq(Heal(10), new RemoveStatusesByPolarityNode<CardPlayContext>(You, StatusPolarity.Debuff),
-                Status(Cards.Keywords.WardWax, 5, You))),
-        new(8, "Biting Hedge", ["thorn_hedge", "hawthorn_wall", "hedge_thing"],
-            "Gain 15 Block. Every enemy attack on you this turn costs the attacker 4 damage.",
-            () => Seq(Block(15), Status(WitchRules.HedgehogCurl, 4, You))),
-        new(9, "Lid Down", ["pot_lid", "clamp_the_lid", "shut_the_lid"],
-            "Gain 12 Block. Until your next turn the cauldron shelters you however full it is, and nothing goes in or out.",
-            () => Seq(Block(12), Status(WitchRules.ShutTheLid, 1, You))),
-        new(10, "Adder's Kiss", ["adders_nip", "adder_in_the_sleeve", "two_teeth"],
-            "Deal 5 damage three times, then 12.",
-            () => Seq(Damage(5), Damage(5), Damage(5), Damage(12))),
-        new(11, "Crow Breakfast", ["crows_peck", "murder_of_crows", "familiars_supper"],
-            "Deal 3 damage to a random enemy 6 times. If an enemy falls, gain 1 Energy and your next card into the " +
-            "cauldron is free.", CrowBreakfast),
-        new(12, "Tell the Magpies", ["magpies_luck", "seven_magpies", "tell_the_bees"],
-            "Apply 5 Misfortune to ALL enemies. Each whose action it makes fail lets you draw 1 more card next turn.",
-            () => Seq(Status(WitchKeywords.Misfortune, 5, CombatantTargetSelectors.AllEnemiesOfSource),
-                Status(WitchRules.MagpiesLuck, 1, CombatantTargetSelectors.AllEnemiesOfSource))),
-        new(13, "Nine Lives", ["black_cat", "ninth_life", "the_black_cat_sat_down"],
-            "The target's next action fails. After it does, the target is left 6 Misfortune.",
-            () => Seq(Status(WitchRules.BlackCatSatDown, 1, Target), Status(WitchKeywords.Misfortune, 1, Target),
-                Status(WitchRules.NineLivesLeft, 6, Target))),
-        new(14, "Against the Evil Eye", ["evil_eye", "knock_on_wood", "horseshoe_over_the_door"],
-            "Remove every negative Status from yourself. Apply 4 Misfortune, and 2 more for each stack removed.",
-            EvilEye),
-        new(15, "Sour Supper", ["sour_the_milk", "honey_and_onion", "proper_supper"],
-            "Heal 5 HP lost this combat. Apply 8 Hexed.",
-            () => Seq(Heal(5), Status(WitchKeywords.Hexed, 8, Target))),
-        new(16, "Hedge Physic", ["nettle_tea", "comfrey_poultice", "honey_and_onion"],
-            "Heal 12 HP lost this combat. Remove 3 stacks of negative Statuses from yourself.",
-            () => Seq(Heal(12), Cleanse(3))),
-        new(17, "Winter Coat", ["oakskin", "winter_bark", "birch_bark_wrap"],
-            "Gain 20 Block. After the enemy turn, up to 10 of your unused Block becomes Ward Wax.",
-            () => Seq(Block(20), Status(WitchRules.WinterBark, 10, You))),
-        new(18, "Slow as Stone", ["snail_shell", "snails_patience", "horn_spoon"],
-            "Gain 10 Block and 6 Ward Wax. Gain 8 Block next turn.",
-            () => Seq(Block(10), Status(Cards.Keywords.WardWax, 6, You), Status(Cards.Keywords.PromisedBlock, 8, You))),
-        new(19, "Grave Hex", ["old_grudge", "last_breath_hex", "bane_root"],
-            "Apply 10 Hexed. When the target dies, every other enemy takes on half its Hexed, rounded up, and its Threefold count.",
-            () => Seq(Status(WitchKeywords.Hexed, 10, Target), Status(WitchRules.LastBreathHex, 1, Target))),
-        new(20, "Beggar's Pot", ["stone_soup", Dregs, Dregs],
-            "Gain 10 Block. Heal 4 HP lost this combat. (The Dregs go back to your discard pile as ever.)",
-            () => Seq(Block(10), Heal(4))),
+        // ── Fang ─────────────────────────────────────────────────────────────────────────────────────────
+        R(1, "bird_in_the_hand", Fang, Fortune, Hearth, "Blackbird Pie",
+            "Deal 6 damage 3 times. Draw 2.", Seq(Repeat(3, Damage(6)), Draw(2)),
+            "Four and twenty, baked with a little luck."),
+        R(2, "into_the_pot_with_you", Fang, Fang, Hearth, "A Fine Kettle of Fish",
+            "Deal 20 damage. If it dies, gain 2 Energy.", Seq(Damage(20), If(Killed, Energy_(2))),
+            "What went in whole comes out a supper."),
+        R(3, "carrion_flight", Fang, Hex, Fortune, "Crow's Feast",
+            "Apply 3 Ripe and 3 Hexed to ALL enemies.",
+            Seq(Apply(WitchKeywords.Ripe, 3, AllEnemies), Apply(WitchKeywords.Hexed, 3, AllEnemies)),
+            "The crows know an ill-starred field."),
+        R(4, "last_drop", Fang, Husk, Hearth, "Last Orders",
+            "Gain 1 Energy and draw 1 for each Brew in your hand.",
+            Seq(new CombatNodeModel("gainResource", You, OtherBrewsInHand, Energy.value),
+                new CombatNodeModel("drawCards", You, OtherBrewsInHand)),
+            "Drink up — and keep your coat on."),
+        R(5, "wild_hunt", Fang, Hex, Fortune, "The Hunt Rides Out",
+            "Deal 8 damage to ALL enemies twice. Each gains 20% Misfortune.",
+            Seq(Repeat(2, Damage(8, AllEnemies)), Apply(WitchKeywords.Misfortune, 20, AllEnemies)),
+            "Curse the night, and pray your luck holds."),
+
+        // ── Hex ──────────────────────────────────────────────────────────────────────────────────────────
+        R(6, "last_breath_hex", Hex, Fang, Hex, "Dead Man's Ale",
+            "Apply 8 Hexed to ALL enemies.", Apply(WitchKeywords.Hexed, 8, AllEnemies),
+            "A dying curse, sharpened, served to all."),
+        R(7, "ill_wishing", Hex, Hex, Fortune, "Bad Moon",
+            "ALL enemies gain 4 Hexed and 20% Misfortune.",
+            Seq(Apply(WitchKeywords.Hexed, 4, AllEnemies), Apply(WitchKeywords.Misfortune, 20, AllEnemies)),
+            "Wish them ill under a crooked moon."),
+        R(8, "name_written_backwards", Hex, Hex, Husk, "Backwards Brew",
+            "Double every enemy's Hexed.", DoubleOnEvery(WitchKeywords.Hexed),
+            "Read the bark backwards."),
+        R(9, "call_the_third_night", Hex, Hex, Hearth, "Midnight Broth",
+            "Every Hex bursts twice. Mend 5.", Seq(EveryHexBursts(2), Mend(5)),
+            "At midnight the kettle sings twice."),
+        R(10, "hex_in_the_rafters", Hex, Fang, Hex, "Smoke in the Rafters",
+            "Every Hex bursts. ALL enemies gain 4 Hexed.",
+            Seq(EveryHexBursts(1), Apply(WitchKeywords.Hexed, 4, AllEnemies)),
+            "Teeth and a curse, hung up to smoke."),
+
+        // ── Husk ─────────────────────────────────────────────────────────────────────────────────────────
+        R(11, "slow_and_steady", Husk, Husk, Hearth, "Tortoise Soup",
+            "Gain 12 Block. Your Block doesn't fade next turn.", Seq(Block(12), KeepBlockNextTurn()),
+            "A shell and a slow fire."),
+        R(12, "blackthorn_winter", Husk, Husk, Hex, "Sloe Gin",
+            "Gain 10 Block. ALL enemies gain 4 Hexed.", Seq(Block(10), Apply(WitchKeywords.Hexed, 4, AllEnemies)),
+            "Sloes after the cold snap, bitter as spite."),
+        R(13, "a_watched_pot", Husk, Husk, Fortune, "It Never Boils",
+            "Gain 20 Block. Next turn, gain 1 Energy.", Seq(Block(20), EnergyNextTurn(1)),
+            "Don't stare at it. Knock on wood instead."),
+        R(14, "under_the_hedge", Husk, Fang, Husk, "Hedge Pudding",
+            "Gain 10 Ward Wax.", Apply(Cards.Keywords.WardWax, 10, You),
+            "Thorns and bark, boiled in a cloth."),
+        R(15, "safe_as_houses", Husk, Husk, Hearth, "Hearth and Home",
+            "Gain 8 Block for each Brew in your hand.", Block(Times(OtherBrewsInHand, 8)),
+            "Walls, a fire, and full bottles on the shelf."),
+
+        // ── Hearth ───────────────────────────────────────────────────────────────────────────────────────
+        R(16, "too_many_cooks", Hearth, Fang, Hearth, "Spoiled Broth",
+            "Deal 6 damage to ALL enemies. Draw 3.", Seq(Damage(6, AllEnemies), Draw(3)),
+            "Everyone threw something in."),
+        R(17, "out_of_the_frying_pan", Hearth, Fang, Fortune, "Into the Fire",
+            "Deal 12 damage to ALL enemies.", Damage(12, AllEnemies),
+            "Leap — and hope."),
+        R(18, "keep_the_pot_boiling", Hearth, Hex, Hearth, "Perpetual Stew",
+            "Draw 2. Gain 2 Energy.", Seq(Draw(2), Energy_(2)),
+            "Never let it go cold; curse anyone who does."),
+        R(19, "hair_of_the_dog", Hearth, Hearth, Fortune, "Morning After",
+            "Mend 10. Remove all your debuffs.",
+            Seq(Mend(10), new CombatNodeModel("cleanse", You, Polarity: RogueDeck.Core.Combat.StatusPolarity.Debuff)),
+            "A cure that is mostly luck."),
+        R(20, "never_wash_the_pot", Hearth, Husk, Hearth, "Grandmother's Stock",
+            "Gain 2 Energy. Draw 3. Mend 6.", Seq(Energy_(2), Draw(3), Mend(6)),
+            "Seasoned since before your mother's mother."),
+
+        // ── Fortune ──────────────────────────────────────────────────────────────────────────────────────
+        R(21, "rabbits_foot", Fortune, Fang, Fortune, "Jugged Hare",
+            "Deal 15 damage. It gains 30% Misfortune.", Seq(Damage(15), Apply(WitchKeywords.Misfortune, 30)),
+            "Lucky for one of you."),
+        R(22, "finders_keepers", Fortune, Hearth, Fortune, "Magpie's Hoard",
+            "Draw 3. Gain 1 Energy.", Seq(Draw(3), Energy_(1)),
+            "Shiny things, kept by the hearth."),
+        R(23, "double_or_nothing", Fortune, Hex, Fortune, "Crooked Sixpence",
+            "Double every enemy's Misfortune.", DoubleOnEvery(WitchKeywords.Misfortune),
+            "Found on a crooked stile."),
+        R(24, "seven_years_bad_luck", Fortune, Husk, Fortune, "Cracked Glass",
+            "Every enemy is Jinxed.", Jinx(AllEnemies),
+            "A broken mirror, a cracked shell."),
+        R(25, "fortune_favours_the_bold", Fortune, Fang, Fortune, "Fool's Luck",
+            "It is Jinxed. Deal 20 damage.", Seq(Jinx(), Damage(20)),
+            "Bite first, and trust the cat."),
     ];
 
-    // NOTES IN THE MARGIN (§17): a clue for each recipe not yet found — in the canon's style, a riddle the names and
-    // the folklore answer, never the list of three cards.
-    public static IReadOnlyDictionary<int, string> Clues { get; } = new Dictionary<int, string>
-    {
-        [1] = "For a bite, something that stings and something that soothes.",
-        [2] = "A pot that is never washed is never quite empty. Taste it; put the kettle on.",
-        [3] = "A broken glass, a dark cat crossing, salt on the floor: count the years.",
-        [4] = "Knock, and ring, and point.",
-        [5] = "Knock at the door, say the name three times, and the night will answer.",
-        [6] = "Honey, something bitter and something hot: what grandmother gave for everything.",
-        [7] = "Set it, shed the old skin, and let careful hands do the rest.",
-        [8] = "Every hedge bites back if it is thorny enough — and something lives in it.",
-        [9] = "Down it goes, and clamped, and shut. Nothing more goes in.",
-        [10] = "One bites, one waits in the sleeve, and teeth come in pairs.",
-        [11] = "The crows eat early, and they eat together.",
-        [12] = "One for sorrow, seven for a secret — and the bees must always be told.",
-        [13] = "A black cat has nine of them, and somewhere it sits down.",
-        [14] = "Against the eye: knock on wood and hang iron over the door.",
-        [15] = "Soured milk, a sweet-sharp remedy and a proper meal.",
-        [16] = "The hedge's own physic: a stinging leaf, a knitting root and honey.",
-        [17] = "Oak, winter bark and birch: a coat for the cold.",
-        [18] = "A shell, a slow patience, and a spoon cut from horn.",
-        [19] = "An old grudge, a last breath, and a root that grows back from the grave.",
-        [20] = "Soup from a stone and whatever was swept off the floor.",
-    };
-
-    // The pot holds this recipe's three cards (the reserve aside): each named card as often as it is named; Dregs
-    // are anything without a family.
-    public static ICombatExpression<CardPlayContext, bool> Holds(
-        HiddenRecipe recipe, Func<string?, ICombatExpression<CardPlayContext, int>> inRecipe,
-        ICombatExpression<CardPlayContext, int> dregs) =>
-        recipe.Ingredients.GroupBy(i => i)
-            .Select(g => (ICombatExpression<CardPlayContext, bool>)new ComparisonExpression<CardPlayContext>(
-                g.Key == Dregs ? dregs : inRecipe(WitchCards.Ingredient(g.Key)),
-                ComparisonOperator.GreaterOrEqual, Const(g.Count())))
-            .Aggregate((a, b) => new AndExpression<CardPlayContext>(a, b));
-
-    // ── shapes ────────────────────────────────────────────────────────────────────────────────────────────
-
-    private static IEffectNode<CardPlayContext> Seq(params IEffectNode<CardPlayContext>[] steps) =>
-        new CausalSequenceEffectNode<CardPlayContext>(steps);
-
-    private static IEffectNode<CardPlayContext> Heal(int amount) => WitchRules.Heal(You, Const(amount));
-
-    private static IEffectNode<CardPlayContext> Block(int amount) => new GainBlockNode<CardPlayContext>(You, Const(amount));
-
-    private static IEffectNode<CardPlayContext> Damage(int amount) => new DealDamageNode<CardPlayContext>(Target, Const(amount));
-
-    private static IEffectNode<CardPlayContext> Status(string status, int stacks, ICombatantTargetSelector to) =>
-        new ApplyStatusNode<CardPlayContext>(to, new StatusDefinitionId(status), Const(stacks));
-
-    private static IEffectNode<CardPlayContext> Cleanse(int stacks) =>
-        CombatProgramModel.Build<CardPlayContext>(new CombatNodeModel("modifySelectedStatusStacks", "source",
-            CombatAmountSpec.FromConst(-stacks), Selection: new StatusSelectionSpec(StatusPolarityFilter.Debuff))).Root;
-
-    private static IEffectNode<CardPlayContext> Step(int by) =>
-        new SetCombatantCounterNode<CardPlayContext>(Target, WitchKeywords.ThreefoldStep, Const(by), relative: true);
-
-    // The third night, called (as Witching Hour calls it).
-    private static IEffectNode<CardPlayContext> BurstNow() => Seq(
-        new DealDamageNode<CardPlayContext>(Target,
-            new MultiplyExpression<CardPlayContext>(
-                new CombatantStatusStacksExpression<CardPlayContext>(Target, new StatusDefinitionId(WitchKeywords.Hexed)),
-                Const(WitchKeywords.ThreefoldMultiplier)),
-            ignoresBlock: true, kind: DamageKind.DamageOverTime),
-        new SetCombatantCounterNode<CardPlayContext>(Target, WitchKeywords.ThreefoldStep, Const(0), relative: false));
-
-    private static CounterId Standing => new("crow_breakfast_standing");
-
-    private static IEffectNode<CardPlayContext> CrowBreakfast()
-    {
-        var standing = new CountTargetsExpression<CardPlayContext>(CombatantTargetSelectors.AllEnemiesOfSource);
-        var fell = new ComparisonExpression<CardPlayContext>(
-            new CombatantCounterExpression<CardPlayContext>(You, Standing), ComparisonOperator.Greater, standing);
-        return Seq(
-            new SetCombatantCounterNode<CardPlayContext>(You, Standing, standing, relative: false),
-            CombatProgramModel.Build<CardPlayContext>(CombatNodeModel.RandomTargets("allEnemies",
-                CombatAmountSpec.FromConst(6),
-                new CombatNodeModel("dealDamage", "iterationTarget", CombatAmountSpec.FromConst(3)))).Root,
-            new ConditionalEffectNode<CardPlayContext>(fell, Seq(
-                new GainResourceNode<CardPlayContext>(You, StandardCombatIds.EnergyResource, Const(1)),
-                Status(WitchKeywords.FreeIngredient, 1, You))));
-    }
-
-    private static CounterId Removed => new("against_the_evil_eye_removed");
-
-    private static IEffectNode<CardPlayContext> EvilEye() => Seq(
-        new SetCombatantCounterNode<CardPlayContext>(You, Removed,
-            new CombatantStacksByPolarityExpression<CardPlayContext>(You, StatusPolarity.Debuff), relative: false),
-        new RemoveStatusesByPolarityNode<CardPlayContext>(You, StatusPolarity.Debuff),
-        new ApplyStatusNode<CardPlayContext>(Target, new StatusDefinitionId(WitchKeywords.Misfortune),
-            new AddExpression<CardPlayContext>(Const(4),
-                new MultiplyExpression<CardPlayContext>(new CombatantCounterExpression<CardPlayContext>(You, Removed), Const(2)))));
+    public static IReadOnlyDictionary<int, string> Clues => All.ToDictionary(r => r.Number, r => r.Clue);
 }

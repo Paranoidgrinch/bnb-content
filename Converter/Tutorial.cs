@@ -48,9 +48,11 @@ public static class Tutorial
         return new RunTutorial(new RunMap(nodes), learner);
     }
 
-    // Her learner's deck carries one Fortune card: her starter has none, and Misfortune is a third of her lesson.
+    // Her learner's deck carries a Fortune card and a card that Plucks: her starter has neither, and Misfortune and
+    // the Morsel are part of her lesson.
     public static RunStart WitchLearner(RunStart her) =>
-        her with { Deck = [.. her.Deck, new RogueDeck.Core.Combat.CardDefinitionId("black_cat")] };
+        her with { Deck = [.. her.Deck, new RogueDeck.Core.Combat.CardDefinitionId("black_cat"),
+            new RogueDeck.Core.Combat.CardDefinitionId("crows_peck")] };
 
     // The Lieutenant's carries Armguard: her starter never spends Strength, and spending it is half of her.
     public static RunStart LieutenantLearner(RunStart her) =>
@@ -110,37 +112,33 @@ public static class Tutorial
             "events (?), shops, elites and a boss at the end of every act — each explains itself. Good luck."),
     ];
 
-    // THE HEDGE WITCH'S LESSON (user 2026-10-04, plan E9). The same six rooms, walked as her: everything above is
-    // still true and is still told, and these are told beside it — the moments the frontend detects only while the
-    // hero has a cauldron. What she does that he does not: cook instead of play, brew, shelter, and the three
-    // things her families do to an enemy and to herself.
+    // THE HEDGE WITCH'S LESSON (v2, 2026-12-03). The same rooms, walked as her: everything above is still told, and
+    // these beside it — the moments the frontend detects only while the hero has a cauldron.
     public static readonly IReadOnlyList<(string Moment, string Title, string Text)> WitchSteps =
     [
-        ("witch.cauldron", "The Cauldron",
-            "Your cauldron hangs under you. Drag a card from your hand onto it to put it in instead of playing it — " +
-            "the first each turn is free, every further one costs 1 Energy. A card in the pot is not played."),
-        ("witch.shelter", "Sheltering",
-            "While the cauldron is empty, you shelter behind its lid: cards like Pot-Lid give more Block then. Under " +
-            "the pot it says its state — Sheltering, Brewing or Ready."),
-        ("witch.families", "Ingredients",
-            "Every one of your cards is an ingredient of one family: Fang (damage), Hex (Hexed), Husk (Block), " +
-            "Hearth (healing) or Fortune (Misfortune). Its chip in the pot wears its family's colour."),
-        ("witch.brew", "Brew",
-            "With three in the pot, click it to Brew (1 Energy). Three of one family make a strong concentrated brew; any other " +
-            "mix gives what each ingredient gives. The pot shows what it is about to make. Then the ingredients go " +
-            "to your discard pile and the pot is empty again."),
+        ("witch.cauldron", "The Pot",
+            "Your pot sits beside you. Drag a card from your hand onto it to put it in instead of playing it — the " +
+            "first each turn is free, every further one costs 1 Energy. A card in the pot is not played."),
+        ("witch.families", "Families",
+            "Every card you hold belongs to a family — Fang, Hex, Husk, Hearth or Fortune — written on its face. In " +
+            "the pot each family adds its gift: damage, Hexed, Block, a card and a little healing, or Misfortune."),
+        ("witch.brew", "It boils",
+            "When the third card goes in, the pot boils by itself: you get a Brew card in your hand, 0 Energy, kept " +
+            "until you play it. Three of one family make a Strong Brew. The ingredients go to your discard pile."),
         ("witch.hexed", "Hexed",
-            "Hexed does not fade. Every third enemy turn it bursts: the enemy loses 3 HP for each Hexed. Pile it on " +
-            "before the third night."),
+            "Hexed never fades. Every time your pot boils, each Hexed enemy loses HP equal to its Hexed. Curse first, " +
+            "then fill the pot."),
         ("witch.misfortune", "Misfortune",
-            "Misfortune is a chance that the enemy's next action fails: 5 % per stack, at most 60 %. It is rolled " +
-            "once, before that action, and then it is gone."),
-        ("witch.hearth", "Hearth healing",
-            "Your healing only gives back HP lost in THIS fight — never more than you began it with. Heal when it " +
-            "hurts, not before."),
+            "Misfortune is a chance, in %, that an enemy is Jinxed — its next action fails. It is rolled when your pot " +
+            "boils; a miss leaves it there to grow."),
+        ("witch.pluck", "Pluck",
+            "A card that Plucks puts a Morsel of the enemy into your pot: a free ingredient of the card's family that " +
+            "vanishes once boiled."),
+        ("witch.hearth", "Mend",
+            "Mend heals only what THIS fight took — never more than you began it with. Mend when it hurts, not before."),
         ("witch.recipes", "The Recipe Book",
-            "Some exact mixes of three cards are Hidden Recipes with effects of their own. Brew one and it is " +
-            "written into your Recipe Book — the Recipes button beside End turn."),
+            "Every Rare hides a recipe: put it in the pot with the right two families and it makes something of its " +
+            "own. The Recipe Book — beside End turn — has a clue for each."),
     ];
 
     // THE SORCERER'S APPRENTICE'S LESSON: told only while the hero carries a wand, each the first time the fight

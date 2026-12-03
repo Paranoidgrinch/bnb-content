@@ -13,7 +13,9 @@ public static class LogOnlyStatuses
     public static readonly IReadOnlySet<string> Ids = new HashSet<string>(StringComparer.Ordinal)
     {
         // character tags
-        "the_applicant", "lt_command", "hedge_witch_cauldron", "apprentice_wand", "zl_brooms",
+        "the_applicant", "lt_command", "hedge_witch_cauldron", "hedge_witch_habits", "apprentice_wand", "zl_brooms",
+        // the Hedge Witch's marks that ask for a burst or a roll — they live only until the status hears them
+        "hex_burst", "luck_roll", "luck_roll_twice",
         // the Bureaucrat's record of the past
         "attacked_this_round", "attacked_last_round", "queue_resolved", "junk_filed",
         // the Lieutenant's pulses and marks

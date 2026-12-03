@@ -11,32 +11,32 @@ namespace BnbContent.Converter.Witch;
 public static class WitchFamilies
 {
     public static readonly IReadOnlyDictionary<string, string> General = Table(
-        (WitchActions.Fang,
+        (WitchCards.Fang,
         [
             "ashen_effigy", "beadles_cudgel", "blacklisted", "corpse_candle", "dawn_summons", "hailstones",
             "ill_wind", "midnight_toll", "poppet_pin", "pyre_of_old_records", "salamander_in_the_grate",
             "sifted_ashes", "smouldering_correspondence", "spiteful_draft", "tallow_judgment",
             "third_and_final_writ", "thrown_inkpot", "volley_of_quills", "weight_of_paper",
         ]),
-        (WitchActions.Hex,
+        (WitchCards.Hex,
         [
             "bill_of_attainder", "compounded_grievance", "curdled_milk", "hares_mark", "lingering_malison",
             "named_in_the_roll", "overlooking", "seed_of_misgiving", "spreading_rumour", "whispering_gallery",
         ]),
-        (WitchActions.Husk,
+        (WitchCards.Husk,
         [
             "ashen_receipt", "barred_door", "besom_guard", "bone_meal", "burnt_offering", "cold_hearth",
             "rowan_over_the_door", "salt_on_the_sill", "sealed_mantle", "standing_stones", "tallow_reserve",
             "unburied", "vigil_lamp", "wax_reliquary", "waxen_surety",
         ]),
-        (WitchActions.Hearth,
+        (WitchCards.Hearth,
         [
             "ash_remembers", "banked_embers", "borrowed_candle", "coin_under_the_tongue", "crossed_sigil",
             "dog_eared_almanac", "errand_rook", "gathered_gossip", "lamplit_study", "misers_coffer",
             "moonlit_counterfeit", "night_scrivener", "raked_from_the_ashes", "read_by_firelight",
             "sanctioned_charm", "sieve_and_shears", "stolen_hour", "tallow_stub", "wick_burnt_short",
         ]),
-        (WitchActions.Fortune,
+        (WitchCards.Fortune,
         [
             "false_signature", "hearth_kindling", "last_ember", "melted_down", "scattered_notes",
             "stay_of_proceedings", "wheat_from_chaff",

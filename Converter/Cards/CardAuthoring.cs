@@ -270,7 +270,7 @@ public static class CardAuthoring
     public static readonly string[] NegativeStatuses =
     [
         Keywords.Paperwork, Keywords.Doubt, Keywords.Liable, Keywords.Seal, Keywords.Lien, Keywords.Citation, Keywords.BloodInk,
-        Witch.WitchKeywords.Hexed, Witch.WitchKeywords.Misfortune,
+        Witch.WitchKeywords.Hexed, Witch.WitchKeywords.Misfortune, Witch.WitchKeywords.Jinxed, Witch.WitchKeywords.Ripe,
         .. Archived.WithApprentice(() => new[] { Apprentice.ApprenticeKeywords.Singe }),
         // …and the rebuilt Apprentice's two in his place (Zauberlehrling/).
         .. Archived.WithZauberlehrling(() => new[] { Zauberlehrling.ZlKeywords.Sweepings, Zauberlehrling.ZlKeywords.Doused }),

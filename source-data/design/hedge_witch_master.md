@@ -240,7 +240,7 @@ offered. Upgrade column lists only what changes.
 | Ironwood | U II | 2, Rite | Whenever the pot boils, gain 5 Block. | 7 |
 | Slow and Steady | R I | 1, Rite | Whenever a card goes into the pot, gain 3 Block. | 4 |
 | Blackthorn Winter | R II | 2, Rite | Whenever you're attacked, the attacker takes 3 and gains 2 Hexed. | 4 / 3 |
-| A Watched Pot | R III | 2, Rite | If your pot holds two cards when your turn ends, your Block doesn't fade. | + Gain 8 Block |
+| A Watched Pot | R III | 2, Rite | If the pot holds two cards at turn end, your Block doesn't fade. | + Retain |
 | Under the Hedge | R III | 2, Rite | Whenever the pot boils, gain 4 Ward Wax. | 6 |
 | Safe as Houses | R IV | 1 | Gain 6 Block, +6 per Brew in your hand. | 9, +8 |
 
@@ -259,7 +259,7 @@ offered. Upgrade column lists only what changes.
 | Pass the Jug | U I | 1 | Draw 2. If you hold a Brew, gain 1 Energy. | Draw 3 |
 | Stone Soup | U II | 0 | Put a Junk from your hand into the pot; name its family. Draw 1. | Draw 2 |
 | Tell the Bees | U II | 1, Rite | Whenever an enemy dies, Mend 3 and draw 1. | 5 / 2 |
-| Too Many Cooks | R I | 0 | Put up to 2 cards from your hand into the pot for free. Draw 2. | Draw 3 |
+| Too Many Cooks | R I | 0 | Put 2 cards from your hand into the pot for free. Draw 2. | Draw 3 |
 | Out of the Frying Pan | R I | 1 | Fill the pot from the top of your draw pile. | + Draw 1 |
 | Keep the Pot Boiling | R II | 2, Rite | Each turn, put the top card of your draw pile into the pot. | + Draw 1 |
 | Hair of the Dog | R III | 0 | The next Brew you play this turn is played twice. | + Retain |
@@ -348,7 +348,7 @@ clue in the margin and writes the recipe in once made ("NEW RECIPE DISCOVERED").
 | **Grandam's Ember** | Rare | At the start of your turn, if the pot holds two cards, add a Hearth Morsel. |
 | **Cracked Cauldron** | Shop | The pot boils at two. Brews give only those two gifts. |
 | Yesterday's Jar | Shop | After each boil, the last ingredient stays. Your first ingredient each turn isn't free. |
-| Apothecary's Scale | Shop | Ingredients cost no Energy. Brews cost 1. |
+| Apothecary's Scale | Shop | Ingredients cost no Energy. Brews lose Retain. |
 | **Hag Stone** | Shop | Two of one family make a Strong Brew. You can't make Hidden Recipes. |
 | Blood Pudding | Shop | Every Morsel fills two places. Whenever you Pluck, lose 1 HP. |
 | Mandrake Root | Shop | Whenever the pot boils, gain 1 Energy and lose 2 HP. |
@@ -405,7 +405,9 @@ the display is new. Cards a fight or relic lays in the hand stay uncookable.
 2. Horn Spoon's Ward Wax comes **when the pot boils**, not on the Brew card, so every Brew's text stays exact.
 3. False-Bottom Pot: the fourth card's gift **happens when it boils** (at a random enemy where it needs one), for
    the same reason.
-4. Apothecary's Scale's price is **Brews cost 1** (a card's Retain is fixed; the chat said "Brews lose Retain").
-5. A Watched Pot reads the pot **when your turn ends**.
+4. Apothecary's Scale: Brews lose Retain — paid at the end of her turn (the Brews in hand are exhausted).
+5. A Watched Pot reads the pot at the end of her turn. Two texts were cut to 14 words while building: Too Many Cooks
+   ("Put 2 cards…", it takes fewer when the hand has fewer) and A Watched Pot, whose upgrade is Retain (the chat's
+   "+ Gain 8 Block" ran too long).
 6. Bone Strainer's family is named **when the pot boils**.
 7. Ripe and Crow's Toe pluck **Fang** Morsels; a Brew that plucks would too (none does).
