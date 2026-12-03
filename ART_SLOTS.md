@@ -2,7 +2,7 @@
 
 Generated: `dotnet run --project Converter -- --art-slots ART_SLOTS.md`. **Do not edit by hand.**
 
-**810 pictures**: 412 cards, 252 relics, 142 bodies
+**888 pictures**: 472 cards, 270 relics, 142 bodies
 (every enemy, elite and boss) and 4 the player can be. Every one of them is filled today by a PLACEHOLDER — a plate with the file's own
 name and the word placeholder on it, written by `bnb-godot/tools/make-card-art.py`,
 `make-relic-art.py` and `make-enemy-art.py`. A painted picture replaces one by being saved over it, so
@@ -54,11 +54,11 @@ The relic briefs below are the design canon's own words
 `BnB_Elite_Relics_MASTER_AND_VISUAL_CANON.md` for #169–210). Frames, palettes and the label rule live
 there in full; only the object line is repeated here, because that is the line that differs per relic.
 
-## Relics — 252 pictures
+## Relics — 270 pictures
 
 The catalogue number is the design canon's, and it is not part of the file name: the id is.
 
-### Normal relics — 74
+### Normal relics — 86
 
 | # | code | title | rarity | the object |
 |---:|---|---|---|---|
@@ -124,6 +124,18 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | — | `first_bell` | First Bell | rare | The first time you Hex an enemy, its Threefold count starts a step ahead. |
 | — | `black_cats_collar` | Black Cat's Collar | rare | The first Misfortune roll that fails each turn is rolled again. |
 | — | `grandams_ember` | Grandam's Ember | rare | Once each combat, Hearth healing may restore HP you lost before the fight. |
+| — | `zl_relic_bent_bristles` | Bent Bristles | common | Brooms you animate start with 2 more Momentum. |
+| — | `zl_relic_coopers_hoop` | Cooper's Hoop | common | Every new bucket holds 3 more. |
+| — | `zl_relic_floor_cloth` | Floor Cloth | common | When the Overflow comes, gain 1 Energy and draw 2 more cards next turn. |
+| — | `zl_relic_soggy_grimoire` | Soggy Grimoire | uncommon | After each Overflow, animate a broom. |
+| — | `zl_relic_oiled_handles` | Oiled Handles | uncommon | Buckets gain 1 Momentum at the end of your turn too. |
+| — | `zl_relic_bristle_comb` | Bristle Comb | uncommon | Your brooms sweep the enemy with the lowest HP, not the front one. |
+| — | `zl_relic_rag_bag` | Rag Bag | uncommon | When an enemy is swept out, animate a broom. |
+| — | `zl_relic_drain_grate` | Drain Grate | uncommon | At the end of your turn, if no broom swept, remove 3 Puddles. |
+| — | `zl_relic_masters_birch_binding` | Master's Birch Binding | rare | The Old Broom starts each fight Restless, with 2 more Momentum. |
+| — | `zl_relic_iron_bound_pail` | Iron-Bound Pail | rare | A bucket that breaks stops the whole hit. |
+| — | `zl_relic_dowsing_rod` | Dowsing Rod | rare | Whenever you remove Puddles, deal that much damage to a random enemy. |
+| — | `zl_relic_silver_ferrule` | Silver Ferrule | rare | Your front broom's strikes hit ALL enemies. |
 | — | `lt_relic_tin_fife` | Tin Fife | common | The first time each turn you issue an Order, draw 1 card, then put a card from your hand on the bottom of your draw pile. |
 | — | `lt_relic_chipped_buckler` | Chipped Buckler | common | The first time each turn a Deed of yours hits a Challenged enemy, gain 4 Block. |
 | — | `lt_relic_split_chinstrap` | Split Chinstrap | common | At the start of your turn, if your Open Guard lapses unspent, draw 1 card. |
@@ -137,7 +149,7 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | — | `lt_relic_scarlet_epaulette` | Scarlet Epaulette | rare | The first time each turn you gain Open Guard, your next Deed this turn strikes its target once more for half of its blow. |
 | — | `lt_relic_commission` | Commission | rare | Your Authority cap is 8. After a victory, keep up to 3 Authority you have left for the start of the next combat. |
 
-### Shop relics — 37
+### Shop relics — 43
 
 | # | code | title | rarity | the object |
 |---:|---|---|---|---|
@@ -171,6 +183,12 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | — | `cats_eye_coin` | Cat's-Eye Coin | shop | After winning a combat, gain 5 Gold for each Misfortune that landed in it, at most 15. |
 | — | `black_spoon` | Black Spoon | shop | The first time each combat you brew a Hidden Recipe, gain 1 Energy and draw 1 card. |
 | — | `herb_wifes_rack` | Herb-Wife's Rack | shop | Every Brew with a Hearth ingredient also heals 2 HP lost this combat. |
+| — | `zl_relic_rain_barrel` | Rain Barrel | shop | The Overflow comes at 15 Puddles and deals 15. |
+| — | `zl_relic_pump_handle` | Pump Handle | shop | Sweeps give 2 Momentum, and each brings 2 Puddles. |
+| — | `zl_relic_lead_lined_pail` | Lead-Lined Pail | shop | Buckets can't break. A bucket that would break adds 3 Puddles instead. |
+| — | `zl_relic_wash_copper` | Wash Copper | shop | Start each fight with 2 more brooms and 5 Puddles. |
+| — | `zl_relic_masters_hourglass` | Master's Hourglass | shop | Gain 1 Energy each turn. Sweeping no longer adds Momentum. |
+| — | `zl_relic_leaky_roof` | Leaky Roof | shop | Draw 1 more card each turn. Add 1 Puddle at the start of each turn. |
 | — | `lt_relic_lead_knuckles` | Lead Knuckles | shop | Once each turn, when you play a Deed with Open Guard, you may Exhaust another card from your hand to deal 8 more damage to its target. |
 | — | `lt_relic_iron_shackle` | Iron Shackle | shop | The first time each turn you issue a Challenge, you may gain 1 Open Guard to apply 2 Doubt to its target. |
 | — | `lt_relic_brandy_flask` | Brandy Flask | shop | After a victorious combat, heal half the HP Open Guard cost you in it (at most 6). |
@@ -520,7 +538,7 @@ Drawn like a body and facing RIGHT — the player stands on the left of the aren
 | `lieutenant` | The Lieutenant | New stripes on an old uniform, and always first through the door. |
 | `sorcerers_apprentice` | The Sorcerer's Apprentice | Woke the brooms with half a spell, and cannot remember the word that stops them. |
 
-## Cards — 412 pictures
+## Cards — 472 pictures
 
 No visual canon was ever written for the cards, so the row carries the card's own rules
 text instead of a brief. Act = the act that unlocks it; the starters, the Junk and the
@@ -839,33 +857,93 @@ cards a boss or a door hands over are never offered and have no act.
 | `winter_bark` | Winter Bark | working | rare | Gain 16 Block. After the enemy turn, up to 6 of your unused Block becomes Ward Wax. |
 | `wolf_at_the_door` | Wolf at the Door | deed | rare | Retain. Deal 20 damage. Each turn it waits in your hand, it costs 1 less. |
 
-### Sorcerer's Apprentice — the brooms — 24
+### Sorcerer's Apprentice — the brooms — 84
 
 | code | title | type | rarity | what it does |
 |---|---|---|---|---|
+| `zl_ankle_deep` | Ankle Deep | working | uncommon | Gain Block equal to your Puddles. |
+| `zl_bail_water` | Bail Water | working | uncommon | Remove up to 5 Puddles. Gain 2 Block for each. |
 | `zl_beat_the_rug` | Beat the Rug | deed | common | Strike twice. |
+| `zl_bow_wave` | Bow Wave | deed | rare | Deal damage equal to your Puddles to ALL enemies, twice. |
+| `zl_brimful` | Brimful | working | uncommon | Double the water in your front bucket. |
+| `zl_brimming_over` | Brimming Over | working | uncommon | The Overflow comes now. Exhaust. |
 | `zl_broom_cupboard` | Broom Cupboard | working | common | Gain 3 Block for each broom. |
+| `zl_brooms_and_buckets` | Brooms and Buckets | rite | rare | Buckets sweep too. |
 | `zl_brush_off` | Brush Off | deed | common | Deal 7 damage. Apply 2 Sweepings. |
+| `zl_bucket_line` | Bucket Line | working | uncommon | Your two front brooms become buckets. Each holds 4 more. |
 | `zl_clean_corners` | Clean Corners | deed | common | Every broom strikes. |
+| `zl_clean_sweep` | Clean Sweep | deed | uncommon | Strike. If it kills, gain 1 Energy and draw 1 card. |
+| `zl_cloudburst` | Cloudburst | working | uncommon | Apply Doused to ALL enemies. Add 5 Puddles. |
 | `zl_cobwebs` | Cobwebs | working | common | Apply 3 Sweepings. Draw 1 card. |
+| `zl_copper_bottoms` | Copper Bottoms | rite | rare | Block you gain goes into every bucket, not just the front one. |
+| `zl_deluge` | Deluge | rite | rare | The Overflow deals double damage to enemies. |
 | `zl_dishwater` | Dishwater | deed | common | Deal damage equal to twice your Puddles. |
+| `zl_dry_socks` | Dry Socks | rite | uncommon | After each Overflow, heal 4 HP. |
+| `zl_dust_devil` | Dust Devil | deed | uncommon | Deal 3 damage to ALL enemies three times. Each hit applies 1 Sweepings. |
+| `zl_dust_sheet` | Dust Sheet | working | uncommon | Gain 6 Block. Apply 2 Sweepings to ALL enemies. |
+| `zl_dust_storm` | Dust Storm | deed | rare | Every broom strikes ALL enemies. Each strike applies 1 Sweepings. |
+| `zl_dust_to_dust` | Dust to Dust | deed | rare | Deal damage to ALL enemies equal to their own Sweepings. |
 | `zl_dust_up` | Dust Up | deed | common | Your front broom strikes ALL enemies. Apply 2 Sweepings to ALL enemies. |
+| `zl_dustpan_and_brush` | Dustpan and Brush | rite | uncommon | Whenever a broom strikes, apply 1 Sweepings. |
 | `zl_elbow_grease` | Elbow Grease | working | common | Your front broom gains 3 Momentum. |
+| `zl_faster_and_faster` | Faster and Faster | rite | uncommon | Brooms gain 2 Momentum when they sweep, not 1. |
 | `zl_fill_the_basin` | Fill the Basin | working | common | Add 3 Puddles. Every broom gains 1 Momentum. |
+| `zl_flying_bristles` | Flying Bristles | deed | uncommon | Deal 2 damage to ALL enemies for each broom. |
+| `zl_fresh_bristles` | Fresh Bristles | rite | uncommon | Brooms you animate or split start with 2 more Momentum. |
+| `zl_head_count` | Head Count | working | uncommon | Draw 2 cards. With 4 or more brooms, gain 1 Energy. |
+| `zl_heap_upon_heap` | Heap Upon Heap | rite | rare | Enemies are swept out at twice their Sweepings. |
+| `zl_heavy_handle` | Heavy Handle | deed | uncommon | Strike for double. |
 | `zl_hold_the_pail` | Hold the Pail | working | starter | Gain 5 Block. |
+| `zl_hoops_and_staves` | Hoops and Staves | rite | uncommon | A bucket that would break empties instead. Its broom stays. |
+| `zl_in_die_ecke_besen` | In die Ecke, Besen! | working | rare | Every broom strikes, then becomes a bucket. Remove all Puddles. Exhaust. |
 | `zl_into_the_dustpan` | Into the Dustpan | deed | common | Strike. Apply 4 Sweepings. |
+| `zl_ladle_out` | Ladle Out | deed | uncommon | Deal damage equal to half your Block. |
+| `zl_let_it_rise` | Let It Rise | rite | uncommon | When the Overflow comes, every broom gains 3 Momentum. |
+| `zl_line_up` | Line Up | working | uncommon | Your strongest broom moves to the front. Draw 1 card. |
 | `zl_many_hands` | Many Hands | working | common | Every broom gains 1 Momentum. |
+| `zl_marching_in_step` | Marching in Step | rite | rare | Whenever you animate a broom, every broom strikes. |
 | `zl_mop_up` | Mop Up | working | common | Remove 3 Puddles. Draw 1 card. |
+| `zl_more_water` | More Water! | working | uncommon | Animate 2 brooms. Add 3 Puddles. |
+| `zl_out_the_door` | Out the Door | working | rare | Sweep out an enemy whose HP is at most twice its Sweepings. Exhaust. |
 | `zl_pail_and_ladle` | Pail and Ladle | working | common | Gain 6 Block. Remove 2 Puddles. |
+| `zl_pass_the_handle` | Pass the Handle | working | uncommon | Every other broom gives 1 Momentum to your front broom. |
+| `zl_pile_it_up` | Pile It Up | deed | uncommon | Deal damage equal to the enemy's Sweepings. |
+| `zl_pour_it_all_out` | Pour It All Out | deed | rare | Tip out every bucket. Deal their water to ALL enemies. |
+| `zl_quick_as_lightning` | Quick as Lightning | deed | rare | Strike three times. |
+| `zl_rap_on_the_knuckles` | Rap on the Knuckles | deed | uncommon | Strike. If the enemy intends to attack, strike again. |
+| `zl_rising_damp` | Rising Damp | rite | rare | At the start of your turn, gain 1 Energy and add 2 Puddles. |
+| `zl_runaway_broom` | Runaway Broom | deed | uncommon | Strike +8. Your front broom loses 3 Momentum. |
+| `zl_shake_the_rug` | Shake the Rug | deed | uncommon | Strike. Apply Sweepings equal to your front broom's Momentum. |
 | `zl_shoo` | Shoo! | deed | starter | Strike +3. |
+| `zl_sleepless_brooms` | Sleepless Brooms | rite | rare | Every broom is Restless. |
 | `zl_slosh` | Slosh | deed | common | Tip out your front bucket. Deal damage equal to its water. |
 | `zl_soapsuds` | Soapsuds | working | common | Your front broom is Soaked. Draw 2 cards. |
 | `zl_spare_broom` | Spare Broom | working | common | Animate a broom. Draw 1 card. |
 | `zl_splash` | Splash | deed | common | Deal 6 damage. Apply Doused. |
+| `zl_splash_back` | Splash Back | working | uncommon | Gain 6 Block. Every enemy that intends to attack is Doused. |
+| `zl_spring_cleaning` | Spring Cleaning | rite | rare | At the end of your turn, ALL enemies gain 1 Sweepings per broom. |
+| `zl_stehe_stehe` | Stehe! Stehe! | working | uncommon | Every broom becomes a bucket. |
 | `zl_swat` | Swat | deed | common | Deal 3 damage. Your front broom gains 1 Momentum. |
+| `zl_sweep_them_out` | Sweep Them Out | deed | rare | Strike. If it kills, strike the next enemy, and so on. |
+| `zl_the_forgotten_word` | The Forgotten Word | working | rare | Double your Puddles. Every broom gains 3 Momentum. Exhaust. |
+| `zl_the_hatchet` | The Hatchet | working | uncommon | Split your front broom in two, each with half its Momentum. |
+| `zl_the_masters_broom` | The Master's Broom | working | rare | Double your front broom's Momentum. Exhaust. |
+| `zl_the_spirits_i_called` | The Spirits I Called | deed | rare | Spend all your Energy: every broom strikes that many times. |
+| `zl_the_whole_cupboard` | The Whole Cupboard | working | rare | Animate brooms until you have 5. Exhaust. |
+| `zl_they_keep_coming` | They Keep Coming | rite | rare | At the start of your turn, animate a broom. |
+| `zl_top_to_bottom` | Top to Bottom | deed | uncommon | Every broom strikes twice. |
+| `zl_top_up` | Top Up | working | uncommon | If you have a bucket, gain 5 Block. |
+| `zl_under_the_rug` | Under the Rug | working | uncommon | Double an enemy's Sweepings. |
+| `zl_undertow` | Undertow | deed | uncommon | Deal 8 damage. With 5 or more Puddles, deal it to ALL enemies. |
 | `zl_walle_walle` | Walle! Walle! | working | starter | Animate a broom. |
 | `zl_washtub` | Washtub | working | common | Gain 12 Block. Every other broom gains 1 Momentum. |
+| `zl_water_butt` | Water Butt | rite | rare | Your buckets don't tip out at the start of your turn. |
+| `zl_wehe_wehe` | Wehe! Wehe! | working | rare | Split your front broom. Both halves keep its full Momentum. Exhaust. |
+| `zl_well_struck` | Well Struck! | deed | rare | Strike. If your front broom has 10 or more Momentum, strike twice more. |
 | `zl_wet_mop` | Wet Mop | deed | common | Strike. Gain 4 Block. |
+| `zl_wetted_bristles` | Wetted Bristles | working | uncommon | Every broom is Soaked. Add 2 Puddles. |
+| `zl_wetter_and_wetter` | Wetter and Wetter | rite | rare | Whenever you add Puddles, deal that much damage to a random enemy. |
+| `zl_wont_stand_still` | Won't Stand Still | working | uncommon | Your front broom becomes Restless. Exhaust. |
 | `zl_wring_out` | Wring Out | working | starter | Remove all Puddles. Deal that much damage to ALL enemies. |
 
 ### Lieutenant — 84
