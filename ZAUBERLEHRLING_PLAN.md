@@ -91,3 +91,20 @@ without brooms unchanged.
 3. Bot on immortal seeds (`roguedeck-bot --game content/game.roguedeck.json --character sorcerers_apprentice
    --immortal --replay`), then Godot, golden re-recorded, committed.
 4. Report to the user with the bench numbers next to the Lieutenant's; nothing is pushed until the user says so.
+
+## 5. Step 4, built 2026-12-03 (user: "setz den sorcerers apprentice komplett um wie du ihn oben beschrieben hast")
+
+The full pool as approved in chat, written into the canon as v0.4 (§3.2–§4, §9), built ahead of step 3's playtest
+at the user's word. Nothing pushed.
+
+- **Core:** `BroomRules.Bends` (status-carried rule bends, read live; the opening bends laid once the first turn
+  start settles); one event `BroomMomentCombatEvent` with eight TriggerEvents (BroomSwept, BucketBroken,
+  BroomAnimated, BroomStruck, Overflow, SweptOut, PuddlesAdded, PuddlesRemoved) and its trigger context; new moves
+  SplitHalf, SplitFull, SoakEvery, MoveStrongestFront, StrikeMultiplied, GiveFront, BucketFront, AnimateFill,
+  TipOutEvery, StrikeChain, DustStorm, SweepOut, DamageBySweepings; a `broomValue` condition; Iron-Bound buckets stop
+  the rest of a hit (DamageEffects). Tests in BroomTests (23).
+- **Content:** ZlCards (80 + 4 starters), ZlKeywords (Rite statuses and their bends/triggers, new terms), ZlRelics
+  (18, each a hidden status), FinalRelics, roster Exclusive, `Progression.Apprentice` (30 cards + 10 relics, twelve
+  boosters). Tests in ZauberlehrlingTests and ProgressionTests.
+- **Godot:** reads the progression generically (Safe Deposit Box drawers per character); nothing new to draw.
+- **Still open:** step 3 (playtest, bench against the Lieutenant, tuning).

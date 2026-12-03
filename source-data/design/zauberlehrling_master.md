@@ -1,11 +1,11 @@
 # The Sorcerer's Apprentice (Zauberlehrling) — Character Master
 
 > **Game:** Bureaucrats & Broomsticks (BnB)
-> **Revision:** Design v0.3 draft, 2 December 2026. Replaces the shelved Apprentice (`sorcerers_apprentice_master.md`,
+> **Revision:** Design v0.4, 3 December 2026 (the full pool as approved by the user in chat that day; built). Replaces the shelved Apprentice (`sorcerers_apprentice_master.md`,
 > `sorcerers_apprentice_expansion.md`; code switch `Converter/Archived.cs`).
-> **Status:** complete design; the user answered the open points of v0.2 (§0). The rules, names and interactions are
-> the proposal; every number is **BALANCE DRAFT (BD)**, tuned until he is as strong as the Lieutenant. The game's
-> upgrade rules (+50 %, facets) override the upgrade column where they differ.
+> **Status:** complete and built (starter, 80 cards, 18 relics, the card progression). The rules, names and
+> interactions are canon; every number is **BALANCE DRAFT (BD)**, tuned until he is as strong as the Lieutenant. The
+> upgrades follow the game's upgrade rules (+50 %, facets; no Innate keyword exists in BnB).
 > **Inventory:** 4 starter definitions (10-card starting deck), 20 Common, 35 Uncommon, 25 Rare; 18 character relics
 > (3 Common, 5 Uncommon, 4 Rare, 6 Shop). The character keeps the id `sorcerers_apprentice`; card ids are `zl_` + the
 > name in snake case, so the shelved `ap_*` cards stay restorable.
@@ -30,6 +30,8 @@
 | 2026-12-02 | **The general pool is never restricted by a character.** Every general card, Block cards included, must do all it says for him and fit his rules well (§2.5). |
 | 2026-12-02 | Build order: the rules, the starter and the 20 Commons first, playtest, then the rest. |
 | 2026-12-02 | Numbers are tuned until he is **about as strong as the Lieutenant**. |
+| 2026-12-03 | The full pool, relics and act gates of v0.4 approved as presented in chat ("setz den sorcerers apprentice komplett um wie du ihn oben beschrieben hast"). |
+| 2026-12-03 | He gets the Lieutenant's card progression: a start set and twelve boosters (§9). |
 
 ---
 
@@ -99,6 +101,8 @@ Everything else is on the cards.
 | **Strike** | His front broom hits for its Momentum: on a card, the card's target; in a sweep, the front enemy. *Strike +3* adds 3. *Strike twice* is two hits. *Every broom strikes* means each broom hits for its own Momentum. A broom that is a bucket can still be told to strike. |
 | **Sweep** | What a broom does at the end of his turn: strike, +1 Puddle, +1 Momentum. A card that says *your brooms sweep* gives every broom (not bucket) an extra sweep now. |
 | **Animate** | A new broom joins at the back of the line with Momentum 2. He can have **5 brooms** (buckets count). A broom that has no room gives its Momentum to the back broom instead. |
+| **Split** | The front broom becomes two; the new one stands right behind it with its statuses. Halves: the front keeps the larger half. Nothing happens with 5 brooms. |
+| **Strongest broom** | The broom with the most Momentum (the first of equals). |
 | **Bucket** | A broom standing still. It holds water, which is his Block. |
 | **Tip out** | A bucket empties and stands up as a broom again. Happens to every bucket at the start of his turn. |
 | **Front broom / bucket** | The first broom (or bucket) in the line. Cards never ask the player to pick a broom. |
@@ -200,104 +204,109 @@ plain glue that is good on its own; the rest are the pieces that combine.
 Each starter teaches one rule: Shoo! the strike and Momentum, Hold the Pail the bucket, Walle! Walle! the line of
 brooms, Wring Out the water as a weapon.
 
-### 3.2 Common (20)
+### 3.2 Common (20, all Act I)
 
 | # | Name | Axis | Type · Cost | Text | Upgrade |
 |---|---|---|---|---|---|
-| C01 | **Spare Broom** | Brooms | Working · 1 | Animate a broom. Draw 1 card. | Draw 2 |
-| C02 | **Clean Corners** | Brooms | Deed · 1 | Every broom strikes. | Every broom strikes +1 |
-| C03 | **Many Hands** | Brooms | Working · 0 | Every broom gains 1 Momentum. | Also draw 1 card |
-| C04 | **Broom Cupboard** | Brooms | Working · 1 | Gain 3 Block for each broom. | 4 per broom |
-| C05 | **Swat** | Momentum | Deed · 0 | Deal 3 damage. Your front broom gains 1 Momentum. | 5 damage |
-| C06 | **Beat the Rug** | Momentum | Deed · 1 | Strike twice. | Strike three times |
-| C07 | **Elbow Grease** | Momentum | Working · 1 | Your front broom gains 3 Momentum. | 5 Momentum |
-| C08 | **Soapsuds** | Momentum | Working · 1 | Your front broom is Soaked. Draw 2 cards. | Draw 3 |
-| C09 | **Pail and Ladle** | Buckets | Working · 1 | Gain 6 Block. Remove 2 Puddles. | 9 Block |
-| C10 | **Wet Mop** | Buckets | Deed · 1 | Strike. Gain 4 Block. | Strike +2, 6 Block |
-| C11 | **Washtub** | Buckets | Working · 2 | Gain 12 Block. Every other broom gains 1 Momentum. | 17 Block |
-| C12 | **Slosh** | Buckets | Deed · 1 | Tip out your front bucket. Deal damage equal to its water. | Cost 0 |
-| C13 | **Mop Up** | Water | Working · 0 | Remove 3 Puddles. Draw 1 card. | Remove 5 |
-| C14 | **Fill the Basin** | Water | Working · 0 | +3 Puddles. Every broom gains 1 Momentum. | 2 Momentum |
-| C15 | **Splash** | Water | Deed · 1 | Deal 6 damage. Apply Doused. | 9 damage |
-| C16 | **Dishwater** | Water | Deed · 1 | Deal damage equal to twice your Puddles. | Three times |
-| C17 | **Into the Dustpan** | Sweepings | Deed · 1 | Strike. Apply 4 Sweepings. | 6 Sweepings |
-| C18 | **Dust Up** | Sweepings | Deed · 1 | Your front broom strikes ALL enemies. Apply 2 Sweepings to each. | 3 Sweepings |
-| C19 | **Cobwebs** | Sweepings | Working · 0 | Apply 3 Sweepings. Draw 1 card. | 5 Sweepings |
-| C20 | **Brush Off** | Sweepings | Deed · 1 | Deal 7 damage. Apply 2 Sweepings. | 10 damage, 3 Sweepings |
+| C01 | **Spare Broom** | Brooms | Working · 1 | Animate a broom. Draw 1 card. | Animate a broom with 2 more Momentum. Draw 1 card. |
+| C02 | **Clean Corners** | Brooms | Deed · 1 | Every broom strikes. | Every broom strikes +2. |
+| C03 | **Many Hands** | Brooms | Working · 0 | Every broom gains 1 Momentum. | …Your front broom gains 1 more. |
+| C04 | **Broom Cupboard** | Brooms | Working · 1 | Gain 3 Block for each broom. | Retain. Gain 4 Block for each broom. |
+| C05 | **Swat** | Momentum | Deed · 0 | Deal 3 damage. Your front broom gains 1 Momentum. | Deal 4 damage. Your front broom gains 2 Momentum. |
+| C06 | **Beat the Rug** | Momentum | Deed · 1 | Strike twice. | Strike three times. |
+| C07 | **Elbow Grease** | Momentum | Working · 1 | Your front broom gains 3 Momentum. | 5 Momentum. |
+| C08 | **Soapsuds** | Momentum | Working · 1 | Your front broom is Soaked. Draw 2 cards. | Draw 3 cards. |
+| C09 | **Pail and Ladle** | Buckets | Working · 1 | Gain 6 Block. Remove 2 Puddles. | Gain 9 Block. Remove 3 Puddles. |
+| C10 | **Wet Mop** | Buckets | Deed · 1 | Strike. Gain 4 Block. | Strike +2. Gain 6 Block. |
+| C11 | **Washtub** | Buckets | Working · 2 | Gain 12 Block. Every other broom gains 1 Momentum. | Gain 18 Block. |
+| C12 | **Slosh** | Buckets | Deed · 1 | Tip out your front bucket. Deal damage equal to its water. | Cost 0. |
+| C13 | **Mop Up** | Water | Working · 0 | Remove 3 Puddles. Draw 1 card. | Remove 5 Puddles. |
+| C14 | **Fill the Basin** | Water | Working · 0 | Add 3 Puddles. Every broom gains 1 Momentum. | 2 Momentum. |
+| C15 | **Splash** | Water | Deed · 1 | Deal 6 damage. Apply Doused. | Deal 9 damage. |
+| C16 | **Dishwater** | Water | Deed · 1 | Deal damage equal to twice your Puddles. | Three times. |
+| C17 | **Into the Dustpan** | Sweepings | Deed · 1 | Strike. Apply 4 Sweepings. | Strike +2. Apply 6 Sweepings. |
+| C18 | **Dust Up** | Sweepings | Deed · 1 | Your front broom strikes ALL enemies. Apply 2 Sweepings to ALL enemies. | 3 Sweepings. |
+| C19 | **Cobwebs** | Sweepings | Working · 0 | Apply 3 Sweepings. Draw 1 card. | Apply 5 Sweepings. |
+| C20 | **Brush Off** | Sweepings | Deed · 1 | Deal 7 damage. Apply 2 Sweepings. | Deal 10 damage. Apply 3 Sweepings. |
 
 ### 3.3 Uncommon (35)
 
-| # | Name | Axis | Type · Cost | Text | Upgrade |
-|---|---|---|---|---|---|
-| U01 | **The Hatchet** | Brooms | Working · 1 | Split your front broom in two, each with half its Momentum. | Cost 0 |
-| U02 | **Fresh Bristles** | Brooms | Rite · 1 | Brooms you animate or split gain 2 Momentum. | 3 Momentum |
-| U03 | **More Water!** | Brooms | Working · 1 | Animate 2 brooms. +3 Puddles. | +1 Puddle |
-| U04 | **Top to Bottom** | Brooms | Deed · 2 | Every broom strikes twice. | Every broom strikes twice +1 |
-| U05 | **Flying Bristles** | Brooms | Deed · 1 | Deal 2 damage to ALL enemies for each broom. | 3 per broom |
-| U06 | **Head Count** | Brooms | Working · 1 | Draw 2 cards. With 4 or more brooms, gain 1 Energy. | Draw 3 |
-| U07 | **Line Up** | Brooms | Working · 0 | Your broom with the most Momentum moves to the front. Draw 1 card. | Draw 2 |
-| U08 | **Faster and Faster** | Momentum | Rite · 1 | Brooms gain 2 Momentum when they sweep, not 1. | Also: every broom gains 1 Momentum now |
-| U09 | **Heavy Handle** | Momentum | Deed · 2 | Strike for double. | Strike for double +4 |
-| U10 | **Pass the Handle** | Momentum | Working · 0 | Every other broom gives 1 Momentum to your front broom. | 2 each |
-| U11 | **Won't Stand Still** | Momentum | Working · 1 | Your front broom becomes Restless. Exhaust. | It also gains 2 Momentum |
-| U12 | **Rap on the Knuckles** | Momentum | Deed · 1 | Strike. If the enemy intends to attack, strike again. | Strike +2 |
-| U13 | **Runaway Broom** | Momentum | Deed · 1 | Strike +8. Your front broom loses 3 Momentum. | Strike +12 |
-| U14 | **Wetted Bristles** | Momentum | Working · 1 | Every broom is Soaked. +2 Puddles. | Cost 0 |
-| U15 | **Stehe! Stehe!** | Buckets | Working · 1 | Every broom becomes a bucket. | Each holds 2 more |
-| U16 | **Brimful** | Buckets | Working · 1 | Double the water in your front bucket. | Cost 0 |
-| U17 | **Top Up** | Buckets | Working · 0 | If you have a bucket, gain 5 Block. | 7 Block |
-| U18 | **Splash Back** | Buckets | Working · 1 | Gain 6 Block. Enemies that hit your buckets this turn are Doused. | 9 Block |
-| U19 | **Ladle Out** | Buckets | Deed · 1 | Deal damage equal to half your front bucket's water. It keeps the water. | Half +4 |
-| U20 | **Hoops and Staves** | Buckets | Rite · 1 | A bucket that would break is emptied instead. The broom stays. | Buckets hold 2 more when they form |
-| U21 | **Bucket Line** | Buckets | Working · 1 | Your two front brooms become buckets. Each holds 4 more. | 6 more |
-| U22 | **Let It Rise** | Water | Rite · 1 | When the Overflow comes, every broom gains 3 Momentum. | 4 Momentum |
-| U23 | **Cloudburst** | Water | Working · 1 | +5 Puddles. Apply Doused to ALL enemies. | Cost 0 |
-| U24 | **Dry Socks** | Water | Rite · 1 | After each Overflow, heal 4 HP. | Heal 6 |
-| U25 | **Brimming Over** | Water | Deed · 2 | The Overflow comes now. Exhaust. | Cost 1 |
-| U26 | **Undertow** | Water | Deed · 1 | Deal 8 damage. With 5 or more Puddles, deal it to ALL enemies. | 12 damage |
-| U27 | **Ankle Deep** | Water | Working · 0 | Gain Block equal to your Puddles. | Puddles +3 |
-| U28 | **Bail Water** | Water | Working · 1 | Remove up to 5 Puddles. Gain 2 Block for each. | 3 Block each |
-| U29 | **Dustpan and Brush** | Sweepings | Rite · 1 | Whenever a broom strikes, apply 1 Sweepings. | Innate |
-| U30 | **Clean Sweep** | Sweepings | Deed · 1 | Strike. If it kills, gain 1 Energy and draw 1 card. | Strike +3 |
-| U31 | **Under the Rug** | Sweepings | Working · 1 | Double an enemy's Sweepings. | Cost 0 |
-| U32 | **Pile It Up** | Sweepings | Deed · 1 | Deal damage equal to the enemy's Sweepings. | Sweepings +4 |
-| U33 | **Dust Sheet** | Sweepings | Working · 1 | Gain 6 Block. Apply 2 Sweepings to ALL enemies. | 9 Block, 3 Sweepings |
-| U34 | **Dust Devil** | Sweepings | Deed · 2 | Deal 3 damage to ALL enemies three times. Each hit applies 1 Sweepings. | 4 damage |
-| U35 | **Shake the Rug** | Sweepings | Deed · 1 | Strike. Apply Sweepings equal to your front broom's Momentum. | Strike +3 |
+| # | Name | Axis | Type · Cost | Act | Text | Upgrade |
+|---|---|---|---|---|---|---|
+| U01 | **The Hatchet** | Brooms | Working · 1 | I | Split your front broom in two, each with half its Momentum. | Cost 0. |
+| U02 | **Fresh Bristles** | Brooms | Rite · 1 | I | Brooms you animate or split start with 2 more Momentum. | 3 more. |
+| U03 | **More Water!** | Brooms | Working · 1 | I | Animate 2 brooms. Add 3 Puddles. | Animate 3 brooms. |
+| U04 | **Top to Bottom** | Brooms | Deed · 2 | II | Every broom strikes twice. | Three times. |
+| U05 | **Flying Bristles** | Brooms | Deed · 1 | I | Deal 2 damage to ALL enemies for each broom. | 3 per broom. |
+| U06 | **Head Count** | Brooms | Working · 1 | I | Draw 2 cards. With 4 or more brooms, gain 1 Energy. | With 3 or more brooms. |
+| U07 | **Line Up** | Brooms | Working · 0 | I | Your strongest broom moves to the front. Draw 1 card. | …and gains 2 Momentum. |
+| U08 | **Faster and Faster** | Momentum | Rite · 1 | II | Brooms gain 2 Momentum when they sweep, not 1. | Every broom gains 1 now. |
+| U09 | **Heavy Handle** | Momentum | Deed · 2 | I | Strike for double. | Strike for triple. |
+| U10 | **Pass the Handle** | Momentum | Working · 0 | I | Every other broom gives 1 Momentum to your front broom. | Gives 2. |
+| U11 | **Won't Stand Still** | Momentum | Working · 1 | I | Your front broom becomes Restless. Exhaust. | It also gains 2 Momentum. |
+| U12 | **Rap on the Knuckles** | Momentum | Deed · 1 | I | Strike. If the enemy intends to attack, strike again. | Strike +2, both times. |
+| U13 | **Runaway Broom** | Momentum | Deed · 1 | I | Strike +8. Your front broom loses 3 Momentum. | Strike +12. |
+| U14 | **Wetted Bristles** | Momentum | Working · 1 | II | Every broom is Soaked. Add 2 Puddles. | Cost 0. |
+| U15 | **Stehe! Stehe!** | Buckets | Working · 1 | I | Every broom becomes a bucket. | Each holds 3 more. |
+| U16 | **Brimful** | Buckets | Working · 1 | I | Double the water in your front bucket. | Cost 0. |
+| U17 | **Top Up** | Buckets | Working · 0 | I | If you have a bucket, gain 5 Block. | 7 Block. |
+| U18 | **Splash Back** | Buckets | Working · 1 | I | Gain 6 Block. Every enemy that intends to attack is Doused. | Gain 9 Block. |
+| U19 | **Ladle Out** | Buckets | Deed · 1 | I | Deal damage equal to half your Block. | Half your Block, +4. |
+| U20 | **Hoops and Staves** | Buckets | Rite · 1 | II | A bucket that would break empties instead. Its broom stays. | New buckets hold 2 more. |
+| U21 | **Bucket Line** | Buckets | Working · 1 | I | Your two front brooms become buckets. Each holds 4 more. | 6 more. |
+| U22 | **Let It Rise** | Water | Rite · 1 | I | When the Overflow comes, every broom gains 3 Momentum. | 5 Momentum. |
+| U23 | **Cloudburst** | Water | Working · 1 | I | Apply Doused to ALL enemies. Add 5 Puddles. | Cost 0. |
+| U24 | **Dry Socks** | Water | Rite · 1 | I | After each Overflow, heal 4 HP. | Heal 6. |
+| U25 | **Brimming Over** | Water | Working · 2 | II | The Overflow comes now. Exhaust. | Cost 1. |
+| U26 | **Undertow** | Water | Deed · 1 | I | Deal 8 damage. With 5 or more Puddles, deal it to ALL enemies. | 12 damage. |
+| U27 | **Ankle Deep** | Water | Working · 0 | I | Gain Block equal to your Puddles. | Your Puddles, +3. |
+| U28 | **Bail Water** | Water | Working · 1 | I | Remove up to 5 Puddles. Gain 2 Block for each. | 3 Block for each. |
+| U29 | **Dustpan and Brush** | Sweepings | Rite · 1 | I | Whenever a broom strikes, apply 1 Sweepings. | Apply 3 to ALL enemies now. |
+| U30 | **Clean Sweep** | Sweepings | Deed · 1 | I | Strike. If it kills, gain 1 Energy and draw 1 card. | Strike +3. |
+| U31 | **Under the Rug** | Sweepings | Working · 1 | II | Double an enemy's Sweepings. | Cost 0. |
+| U32 | **Pile It Up** | Sweepings | Deed · 1 | I | Deal damage equal to the enemy's Sweepings. | Retain. |
+| U33 | **Dust Sheet** | Sweepings | Working · 1 | I | Gain 6 Block. Apply 2 Sweepings to ALL enemies. | Gain 9 Block. Apply 3. |
+| U34 | **Dust Devil** | Sweepings | Deed · 2 | II | Deal 3 damage to ALL enemies three times. Each hit applies 1 Sweepings. | 4 damage. |
+| U35 | **Shake the Rug** | Sweepings | Deed · 1 | I | Strike. Apply Sweepings equal to your front broom's Momentum. | Strike +3. |
 
 ### 3.4 Rare (25)
 
-| # | Name | Axis | Type · Cost | Text | Upgrade |
-|---|---|---|---|---|---|
-| R01 | **Wehe! Wehe!** | Brooms | Working · 1 | Split your front broom. Both halves keep its full Momentum. Exhaust. | Cost 0 |
-| R02 | **They Keep Coming** | Brooms | Rite · 2 | At the start of your turn, animate a broom. | Innate |
-| R03 | **The Whole Cupboard** | Brooms | Working · 2 | Animate brooms until you have 5. Exhaust. | Cost 1 |
-| R04 | **The Spirits I Called** | Brooms | Deed · X | Every broom strikes X times. | X + 1 times |
-| R05 | **Marching in Step** | Brooms | Rite · 1 | Whenever you animate a broom, every broom strikes. | Innate |
-| R06 | **Sleepless Brooms** | Momentum | Rite · 2 | Every broom is Restless. | Innate |
-| R07 | **The Master's Broom** | Momentum | Working · 1 | Double your front broom's Momentum. Exhaust. | Cost 0 |
-| R08 | **Quick as Lightning** | Momentum | Deed · 1 | Strike three times. | Four times |
-| R09 | **Sweep Them Out** | Momentum | Deed · 2 | Strike. If it kills, strike the next enemy, and so on. | Strike +5 |
-| R10 | **Heirloom Handle** | Momentum | Rite · 1 | When a broom is lost, your front broom gains its Momentum. | Innate |
-| R11 | **Water Butt** | Buckets | Rite · 2 | Your buckets don't tip out at the start of your turn. | Innate |
-| R12 | **Pour It All Out** | Buckets | Deed · 2 | Tip out every bucket. Deal their water to ALL enemies. | Cost 1 |
-| R13 | **Brooms and Buckets** | Buckets | Rite · 2 | Buckets sweep too. | Innate |
-| R14 | **In die Ecke, Besen!** | Buckets | Working · 2 | Every broom strikes, then becomes a bucket. Remove all Puddles. Exhaust. | Cost 1 |
-| R15 | **Copper Bottoms** | Buckets | Rite · 2 | Block you gain goes into every bucket, not just the front one. | Innate |
-| R16 | **Deluge** | Water | Rite · 2 | The Overflow deals double damage to enemies. | Innate |
-| R17 | **Rising Damp** | Water | Rite · 1 | At the start of your turn, gain 1 Energy and +2 Puddles. | Innate |
-| R18 | **Wetter and Wetter** | Water | Rite · 1 | Whenever you gain Puddles, deal that much damage to a random enemy. | Innate |
-| R19 | **The Forgotten Word** | Water | Working · 0 | Double your Puddles. Every broom gains 3 Momentum. Exhaust. | 5 Momentum |
-| R20 | **Bow Wave** | Water | Deed · 2 | Deal damage equal to your Puddles to ALL enemies, twice. | Three times |
-| R21 | **Spring Cleaning** | Sweepings | Rite · 2 | At the end of your turn, every enemy gets Sweepings equal to your brooms. | Innate |
-| R22 | **Out the Door** | Sweepings | Working · 1 | Sweep out an enemy whose HP is at most twice its Sweepings. Exhaust. | Cost 0 |
-| R23 | **Rag-and-Bone** | Sweepings | Rite · 1 | When an enemy is swept out, its Sweepings move to another enemy. | Innate |
-| R24 | **Heap Upon Heap** | Sweepings | Rite · 2 | Enemies are swept out at twice their Sweepings. | Innate |
-| R25 | **Dust to Dust** | Sweepings | Deed · 2 | Deal damage to ALL enemies equal to their own Sweepings. | Cost 1 |
+| # | Name | Axis | Type · Cost | Act | Text | Upgrade |
+|---|---|---|---|---|---|---|
+| R01 | **Wehe! Wehe!** | Brooms | Working · 1 | I | Split your front broom. Both halves keep its full Momentum. Exhaust. | Cost 0. |
+| R02 | **They Keep Coming** | Brooms | Rite · 2 | II | At the start of your turn, animate a broom. | …with 2 more Momentum. |
+| R03 | **The Whole Cupboard** | Brooms | Working · 2 | I | Animate brooms until you have 5. Exhaust. | Cost 1. |
+| R04 | **The Spirits I Called** | Brooms | Deed · 0 | III | Spend all your Energy: every broom strikes that many times. | …plus once. |
+| R05 | **Marching in Step** | Brooms | Rite · 1 | II | Whenever you animate a broom, every broom strikes. | Strikes +2. |
+| R06 | **Sleepless Brooms** | Momentum | Rite · 2 | III | Every broom is Restless. | Every broom gains 2 Momentum now. |
+| R07 | **The Master's Broom** | Momentum | Working · 1 | II | Double your front broom's Momentum. Exhaust. | Cost 0. |
+| R08 | **Quick as Lightning** | Momentum | Deed · 1 | I | Strike three times. | Four times. |
+| R09 | **Sweep Them Out** | Momentum | Deed · 2 | I | Strike. If it kills, strike the next enemy, and so on. | Strike +5. |
+| R10 | **Well Struck!** | Momentum | Deed · 1 | II | Strike. If your front broom has 10 or more Momentum, strike twice more. | 8 or more. |
+| R11 | **Water Butt** | Buckets | Rite · 2 | II | Your buckets don't tip out at the start of your turn. | Gain 5 Block. |
+| R12 | **Pour It All Out** | Buckets | Deed · 2 | II | Tip out every bucket. Deal their water to ALL enemies. | Cost 1. |
+| R13 | **Brooms and Buckets** | Buckets | Rite · 2 | III | Buckets sweep too. | Gain 6 Block. |
+| R14 | **In die Ecke, Besen!** | Buckets | Working · 2 | I | Every broom strikes, then becomes a bucket. Remove all Puddles. Exhaust. | Cost 1. |
+| R15 | **Copper Bottoms** | Buckets | Rite · 2 | IV | Block you gain goes into every bucket, not just the front one. | Gain 4 Block. |
+| R16 | **Deluge** | Water | Rite · 2 | III | The Overflow deals double damage to enemies. | Add 3 Puddles. |
+| R17 | **Rising Damp** | Water | Rite · 1 | II | At the start of your turn, gain 1 Energy and add 2 Puddles. | Add 1 Puddle. |
+| R18 | **Wetter and Wetter** | Water | Rite · 1 | III | Whenever you add Puddles, deal that much damage to a random enemy. | To ALL enemies. |
+| R19 | **The Forgotten Word** | Water | Working · 0 | II | Double your Puddles. Every broom gains 3 Momentum. Exhaust. | 5 Momentum. |
+| R20 | **Bow Wave** | Water | Deed · 2 | I | Deal damage equal to your Puddles to ALL enemies, twice. | Three times. |
+| R21 | **Spring Cleaning** | Sweepings | Rite · 2 | III | At the end of your turn, ALL enemies gain 1 Sweepings per broom. | Now and at each turn's end. |
+| R22 | **Out the Door** | Sweepings | Working · 1 | IV | Sweep out an enemy whose HP is at most twice its Sweepings. Exhaust. | Cost 0. |
+| R23 | **Dust Storm** | Sweepings | Deed · 2 | III | Every broom strikes ALL enemies. Each strike applies 1 Sweepings. | 2 Sweepings. |
+| R24 | **Heap Upon Heap** | Sweepings | Rite · 2 | IV | Enemies are swept out at twice their Sweepings. | ALL enemies gain 5 now. |
+| R25 | **Dust to Dust** | Sweepings | Deed · 2 | IV | Deal damage to ALL enemies equal to their own Sweepings. | Cost 1. |
 
-**Shape of the pool:** 29 Deeds, 36 Workings, 19 Rites (definitions, starters included); 10 cards cost 0 and one
-costs X (the other characters have 3 to 8 zero-cost cards); median text 8 words, longest 14; every rare has a usable
-effect in Act I. "Water" in the axis column is the Rising Water axis.
+**Shape of the pool:** 84 definitions (starters included): 30 Deeds, 37 Workings, 17 Rites. 11 cards cost 0 (the
+other characters have 3 to 8). Median text 9 words, none over 14 (a Rite's "Exhaust." counted). Act gates: Act I
+offers 20 Common, 28 Uncommon and 6 Rare; Act II adds 7 Uncommon and 8 Rare; Act III 7 Rare; Act IV 4 Rare.
+
+**Wording changes made while building (same effect as approved):** Cloudburst applies Doused before it adds the
+Puddles (so an Overflow it brings finds the enemies Doused); Line Up says "strongest broom" (a glossary term: the
+broom with the most Momentum); The Spirits I Called costs 0 and spends all your Energy itself, because the game has
+no X cost; a few upgraded Rites were shortened to stay within 14 words.
 
 ---
 
@@ -310,22 +319,26 @@ price; nothing cancels the Overflow.
 |---|---|---|---|---|
 | 1 | **Bent Bristles** | Common | Brooms you animate start with 2 more Momentum. | new broom 2 |
 | 2 | **Cooper's Hoop** | Common | Every new bucket holds 3 more. | bucket = Momentum |
-| 3 | **Floor Cloth** | Common | When the Overflow comes, gain 1 Energy and draw 2 cards. | Overflow as a spike |
-| 4 | **Soggy Grimoire** | Uncommon | After each Overflow, animate 2 brooms. | Overflow as a spike |
+| 3 | **Floor Cloth** | Common | When the Overflow comes, gain 1 Energy and draw 2 more cards next turn. | Overflow as a boost |
+| 4 | **Soggy Grimoire** | Uncommon | After each Overflow, animate a broom. | Overflow as a boost |
 | 5 | **Oiled Handles** | Uncommon | Buckets gain 1 Momentum at the end of your turn too. | buckets don't grow |
 | 6 | **Bristle Comb** | Uncommon | Your brooms sweep the enemy with the lowest HP, not the front one. | sweeps hit the front |
 | 7 | **Rag Bag** | Uncommon | When an enemy is swept out, animate a broom. | |
-| 8 | **Drain Grate** | Uncommon | At the end of a turn in which no broom swept, remove 3 Puddles. | buckets only stop new water |
+| 8 | **Drain Grate** | Uncommon | At the end of your turn, if no broom swept, remove 3 Puddles. | buckets only stop new water |
 | 9 | **Master's Birch Binding** | Rare | The Old Broom starts each fight Restless, with 2 more Momentum. | Old Broom 3 |
 | 10 | **Iron-Bound Pail** | Rare | A bucket that breaks stops the whole hit. | the rest goes on |
 | 11 | **Dowsing Rod** | Rare | Whenever you remove Puddles, deal that much damage to a random enemy. | |
 | 12 | **Silver Ferrule** | Rare | Your front broom's strikes hit ALL enemies. | strikes hit one |
 | 13 | **Rain Barrel** | Shop | The Overflow comes at 15 Puddles and deals 15. | 10 / 10 |
 | 14 | **Pump Handle** | Shop | Sweeps give 2 Momentum, and each brings 2 Puddles. | +1 / +1 |
-| 15 | **Lead-Lined Pail** | Shop | Buckets can't break. A bucket that would break adds 3 Puddles. | broken = lost |
+| 15 | **Lead-Lined Pail** | Shop | Buckets can't break. A bucket that would break adds 3 Puddles instead. | broken = lost |
 | 16 | **Wash Copper** | Shop | Start each fight with 2 more brooms and 5 Puddles. | 1 broom, 0 Puddles |
 | 17 | **Master's Hourglass** | Shop | Gain 1 Energy each turn. Sweeping no longer adds Momentum. | +1 Momentum per sweep |
-| 18 | **Leaky Roof** | Shop | Draw 1 more card each turn. +1 Puddle at the start of each turn. | |
+| 18 | **Leaky Roof** | Shop | Draw 1 more card each turn. Add 1 Puddle at the start of each turn. | |
+
+Floor Cloth pays next turn: most Overflows come from the end-of-turn sweep, when Energy and cards would be wasted.
+Drain Grate asks about the end-of-turn sweep only. Turn-start Energy (Rising Damp, Master's Hourglass, Floor Cloth)
+is held Energy, as everywhere in the game.
 
 Struck from the v0.1 draft: Oilskin Apron (cancelled the Overflow), The Old Master Returns (character relics are
 not boss relics in BnB).
@@ -360,10 +373,10 @@ every broom 3 faster for the next turn.
 **Price:** he takes every Overflow in full. Healing and Mop Up decide how far he can push it.
 
 **5.5 Out With the Rubbish (Sweepings).** Into the Dustpan, Dust Up, Cobwebs, Dustpan and Brush, Under the Rug;
-later Spring Cleaning, Heap Upon Heap, Rag-and-Bone. Many small hits stack a pile; the enemy goes when its HP meets
+later Spring Cleaning, Heap Upon Heap, Dust Storm. Many small hits stack a pile; the enemy goes when its HP meets
 the pile.
 *Line:* five brooms with Dustpan and Brush add five Sweepings each turn without a card; Under the Rug doubles the
-pile on a boss; Rag-and-Bone carries a finished pile to the next enemy.
+pile on a boss; Dust Storm piles it on every enemy at once.
 
 **Crossings that make the axes combine:** swarm floods fast (Brooms + Water); a bucket wall stops new water (Buckets
 calm Water); every-broom strikes feed Sweepings; Momentum feeds both strikes and bucket size.
@@ -396,6 +409,16 @@ calm Water); every-broom strikes feed Sweepings; Momentum feeds both strikes and
   bucket out (a retain-Block status keeps them, as Standing Stones does for anyone).
 - **The sweep** runs at the end of the bearer's turn, the Restless sweeps and the Old Broom's return at its start;
   strikes are attacks by the hero, so Strength, Doubt and Liable apply with no new code.
+- **Rule bends (v0.4):** `BroomRules.Bends` lists, per status, which rule it bends and by how much a stack (new and
+  split brooms' Momentum, sweep Momentum and Puddles, bucket water, buckets that empty or stop the hit, buckets that
+  sweep, Block into every bucket, the Overflow's threshold, damage and multiplier, sweep targets, the front broom
+  striking all, every broom Restless, the dry-turn drain, the sweep-out multiplier, the opening line). A Rite's status
+  and a relic's hidden status both bend through it. The opening bends are laid on the line once the first turn start
+  has settled, because a relic hands out its status as that turn starts.
+- **Broom moments (v0.4):** one event, `BroomMomentCombatEvent`, for every moment a rule can hear: a broom swept, a
+  bucket broke, a broom was animated, a broom struck (target, amount), the Overflow came, an enemy was swept out,
+  Puddles came or went. Status triggers name them as TriggerEvent.BroomSwept, BucketBroken, BroomAnimated,
+  BroomStruck, Overflow, SweptOut, PuddlesAdded, PuddlesRemoved.
 - Godot draws the line of figures between him and the enemies, each with its number, bucket water and statuses, and
   his Puddles as a gauge of ten.
 - **The id is reused.** The shelved character's roster entry stays behind `Archived.Apprentice`; the new one is built
@@ -420,4 +443,38 @@ HP, then single cards.
 1. Core: broom figures, untargetable brooms, the damage router through buckets, the sweep and the tip-out.
 2. The rules, the four starters, the 20 Commons, Sweepings and Doused, Restless and Soaked; tutorial rooms.
 3. Playtest and bench against the Lieutenant; adjust the rules if they need it.
-4. Then the 35 Uncommons, 25 Rares and 18 relics.
+4. Then the 35 Uncommons, 25 Rares and 18 relics. (Built 2026-12-03, at the user's word, ahead of step 3.)
+
+---
+
+## 9. Card progression (user, 2026-12-03)
+
+As the Lieutenant (META_PROGRESSION_PLAN.md §1): he starts with 30 of his 80 cards and 10 of his 18 relics and earns
+the rest over twelve levels, one sealed folder (booster) per level from 2 to 13. Variety over power: every axis is
+playable from the start with its plain cards; each booster deepens one axis, the second round of boosters brings its
+Rites and Rares, and the last two cross the axes. Same XP and level costs as hers.
+
+**Start (30 cards):**
+- 12 Common: Spare Broom, Clean Corners, Swat, Beat the Rug, Elbow Grease, Pail and Ladle, Wet Mop, Washtub, Mop Up,
+  Splash, Into the Dustpan, Brush Off.
+- 12 Uncommon: Flying Bristles, Head Count, Heavy Handle, Rap on the Knuckles, Runaway Broom, Top Up, Splash Back,
+  Bucket Line, Undertow, Bail Water, Clean Sweep, Dust Sheet.
+- 6 Rare (the Act I ones): Wehe! Wehe!, The Whole Cupboard, Quick as Lightning, Sweep Them Out, In die Ecke, Besen!,
+  Bow Wave.
+
+**Start (10 relics):** the 3 Common and 5 Uncommon, Wash Copper and Leaky Roof.
+
+| Level | Booster | Cards | Relic |
+|---|---|---|---|
+| 2 | Many Brooms I | Many Hands, Broom Cupboard, The Hatchet, More Water! | |
+| 3 | Momentum I | Soapsuds, Pass the Handle, Won't Stand Still, Line Up | Pump Handle |
+| 4 | Buckets I | Slosh, Stehe! Stehe!, Brimful, Ladle Out | Iron-Bound Pail |
+| 5 | Rising Water I | Fill the Basin, Dishwater, Cloudburst, Ankle Deep | Rain Barrel |
+| 6 | Sweepings I | Dust Up, Cobwebs, Shake the Rug, Pile It Up | |
+| 7 | Many Brooms II | Fresh Bristles, Top to Bottom, They Keep Coming, Marching in Step | Master's Birch Binding |
+| 8 | Momentum II | Faster and Faster, Wetted Bristles, The Master's Broom, Well Struck! | Silver Ferrule |
+| 9 | Buckets II | Hoops and Staves, Water Butt, Pour It All Out, Brooms and Buckets | Lead-Lined Pail |
+| 10 | Rising Water II | Let It Rise, Dry Socks, Brimming Over, Rising Damp, The Forgotten Word | Dowsing Rod |
+| 11 | Sweepings II | Dustpan and Brush, Under the Rug, Dust Devil, Spring Cleaning, Dust Storm | |
+| 12 | Crossings | The Spirits I Called, Sleepless Brooms, Deluge, Wetter and Wetter | Master's Hourglass |
+| 13 | The final folder | Copper Bottoms, Out the Door, Heap Upon Heap, Dust to Dust | |
