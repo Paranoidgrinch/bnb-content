@@ -2,7 +2,7 @@
 
 Generated: `dotnet run --project Converter -- --art-slots ART_SLOTS.md`. **Do not edit by hand.**
 
-**888 pictures**: 472 cards, 270 relics, 142 bodies
+**972 pictures**: 556 cards, 270 relics, 142 bodies
 (every enemy, elite and boss) and 4 the player can be. Every one of them is filled today by a PLACEHOLDER — a plate with the file's own
 name and the word placeholder on it, written by `bnb-godot/tools/make-card-art.py`,
 `make-relic-art.py` and `make-enemy-art.py`. A painted picture replaces one by being saved over it, so
@@ -112,18 +112,18 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | — | `remembrance_string` | Remembrance String | uncommon | At the end of your turn, each card you Retain costs 1 less until it is played. |
 | — | `ember_box` | Ember Box | uncommon | Whenever Held Energy arrives, draw 1 card. |
 | — | `charnel_ledger` | Charnel Ledger | rare | Unread effects happen twice. |
-| — | `rowan_pin` | Rowan Pin | common | The first time each turn a card goes into the cauldron, gain 3 Block. |
+| — | `rowan_pin` | Rowan Pin | common | The first card you put into the pot each turn also gives 3 Block. |
 | — | `three_knot_cord` | Three-Knot Cord | common | Whenever a Hex bursts, that enemy gains 1 Hexed. |
-| — | `found_button` | Found Button | common | Whenever a Misfortune roll fails, gain 4 Block. |
-| — | `greasy_ladle` | Greasy Ladle | uncommon | Your first Brew each turn draws 1 card. |
-| — | `iron_trivet` | Iron Trivet | uncommon | If you end your turn with the cauldron Ready, gain 6 Block. |
-| — | `crows_toe` | Crow's Toe | uncommon | The first time each turn you hit an enemy whose Hex bursts at the end of its next turn, deal 5 more damage. |
-| — | `beeswax_cup` | Beeswax Cup | uncommon | The first time each turn you are healed, gain 2 Ward Wax. |
-| — | `knucklebone_pair` | Knucklebone Pair | uncommon | The first time each turn a Misfortune roll fails, 2 Misfortune stays on that enemy. |
-| — | `false_bottom_pot` | False-Bottom Pot | rare | The cauldron takes a fourth card in reserve. It is not part of the Brew, and stays for the next one. |
-| — | `first_bell` | First Bell | rare | The first time you Hex an enemy, its Threefold count starts a step ahead. |
-| — | `black_cats_collar` | Black Cat's Collar | rare | The first Misfortune roll that fails each turn is rolled again. |
-| — | `grandams_ember` | Grandam's Ember | rare | Once each combat, Hearth healing may restore HP you lost before the fight. |
+| — | `stock_bone` | Stock Bone | common | Each fight starts with a Hearth Morsel in the pot. |
+| — | `greasy_ladle` | Greasy Ladle | uncommon | Whenever the pot boils, draw 1 card. |
+| — | `crows_toe` | Crow's Toe | uncommon | Your first hit each turn Plucks. |
+| — | `found_button` | Found Button | uncommon | Whenever an enemy's Misfortune misses, gain 4 Block. |
+| — | `iron_trivet` | Iron Trivet | uncommon | At the end of your turn, gain 3 Block for each Brew in your hand. |
+| — | `bone_strainer` | Bone Strainer | uncommon | Junk in the pot counts as a family you name when it boils. |
+| — | `false_bottom_pot` | False-Bottom Pot | rare | The pot holds four. The Brew is made from the first three; the fourth card's gift happens when it boils. |
+| — | `passing_bell` | Passing Bell | rare | When the pot boils, every Hex bursts twice. |
+| — | `black_cats_collar` | Black Cat's Collar | rare | When the pot boils, Misfortune rolls twice; either roll can land. |
+| — | `grandams_ember` | Grandam's Ember | rare | At the start of your turn, if the pot holds two cards, add a Hearth Morsel. |
 | — | `zl_relic_bent_bristles` | Bent Bristles | common | Brooms you animate start with 2 more Momentum. |
 | — | `zl_relic_coopers_hoop` | Cooper's Hoop | common | Every new bucket holds 3 more. |
 | — | `zl_relic_floor_cloth` | Floor Cloth | common | When the Overflow comes, gain 1 Energy and draw 2 more cards next turn. |
@@ -177,12 +177,12 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | — | `indemnity_stamp` | Long-Form Ledger | shop | Every card reward shows one more card to choose from. Everything in a Shop costs 10% more. |
 | — | `archive_voucher_roll` | Assent Ribbon | shop | Whenever you Ratify an enemy, apply 1 Doubt and 2 Paperwork to it. |
 | — | `departmental_purchase_order` | Second Opinion | shop | Whenever you apply Doubt, apply 1 more. |
-| — | `bone_strainer` | Bone Strainer | shop | Dregs in a mixed Brew count as a family you name. They never make a concentrated one. |
-| — | `apothecarys_scale` | Apothecary's Scale | shop | Your first Brew each combat of three different families costs no Energy. |
-| — | `yesterdays_jar` | Yesterday's Jar | shop | After your first Brew each combat, the last ingredient stays in the cauldron. |
-| — | `cats_eye_coin` | Cat's-Eye Coin | shop | After winning a combat, gain 5 Gold for each Misfortune that landed in it, at most 15. |
-| — | `black_spoon` | Black Spoon | shop | The first time each combat you brew a Hidden Recipe, gain 1 Energy and draw 1 card. |
-| — | `herb_wifes_rack` | Herb-Wife's Rack | shop | Every Brew with a Hearth ingredient also heals 2 HP lost this combat. |
+| — | `cracked_cauldron` | Cracked Cauldron | shop | The pot boils at two. Brews give only those two gifts. |
+| — | `yesterdays_jar` | Yesterday's Jar | shop | After each boil, the last ingredient stays. Your first ingredient each turn isn't free. |
+| — | `apothecarys_scale` | Apothecary's Scale | shop | Ingredients cost no Energy. Brews lose Retain. |
+| — | `hag_stone` | Hag Stone | shop | Two of one family make a Strong Brew. You can't make Hidden Recipes. |
+| — | `blood_pudding` | Blood Pudding | shop | Every Morsel fills two places. Whenever you Pluck, lose 1 HP. |
+| — | `mandrake_root` | Mandrake Root | shop | Whenever the pot boils, gain 1 Energy and lose 2 HP. |
 | — | `zl_relic_rain_barrel` | Rain Barrel | shop | The Overflow comes at 15 Puddles and deals 15. |
 | — | `zl_relic_pump_handle` | Pump Handle | shop | Sweeps give 2 Momentum, and each brings 2 Puddles. |
 | — | `zl_relic_lead_lined_pail` | Lead-Lined Pail | shop | Buckets can't break. A bucket that would break adds 3 Puddles instead. |
@@ -538,7 +538,7 @@ Drawn like a body and facing RIGHT — the player stands on the left of the aren
 | `lieutenant` | The Lieutenant | New stripes on an old uniform, and always first through the door. |
 | `sorcerers_apprentice` | The Sorcerer's Apprentice | Woke the brooms with half a spell, and cannot remember the word that stops them. |
 
-## Cards — 472 pictures
+## Cards — 556 pictures
 
 No visual canon was ever written for the cards, so the row carries the card's own rules
 text instead of a brief. Act = the act that unlocks it; the starters, the Junk and the
@@ -762,100 +762,185 @@ cards a boss or a door hands over are never offered and have no act.
 | `sifted_ashes` | Sifted Ashes | deed | uncommon | Deal 5 damage, plus 4 for each kind of card in your Exhausted pile (Deed, Working, Rite, Junk). |
 | `unburied` | Unburied | working | rare | Shuffle every Exhausted card except Junk into your draw pile. Gain 3 Block for each. Exhaust. |
 
-### Hedge Witch — 90
+### Hedge Witch — 175
 
 | code | title | type | rarity | what it does |
 |---|---|---|---|---|
-| `adder_in_the_sleeve` | Sleeve Adder | deed | uncommon | Retain. Deal 5 damage, and 3 more for each turn it has waited in your hand (at most 9 more). |
+| `a_watched_pot` | A Watched Pot | rite | rare | If the pot holds two cards at turn end, your Block doesn't fade. |
 | `adders_nip` | Adder's Nip | deed | starter | Deal 6 damage. |
-| `bad_penny` | Bad Penny | working | uncommon | Apply 5 Misfortune. If its roll fails, 3 Misfortune stays for its next action. |
-| `badgers_temper` | Badger's Temper | deed | uncommon | Deal 7 damage. If the target intends to Attack, deal 4 more. |
-| `bane_root` | Bane-Root | rite | rare | After a Hex bursts, that enemy gains 2 Hexed. |
+| `bad_penny` | Bad Penny | working | uncommon | Apply 15% Misfortune. Whenever it misses, it gains 10% more. |
 | `birch_bark_wrap` | Birch-Bark Wrap | working | common | Gain 8 Block. |
-| `bite_the_hand` | Bite the Hand | deed | uncommon | Deal 6 damage. If the target has any positive Status, deal 6 more. |
-| `bitter_tea` | Bitter Tea | working | common | Draw 1 card. Heal 1 HP lost this combat. |
-| `black_cat` | Black Cat | deed | common | Deal 4 damage. Apply 5 Misfortune. |
-| `borrowed_luck` | Borrowed Luck | working | rare | Remove all Misfortune from an enemy. Gain 2 Block for each, and draw 1 card for every 4. |
-| `bramble_switch` | Bramble Switch | deed | common | Deal 7 damage. If the target is Hexed, deal 3 more. |
-| `briar_sweep` | Briar Sweep | deed | common | Deal 9 damage to ALL enemies. |
-| `broken_mirror` | Broken Mirror | working | uncommon | Apply 10 Misfortune. Shuffle a Mirror Shard into your draw pile. |
-| `call_the_third_night` | Witching Hour | working | rare | The target's Hex bursts now: it loses 3 HP for each Hexed. Its Threefold count starts again. |
-| `carrion_flight` | Carrion Flight | deed | rare | Deal 3 damage 6 times. Once the target has fallen, the rest strike a random enemy. |
-| `cast_the_knucklebones` | Knucklebones | working | uncommon | Choose one: apply 5 Misfortune; or apply 0 to 12 Misfortune, at random. |
-| `charm_backwards` | Charm Backwards | working | uncommon | Apply 8 Hexed. Its Threefold count goes back by 1. |
-| `clamp_the_lid` | Clamp the Lid | working | uncommon | Gain 7 Block. If the cauldron is Sheltering, gain 4 Ward Wax. |
-| `comfrey_poultice` | Comfrey Poultice | working | uncommon | Heal 3 HP lost this combat. If you are at or below half your HP, heal 7 instead. |
+| `bird_in_the_hand` | Bird in the Hand | deed | rare | Deal 5 damage twice. Pluck twice. |
+| `bite_the_hand` | Bite the Hand | deed | uncommon | Deal 7 damage. If it has a buff, deal 7 more and Pluck. |
+| `black_cat` | Black Cat | deed | common | Deal 5 damage. Apply 15% Misfortune. |
+| `blackthorn_winter` | Blackthorn Winter | rite | rare | Whenever you're attacked, the attacker takes 3 and gains 2 Hexed. |
+| `bottle_tree` | Bottle Tree | rite | uncommon | Whenever you play a Brew, ALL enemies gain 1 Hexed. |
+| `bramble_switch` | Bramble Switch | deed | common | Deal 7 damage, 11 if it is Hexed. |
+| `brew_fang` | Thin Brew | working | token | Deal 6 damage. |
+| `brew_fang_fang` | Thin Brew | working | token | Deal 12 damage. |
+| `brew_fang_fang_fang` | Red Teeth | working | token | Deal 8 damage 3 times. |
+| `brew_fang_fang_fortune` | Hare's Luck | working | token | Deal 12 damage. Apply 15% Misfortune. |
+| `brew_fang_fang_hearth` | Hunter's Stew | working | token | Deal 12 damage. Draw 1. Mend 2. |
+| `brew_fang_fang_hex` | Snake-Curse | working | token | Deal 12 damage. Apply 3 Hexed. |
+| `brew_fang_fang_husk` | Thornhide | working | token | Deal 12 damage. Gain 6 Block. |
+| `brew_fang_fortune` | Thin Brew | working | token | Deal 6 damage. Apply 15% Misfortune. |
+| `brew_fang_fortune_fortune` | Cat's Claw | working | token | Deal 6 damage. Apply 30% Misfortune. |
+| `brew_fang_hearth` | Thin Brew | working | token | Deal 6 damage. Draw 1. Mend 2. |
+| `brew_fang_hearth_fortune` | Rook Pie | working | token | Deal 6 damage. Apply 15% Misfortune. Draw 1. Mend 2. |
+| `brew_fang_hearth_hearth` | Oxtail Soup | working | token | Deal 6 damage. Draw 2. Mend 4. |
+| `brew_fang_hex` | Thin Brew | working | token | Deal 6 damage. Apply 3 Hexed. |
+| `brew_fang_hex_fortune` | Snake Oil | working | token | Deal 6 damage. Apply 3 Hexed. Apply 15% Misfortune. |
+| `brew_fang_hex_hearth` | Hotchpotch | working | token | Deal 6 damage. Apply 3 Hexed. Draw 1. Mend 2. |
+| `brew_fang_hex_hex` | Witch-Bite | working | token | Deal 6 damage. Apply 6 Hexed. |
+| `brew_fang_hex_husk` | Briar Hex | working | token | Deal 6 damage. Apply 3 Hexed. Gain 6 Block. |
+| `brew_fang_husk` | Thin Brew | working | token | Deal 6 damage. Gain 6 Block. |
+| `brew_fang_husk_fortune` | Fox's Chance | working | token | Deal 6 damage. Apply 15% Misfortune. Gain 6 Block. |
+| `brew_fang_husk_hearth` | Poacher's Pot | working | token | Deal 6 damage. Gain 6 Block. Draw 1. Mend 2. |
+| `brew_fang_husk_husk` | Hedgehog Broth | working | token | Deal 6 damage. Gain 12 Block. |
+| `brew_fortune` | Thin Brew | working | token | Apply 15% Misfortune. |
+| `brew_fortune_fortune` | Thin Brew | working | token | Apply 30% Misfortune. |
+| `brew_fortune_fortune_fortune` | Black Cat's Luck | working | token | It is Jinxed. |
+| `brew_hearth` | Thin Brew | working | token | Draw 1. Mend 2. |
+| `brew_hearth_fortune` | Thin Brew | working | token | Apply 15% Misfortune. Draw 1. Mend 2. |
+| `brew_hearth_fortune_fortune` | Tea Leaves | working | token | Apply 30% Misfortune. Draw 1. Mend 2. |
+| `brew_hearth_hearth` | Thin Brew | working | token | Draw 2. Mend 4. |
+| `brew_hearth_hearth_fortune` | Wassail | working | token | Apply 15% Misfortune. Draw 2. Mend 4. |
+| `brew_hearth_hearth_hearth` | Hearth Physic | working | token | Draw 2. Gain 1 Energy. Mend 5. |
+| `brew_hex` | Thin Brew | working | token | Apply 3 Hexed. |
+| `brew_hex_fortune` | Thin Brew | working | token | Apply 3 Hexed. Apply 15% Misfortune. |
+| `brew_hex_fortune_fortune` | Ill Star | working | token | Apply 3 Hexed. Apply 30% Misfortune. |
+| `brew_hex_hearth` | Thin Brew | working | token | Apply 3 Hexed. Draw 1. Mend 2. |
+| `brew_hex_hearth_fortune` | Poppy Tea | working | token | Apply 3 Hexed. Apply 15% Misfortune. Draw 1. Mend 2. |
+| `brew_hex_hearth_hearth` | Fever Tea | working | token | Apply 3 Hexed. Draw 2. Mend 4. |
+| `brew_hex_hex` | Thin Brew | working | token | Apply 6 Hexed. |
+| `brew_hex_hex_fortune` | Crooked Moon | working | token | Apply 6 Hexed. Apply 15% Misfortune. |
+| `brew_hex_hex_hearth` | Bitter Ale | working | token | Apply 6 Hexed. Draw 1. Mend 2. |
+| `brew_hex_hex_hex` | Third Night | working | token | Apply 5 Hexed to ALL enemies. Every Hex bursts. |
+| `brew_hex_hex_husk` | Black Bark | working | token | Apply 6 Hexed. Gain 6 Block. |
+| `brew_hex_husk` | Thin Brew | working | token | Apply 3 Hexed. Gain 6 Block. |
+| `brew_hex_husk_fortune` | Witch Cake | working | token | Apply 3 Hexed. Apply 15% Misfortune. Gain 6 Block. |
+| `brew_hex_husk_hearth` | Countercharm | working | token | Apply 3 Hexed. Gain 6 Block. Draw 1. Mend 2. |
+| `brew_hex_husk_husk` | Bark and Bane | working | token | Apply 3 Hexed. Gain 12 Block. |
+| `brew_husk` | Thin Brew | working | token | Gain 6 Block. |
+| `brew_husk_fortune` | Thin Brew | working | token | Apply 15% Misfortune. Gain 6 Block. |
+| `brew_husk_fortune_fortune` | Salt Pork | working | token | Apply 30% Misfortune. Gain 6 Block. |
+| `brew_husk_hearth` | Thin Brew | working | token | Gain 6 Block. Draw 1. Mend 2. |
+| `brew_husk_hearth_fortune` | House Blessing | working | token | Apply 15% Misfortune. Gain 6 Block. Draw 1. Mend 2. |
+| `brew_husk_hearth_hearth` | Thick Stew | working | token | Gain 6 Block. Draw 2. Mend 4. |
+| `brew_husk_husk` | Thin Brew | working | token | Gain 12 Block. |
+| `brew_husk_husk_fortune` | Wishbone Soup | working | token | Apply 15% Misfortune. Gain 12 Block. |
+| `brew_husk_husk_hearth` | Bone Broth | working | token | Gain 12 Block. Draw 1. Mend 2. |
+| `brew_husk_husk_husk` | Heartwood | working | token | Gain 14 Block and 5 Ward Wax. |
+| `briar_sweep` | Briar Sweep | deed | uncommon | Deal 9 damage to ALL enemies. |
+| `broken_mirror` | Broken Mirror | working | uncommon | Apply 40% Misfortune. Shuffle a Mirror Shard into your draw pile. |
+| `call_the_third_night` | Witching Hour | working | rare | Every Hex bursts twice. |
+| `carrion_flight` | Carrion Flight | deed | rare | Apply 2 Ripe to ALL enemies. Deal 3 damage to random enemies 6 times. |
 | `crooked_finger` | Crooked Finger | working | starter | Apply 4 Hexed. |
-| `crooked_horseshoe` | Crooked Horseshoe | working | common | Apply 6 Misfortune. |
-| `cross_your_fingers` | Crossed Fingers | working | uncommon | Apply 5 Misfortune. If its roll fails, you gain 6 Block before its action. |
-| `crows_peck` | Crow's Peck | deed | common | Deal 3 damage. If the target is at or below half its HP, deal 6 instead. |
-| `dead_mans_hex` | Dead Man's Hex | working | uncommon | Apply 5 Hexed. When the target dies, the healthiest other enemy takes on half its Hexed. |
-| `evil_eye` | Evil Eye | working | common | Deal 3 damage. Apply 3 Hexed. |
-| `familiars_supper` | Familiar's Supper | deed | uncommon | Deal 8 damage. If this kills, your next card into the cauldron is free. |
-| `for_what_ails_you` | For What Ails You | working | rare | Choose one: heal 4 HP lost this combat; remove 2 stacks of negative Statuses from yourself; draw 2 cards; or your next card into the cauldron is free. |
-| `full_pot` | Full Pot | working | rare | Gain 4 Block, and 3 more for each card in the cauldron. If it is Ready, gain 6 more. |
-| `grannys_physic` | Granny's Physic | working | rare | Remove every negative Status from yourself. Heal 3 HP lost this combat, and 2 more for each stack removed (at most 10 more). Exhaust. |
-| `hawthorn_switch` | Hawthorn Switch | deed | uncommon | Deal 8 damage. If the target is Hexed, its Threefold count moves on by 1. |
-| `hawthorn_wall` | Hawthorn Wall | working | uncommon | Gain 12 Block. Every enemy that attacks you this turn gains 2 Hexed. |
-| `hedge_thing` | Hedge-Thing | deed | uncommon | Deal 7 damage. If the cauldron is Sheltering, deal 4 more. |
-| `hedgehog_curl` | Hedgehog Curl | working | uncommon | Gain 5 Block. Every enemy attack on you this turn costs the attacker 2 damage. |
-| `hex_in_the_rafters` | Hex in the Rafters | rite | rare | The first Hex burst each enemy turn gives every other enemy 3 Hexed. |
-| `honey_and_onion` | Honey and Onion | working | uncommon | Heal 2 HP lost this combat. Remove 2 stacks of negative Statuses from yourself. |
-| `horn_spoon` | Horn Spoon | working | uncommon | Gain 6 Block. In the cauldron, whatever is brewed also gives 3 Ward Wax. |
-| `horseshoe_over_the_door` | Horseshoe | rite | uncommon | The first time each turn you apply Misfortune to an enemy, it gains 2 more. |
-| `hot_broth` | Hot Broth | working | common | Gain 6 Block. Heal 1 HP lost this combat. |
-| `ironwood` | Ironwood | rite | rare | The first time each turn an attack gets through your Block, gain 4 Ward Wax. |
-| `keep_the_drippings` | Drippings | rite | rare | Hearth healing that the combat-heal cap would waste becomes Ward Wax instead. |
-| `knock_on_wood` | Knock on Wood | working | common | Gain 3 Block. If any enemy has Misfortune, gain 3 more. |
-| `knotted_cord` | Knotted Cord | working | uncommon | Apply 2 Hexed. In the cauldron, it counts as two Hex. |
-| `last_breath_hex` | Last-Breath Hex | working | rare | Apply 6 Hexed. When the target dies, every other enemy takes on half its Hexed, rounded up, and its Threefold count. |
-| `loaded_knucklebones` | Loaded Bones | working | rare | Apply 3 Misfortune. Its next roll is rolled twice; either may land. |
-| `magpies_luck` | Magpie's Luck | working | uncommon | Apply 5 Misfortune. If it makes the target's action fail, draw 2 more cards next turn. |
-| `midwifes_hands` | Midwife's Hands | rite | uncommon | The first time you fall to a third of your HP or below this combat, heal 8 HP lost this combat. |
-| `mirror_shard` | Mirror Shard | junk | junk | Unplayable. Seven years, it says. |
-| `mugwort_poultice` | Mugwort Poultice | working | common | Heal 6 HP lost this combat. Exhaust. |
-| `murder_of_crows` | Murder of Crows | deed | uncommon | Deal 2 damage to a random enemy 4 times. |
-| `muttered_name` | Muttered Name | working | common | Apply 3 Hexed to ALL enemies. |
-| `nail_in_the_doorpost` | Doorpost Nail | rite | uncommon | The first time each turn you apply Hexed to an enemy, the healthiest other enemy gains 2 Hexed. |
-| `name_written_backwards` | Reversed Name | working | rare | Double the target's Hexed. Its Threefold count starts again. |
-| `nettle_tea` | Nettle Tea | working | starter | Gain 4 Block. Heal 1 HP lost this combat. |
-| `never_wash_the_pot` | Seasoned Pot | rite | rare | After each Brew, keep one of its ingredients in the cauldron. |
-| `ninth_life` | Ninth Life | rite | rare | After the first Misfortune that lands this combat, that enemy is left 4 Misfortune. |
-| `oakskin` | Oakskin | working | uncommon | Gain 6 Block. If the cauldron is Brewing, gain 4 more. |
-| `old_grudge` | Old Grudge | working | common | Apply 10 Hexed. |
-| `pot_lid` | Pot-Lid | working | starter | Gain 5 Block. If the cauldron is Sheltering, gain 3 more. |
-| `proper_supper` | Proper Supper | working | uncommon | Gain 5 Block. At the start of your next turn, heal 3 HP lost this combat. |
-| `put_the_kettle_on` | Put the Kettle On | working | uncommon | Gain 4 Block. Heal 1 HP lost this combat. Your next card into the cauldron is free. |
-| `scar_bark` | Scar-Bark | working | rare | Gain 5 Block, and 1 more for each HP attacks took from you last enemy turn (at most 15 more). |
-| `set_the_bone` | Set the Bone | working | common | Gain 11 Block. Heal 3 HP lost this combat. |
-| `seven_magpies` | Seven Magpies | working | uncommon | Apply 3 Misfortune to ALL enemies. If only one enemy stands, it gains 3 more. |
-| `seven_years_bad_luck` | Seven Years | working | rare | Apply 8 Misfortune. Until it lands, every roll the target wins leaves half the Misfortune behind. |
-| `shed_skin` | Shed Skin | working | common | Gain 5 Block. Remove 1 stack of a negative Status from yourself. |
-| `shut_the_lid` | Shut the Lid | working | rare | Gain 8 Block. Until your next turn the cauldron shelters you however full it is, and nothing goes in or out. |
-| `slough_off` | Slough Off | working | uncommon | Gain 6 Block. Remove 1 stack of a negative Status from yourself; if you did, draw 1 card. |
-| `snail_shell` | Snail Shell | working | common | Gain 6 Block. If no Attack gets through this enemy turn, gain 3 Ward Wax. |
-| `snails_patience` | Snail's Patience | working | uncommon | Gain 6 Block. If this is your first or second card this turn, gain 6 Block next turn. |
-| `soup_stone_fang` | Soup Stone (Fang) | junk | junk | Unplayable. In the cauldron, it is Fang. |
-| `soup_stone_fortune` | Soup Stone (Fortune) | junk | junk | Unplayable. In the cauldron, it is Fortune. |
-| `soup_stone_hearth` | Soup Stone (Hearth) | junk | junk | Unplayable. In the cauldron, it is Hearth. |
-| `soup_stone_hex` | Soup Stone (Hex) | junk | junk | Unplayable. In the cauldron, it is Hex. |
-| `soup_stone_husk` | Soup Stone (Husk) | junk | junk | Unplayable. In the cauldron, it is Husk. |
-| `sour_the_milk` | Sour the Milk | working | uncommon | Apply 4 Hexed. Another negative Status on the target gains 1 stack. |
-| `spilled_salt` | Spilled Salt | working | common | Gain 4 Block. Apply 4 Misfortune. |
-| `stone_soup` | Stone Soup | working | rare | Name a family: the first Junk card in your hand becomes a Soup Stone of it and goes into the cauldron. Draw 1 card. |
-| `taste_the_broth` | Taste the Broth | working | uncommon | Take a card from the cauldron back into your hand. Heal 2 HP lost this combat. |
-| `teeth_in_the_dark` | Teeth in the Dark | deed | rare | Deal 6 damage, and 4 more for each card in the cauldron. |
-| `tell_the_bees` | Tell the Bees | rite | uncommon | Once each turn, when an enemy dies, heal 3 HP lost this combat. |
-| `the_black_cat_sat_down` | Crossed Path | working | rare | The target's next action fails. Lose 4 HP. Shuffle 2 Mirror Shards into your draw pile. Exhaust. |
-| `the_hare_runs_last` | Hare's Run | deed | rare | Deal 8 damage. If its Hex bursts at the end of its next turn, it takes 8 damage again after the burst. |
-| `third_bell` | Third Bell | working | uncommon | Apply 3 Hexed. If its Hex bursts at the end of its next turn, every other enemy gains 3 Hexed. |
-| `third_knock` | Third Knock | working | common | Apply 3 Hexed. If its Hex bursts at the end of its next turn, apply 3 more. |
-| `thorn_hedge` | Thorn Hedge | working | common | Gain 6 Block. The first enemy to attack you this turn takes 4 damage. |
-| `thrice_spoken_name` | Thrice Named | working | uncommon | Apply 4 Hexed. If its Hex bursts at the end of its next turn, it loses HP equal to its Hexed once more. |
-| `turnskin` | Turnskin | deed | rare | A Husk card in the cauldron turns into an Adder's Nip. Deal 9 damage. |
+| `crows_peck` | Crow's Peck | deed | common | Deal 3 damage. Pluck. |
+| `dead_mans_hex` | Speak Ill of the Dead | working | uncommon | Apply 5 Hexed. When it dies, a random enemy gets its Hexed. |
+| `double_or_nothing` | Double or Nothing | working | rare | Double its Misfortune. |
+| `early_bird` | Early Bird | deed | common | Deal 8 damage. If it's your first card this turn, Pluck. |
+| `evil_eye` | Evil Eye | deed | common | Deal 4 damage. Apply 3 Hexed. |
+| `feed_a_cold` | Feed a Cold | working | common | Draw 2. Mend 2. |
+| `finders_keepers` | Finders Keepers | rite | rare | Whenever an enemy becomes Jinxed, Pluck from it. |
+| `for_what_ails_you` | For What Ails You | working | uncommon | Choose one: Mend 5; draw 2; your next 2 ingredients are free. |
+| `fortune_favours_the_bold` | Fortune Favours the Bold | rite | rare | Jinxed enemies take double damage from you. |
+| `full_pot` | Full Pot | working | uncommon | Gain 5 Block, +4 per card in the pot. |
+| `hair_of_the_dog` | Hair of the Dog | working | rare | The next Brew you play this turn is played twice. |
+| `hedgehog_curl` | Hedgehog Curl | working | uncommon | Gain 6 Block. Enemies that attack you this turn take 3. |
+| `hex_in_the_rafters` | Hex in the Rafters | rite | rare | Whenever a Hex bursts, every other enemy gains 2 Hexed. |
+| `honey_and_onion` | Honey and Onion | working | uncommon | Mend 3. Remove 2 debuff stacks. Draw 1. |
+| `horn_spoon` | Horn Spoon | working | uncommon | Gain 6 Block. Pot: gain 3 Ward Wax when it boils. |
+| `horseshoe_over_the_door` | Horseshoe over the Door | rite | uncommon | The first time each turn you're attacked, the attacker gains 15% Misfortune. |
+| `ill_wishing` | Ill-Wishing | rite | rare | At the start of your turn, ALL enemies gain 2 Hexed. |
+| `into_the_pot_with_you` | Into the Pot With You | deed | rare | Deal 10 damage. If it dies, it goes into the pot: Pluck 3 times. |
+| `ironwood` | Ironwood | rite | uncommon | Whenever the pot boils, gain 5 Block. |
+| `keep_the_pot_boiling` | Keep the Pot Boiling | rite | rare | Each turn, put the top card of your draw pile into the pot. |
+| `kill_two_birds` | Kill Two Birds | deed | uncommon | Deal 6 damage to it and to another random enemy. |
+| `knock_on_wood` | Knock on Wood | working | common | Gain 3 Block, 6 if any enemy has Misfortune. |
+| `knotted_cord` | Knotted Cord | working | uncommon | Apply 3 Hexed. Pot: fills two places. |
+| `last_breath_hex` | Last-Breath Hex | working | rare | Apply 6 Hexed. When it dies, ALL enemies gain its Hexed. |
+| `last_drop` | Last Drop | deed | rare | Deal 7 damage for each Brew in your hand. |
+| `leftovers` | Leftovers | working | uncommon | Put a card from your discard pile into the pot. |
+| `lock_of_hair` | Lock of Hair | working | common | Apply 2 Hexed. Pluck. |
+| `many_a_slip` | Many a Slip | working | common | Apply 10% Misfortune. Roll its Misfortune now. |
+| `mirror_shard` | Mirror Shard | junk | junk | Unplayable. Pot: counts as Fortune. |
+| `morsel_fang` | Morsel (Fang) | junk | token | Unplayable. In the pot, it is Fang; it vanishes once boiled. |
+| `morsel_fortune` | Morsel (Fortune) | junk | token | Unplayable. In the pot, it is Fortune; it vanishes once boiled. |
+| `morsel_hearth` | Morsel (Hearth) | junk | token | Unplayable. In the pot, it is Hearth; it vanishes once boiled. |
+| `morsel_hex` | Morsel (Hex) | junk | token | Unplayable. In the pot, it is Hex; it vanishes once boiled. |
+| `morsel_husk` | Morsel (Husk) | junk | token | Unplayable. In the pot, it is Husk; it vanishes once boiled. |
+| `murder_of_crows` | Murder of Crows | deed | uncommon | Deal 3 damage to random enemies 4 times. |
+| `muttered_name` | Muttered Name | working | uncommon | Apply 3 Hexed to ALL enemies. |
+| `nail_in_the_doorpost` | Nail in the Doorpost | rite | uncommon | Whenever you apply Hexed, a random other enemy gains 1 Hexed. |
+| `name_written_backwards` | Reversed Name | working | rare | Double its Hexed. Exhaust. |
+| `nettle_tea` | Nettle Tea | working | starter | Draw 1. Mend 2. |
+| `never_wash_the_pot` | Never Wash the Pot | rite | rare | After each boil, one ingredient of your choice stays in the pot. |
+| `old_grudge` | Bad Blood | working | common | Apply 9 Hexed. |
+| `one_for_sorrow` | One for Sorrow | working | uncommon | Apply 25% Misfortune. |
+| `out_of_the_frying_pan` | Out of the Frying Pan | working | rare | Fill the pot from the top of your draw pile. |
+| `pass_the_jug` | Pass the Jug | working | uncommon | Draw 2. If you hold a Brew, gain 1 Energy. |
+| `pot_lid` | Pot-Lid | working | starter | Gain 5 Block. |
+| `put_the_kettle_on` | Put the Kettle On | working | common | Gain 4 Block. Your next 2 ingredients this turn are free. |
+| `rabbits_foot` | Rabbit's Foot | working | rare | Retain. Every enemy rolls its Misfortune now. |
+| `recipe_a_fine_kettle_of_fish` | A Fine Kettle of Fish | working | token | Deal 20 damage. If it dies, gain 2 Energy. |
+| `recipe_backwards_brew` | Backwards Brew | working | token | Double every enemy's Hexed. |
+| `recipe_bad_moon` | Bad Moon | working | token | ALL enemies gain 4 Hexed and 20% Misfortune. |
+| `recipe_blackbird_pie` | Blackbird Pie | working | token | Deal 6 damage 3 times. Draw 2. |
+| `recipe_cracked_glass` | Cracked Glass | working | token | Every enemy is Jinxed. |
+| `recipe_crooked_sixpence` | Crooked Sixpence | working | token | Double every enemy's Misfortune. |
+| `recipe_crow_s_feast` | Crow's Feast | working | token | Apply 3 Ripe and 3 Hexed to ALL enemies. |
+| `recipe_dead_man_s_ale` | Dead Man's Ale | working | token | Apply 8 Hexed to ALL enemies. |
+| `recipe_fool_s_luck` | Fool's Luck | working | token | It is Jinxed. Deal 20 damage. |
+| `recipe_grandmother_s_stock` | Grandmother's Stock | working | token | Gain 2 Energy. Draw 3. Mend 6. |
+| `recipe_hearth_and_home` | Hearth and Home | working | token | Gain 8 Block for each Brew in your hand. |
+| `recipe_hedge_pudding` | Hedge Pudding | working | token | Gain 10 Ward Wax. |
+| `recipe_into_the_fire` | Into the Fire | working | token | Deal 12 damage to ALL enemies. |
+| `recipe_it_never_boils` | It Never Boils | working | token | Gain 20 Block. Next turn, gain 1 Energy. |
+| `recipe_jugged_hare` | Jugged Hare | working | token | Deal 15 damage. It gains 30% Misfortune. |
+| `recipe_last_orders` | Last Orders | working | token | Gain 1 Energy and draw 1 for each Brew in your hand. |
+| `recipe_magpie_s_hoard` | Magpie's Hoard | working | token | Draw 3. Gain 1 Energy. |
+| `recipe_midnight_broth` | Midnight Broth | working | token | Every Hex bursts twice. Mend 5. |
+| `recipe_morning_after` | Morning After | working | token | Mend 10. Remove all your debuffs. |
+| `recipe_perpetual_stew` | Perpetual Stew | working | token | Draw 2. Gain 2 Energy. |
+| `recipe_sloe_gin` | Sloe Gin | working | token | Gain 10 Block. ALL enemies gain 4 Hexed. |
+| `recipe_smoke_in_the_rafters` | Smoke in the Rafters | working | token | Every Hex bursts. ALL enemies gain 4 Hexed. |
+| `recipe_spoiled_broth` | Spoiled Broth | working | token | Deal 6 damage to ALL enemies. Draw 3. |
+| `recipe_the_hunt_rides_out` | The Hunt Rides Out | working | token | Deal 8 damage to ALL enemies twice. Each gains 20% Misfortune. |
+| `recipe_tortoise_soup` | Tortoise Soup | working | token | Gain 12 Block. Your Block doesn't fade next turn. |
+| `ripe_for_picking` | Ripe for Picking | working | uncommon | Apply 4 Ripe. Draw 1. |
+| `safe_as_houses` | Safe as Houses | working | rare | Gain 6 Block, +6 per Brew in your hand. |
+| `scar_bark` | Once Bitten | working | uncommon | Gain 5 Block, +1 per HP you lost last turn (max +12). |
+| `seven_magpies` | Seven Magpies | working | uncommon | Apply 10% Misfortune to ALL enemies. |
+| `seven_years_bad_luck` | Seven Years' Bad Luck | working | rare | Apply 30% Misfortune. It keeps its Misfortune even when it lands. |
+| `shed_skin` | Shed Skin | working | common | Gain 4 Block. |
+| `slow_and_steady` | Slow and Steady | rite | rare | Whenever a card goes into the pot, gain 3 Block. |
+| `snail_shell` | Snail Shell | working | common | Gain 6 Block. If nothing gets through this turn, gain 3 Ward Wax. |
+| `soup_stone_fang` | Soup Stone (Fang) | junk | junk | Unplayable. Pot: counts as Fang. |
+| `soup_stone_fortune` | Soup Stone (Fortune) | junk | junk | Unplayable. Pot: counts as Fortune. |
+| `soup_stone_hearth` | Soup Stone (Hearth) | junk | junk | Unplayable. Pot: counts as Hearth. |
+| `soup_stone_hex` | Soup Stone (Hex) | junk | junk | Unplayable. Pot: counts as Hex. |
+| `soup_stone_husk` | Soup Stone (Husk) | junk | junk | Unplayable. Pot: counts as Husk. |
+| `spilled_salt` | Spilled Salt | working | common | Gain 5 Block. Apply 15% Misfortune. |
+| `stir_the_pot` | Stir the Pot | working | uncommon | Swap a card in your hand with one in the pot. |
+| `stone_soup` | Stone Soup | working | uncommon | Put a Junk from your hand into the pot; name its family. Draw 1. |
+| `strike_while_its_hot` | Strike While It's Hot | deed | uncommon | Deal 7 damage. If the pot boiled this turn, deal 7 more. |
+| `take_down_a_peg` | Take Down a Peg | working | uncommon | Remove all its Block. Apply 3 Hexed. |
+| `taste_the_broth` | Taste the Broth | working | common | Take a card from the pot into your hand. Mend 2. |
+| `tell_the_bees` | Tell the Bees | rite | uncommon | Whenever an enemy dies, Mend 3 and draw 1. |
+| `third_knock` | Third Knock | working | common | Apply 2 Hexed. Its Hex bursts. |
+| `third_time_lucky` | Third Time Lucky | working | uncommon | Apply 10% Misfortune. Its next roll is made three times. |
+| `thorn_hedge` | Thorn Hedge | working | common | Gain 6 Block. The first enemy to attack you this turn takes 5. |
+| `thrice_spoken_name` | Thrice Named | working | uncommon | Apply 4 Hexed. Its next burst happens twice. |
+| `too_many_cooks` | Too Many Cooks | working | rare | Put 2 cards from your hand into the pot for free. Draw 2. |
 | `two_teeth` | Two Teeth | deed | common | Deal 4 damage twice. |
-| `winter_bark` | Winter Bark | working | rare | Gain 16 Block. After the enemy turn, up to 6 of your unused Block becomes Ward Wax. |
-| `wolf_at_the_door` | Wolf at the Door | deed | rare | Retain. Deal 20 damage. Each turn it waits in your hand, it costs 1 less. |
+| `under_the_hedge` | Under the Hedge | rite | rare | Whenever the pot boils, gain 4 Ward Wax. |
+| `under_the_ladder` | Under the Ladder | deed | uncommon | Deal 8 damage, 16 if it is Jinxed. |
+| `waste_not` | Waste Not | working | common | Put the top card of your draw pile into the pot. |
+| `wild_hunt` | Wild Hunt | deed | rare | Deal 5 damage to ALL enemies 3 times. Every hit Plucks. |
+| `winter_bark` | Hard Nut to Crack | working | uncommon | Gain 15 Block. Next turn, up to 6 leftover Block becomes Ward Wax. |
+| `witch_bottle` | Witch Bottle | rite | uncommon | Whenever you play a Brew, gain 4 Block. |
+| `wolf_at_the_door` | Wolf at the Door | deed | uncommon | Retain. Deal 18 damage. Costs 1 less for each turn it waits. |
 
 ### Sorcerer's Apprentice — the brooms — 84
 
@@ -1035,7 +1120,7 @@ cards a boss or a door hands over are never offered and have no act.
 | `lt_whistle` | Whistle | working | uncommon | Gain 3 Block. You may spend 1 Authority to draw 2 cards. |
 | `lt_witness` | Witness | working | common | Gain 4 Block. Your next Deed this turn counts toward your Challenge, whichever enemy it hits. |
 
-### Given in play — 56
+### Given in play — 55
 
 Handed over by a boss, a door or an event rather than offered; never in a reward pool.
 
@@ -1049,8 +1134,7 @@ Handed over by a boss, a door or an event rather than offered; never in a reward
 | `borrowed_hour` | Borrowed Hour | Gain 1 Energy. The Curator's next attack deals 6 more. Each Energy you leave unspent at the end of your turn returns 3 of it. |
 | `borrowed_lace` | Borrowed Lace | Gain 6 Block. Lent by the Bride: gone at the end of the turn. |
 | `borrowers_claim` | Borrower's Claim | Retain. Exhaust. Put a card from hand under your draw pile, draw 1. Held at turn end: 1 Paperwork. |
-| `cauldron_add` | Into the Pot | Put a card from hand into the cauldron instead of playing it. The first each turn is free. |
-| `cauldron_brew` | Brew | Brew the 3 ingredients. Three of one family: a concentrated brew. Otherwise each gives its own effect. |
+| `cauldron_add` | Into the Pot | Put a card from your hand into the pot instead of playing it. The first each turn is free. A full pot boils. |
 | `correction_reed_action` | A Small Correction | Once a turn: discard a card, return one from discard costing 1 less. None there: draw 1. |
 | `counter_petition_twine_action` | Counter-Petition | Discard a card, draw a card, gain 1 Energy. Once a turn. |
 | `drink_from_the_cup` | Drink from the Cup | Gain 1 Energy. The Cup gains 2 Claims. Unplayed, it is gone at the end of the turn. |
