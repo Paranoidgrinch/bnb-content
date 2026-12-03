@@ -1,4 +1,5 @@
 using System.Text;
+using BnbContent.Converter.Cards;
 using BnbContent.Converter.Witch;
 using BnbContent.Converter.Zauberlehrling;
 using RogueDeck.Core.Combat;
@@ -59,6 +60,9 @@ public class CharacterCardAudit
         public CombatantId? Enemy => Now?.State.Combatants
             .FirstOrDefault(c => c.Id != Now.HeroId && c.IsAlive && c.TeamId == StandardCombatIds.EnemyTeam)?.Id;
 
+        // The card the next card prompt takes, if it is offered (a scenario's "pick:<id>").
+        public string? Pick { get; set; }
+
         // Answers every prompt with its first offer (a pot choice prefers a non-Morsel card).
         public void Answer()
         {
@@ -68,7 +72,14 @@ public class CharacterCardAudit
                 if (driver.PendingCardChoice is { Count: > 0 } cards)
                 {
                     var take = Math.Max(1, driver.PendingCardChoiceCount);
-                    driver.SupplyCardChoice([.. cards.Take(take).Select(c => c.Id)]);
+                    var offered = cards.ToList();
+                    if (Pick is { } pick && offered.FindIndex(c => c.DefinitionId.value == pick) is var at and >= 0)
+                    {
+                        offered.Insert(0, offered[at]);
+                        offered.RemoveAt(at + 1);
+                        Pick = null;
+                    }
+                    driver.SupplyCardChoice([.. offered.Take(take).Select(c => c.Id)]);
                 }
                 else if (driver.PendingOptionChoice is { Count: > 0 } options)
                     driver.SupplyOptionChoice([.. Enumerable.Range(0, Math.Max(1, driver.PendingOptionChoiceCount))]);
@@ -93,6 +104,15 @@ public class CharacterCardAudit
             else if (Now is { } after && after.Hand.Any(c => c.Id == card.Id) && after.HeroEnergy == energy)
                 report.AppendLine($"    !! {id} was not played (still in hand)");
             return true;
+        }
+
+        // Plays one card instance at the first living enemy, quietly (the scripted fights try what they can pay).
+        public void PlayInstance(CardInstance card)
+        {
+            Play.CombatDriver!.PlayCard(card.Id, Enemy);
+            Answer();
+            if (Session.Error is { } error)
+                report.AppendLine($"    !! ERROR playing {card.DefinitionId.value}: {error}");
         }
 
         public void PlayAt(string id, int enemy)
@@ -170,7 +190,7 @@ public class CharacterCardAudit
 
     private static string StatusesOf(CombatantState c) =>
         string.Join(" ", c.Statuses
-            .Where(s => s.DefinitionId.value is not ("hedge_witch_cauldron" or "hedge_witch_habits" or "zl_brooms" or "the_applicant"))
+            .Where(s => s.DefinitionId.value is not ("hedge_witch_cauldron" or "hedge_witch_habits" or "zl_brooms" or "the_applicant" or "lt_command"))
             .GroupBy(s => s.DefinitionId.value).OrderBy(g => g.Key, StringComparer.Ordinal)
             .Select(g => $"{g.Key}:{g.Sum(s => s.Stacks)}"));
 
@@ -268,11 +288,13 @@ public class CharacterCardAudit
             var afterPlay = Snap(run);
             Diff(report, "play", before, afterPlay);
             Log(report, run.LogSinceMark(), 24, card);
+            Check(report, run);
             if (run.Now is null)
                 return;
             run.EndTurn();
             Diff(report, "end turn → next turn", afterPlay, Snap(run), piles: false);
             Log(report, run.LogSinceMark(), 12, null);
+            Check(report, run);
         }
         catch (Exception ex)
         {
@@ -388,17 +410,17 @@ public class CharacterCardAudit
     // ── combinations: a script of moves, what each changed ────────────────────────────────────────────────
 
     private sealed record Scenario(string Title, string[] Deck, string[] Relics, Member[] Enemies, string[] Steps,
-        (string Status, int Stacks)[]? Hero = null, int Health = 70);
+        (string Status, int Stacks)[]? Hero = null, int Health = 70, int Energy = 9);
 
     // Steps: "cook:<id>", "play:<id>" (at the first living enemy) or "play:<id>@<n>" (at enemy n), "end",
-    // "pick:<id>" (answer the next card prompt with that card), "opt:<n>".
+    // "pick:<id>" (the next card prompt takes that card, when it is offered).
     private static void RunScenario(StringBuilder report, string character, Scenario sc)
     {
         report.AppendLine($"== {sc.Title}");
         report.AppendLine($"   deck [{string.Join(",", sc.Deck)}] relics [{string.Join(",", sc.Relics)}]");
         try
         {
-            var (play, session, _) = FightProbe.Start(Probe(9, sc.Hero ?? [], sc.Enemies), sc.Deck, sc.Health,
+            var (play, session, _) = FightProbe.Start(Probe(sc.Energy, sc.Hero ?? [], sc.Enemies), sc.Deck, sc.Health,
                 character: character, relics: sc.Relics);
             using var run = new Run(play, session, report);
             run.Answer();
@@ -428,9 +450,13 @@ public class CharacterCardAudit
                     case "end":
                         run.EndTurn();
                         break;
+                    case "pick":
+                        run.Pick = arg;
+                        continue;
                 }
                 Diff(report, $"  {step}", before, Snap(run), piles: true);
                 Log(report, run.LogSinceMark(), 40, null);
+                Check(report, run);
             }
         }
         catch (Exception ex)
@@ -605,6 +631,561 @@ public class CharacterCardAudit
         foreach (var sc in all)
             RunScenario(report, A, sc);
         Write("apprentice-combos.txt", report);
+    }
+
+    // The second, deeper pass (user, 2026-12-03): rites played twice, Soaked under multi-strikes, buckets under the
+    // bucket relics, Puddle chains, relic-on-rite triggers, the Overflow killing him.
+    [Fact]
+    public void Apprentice_deep()
+    {
+        if (OutDir is null)
+            return;
+        var report = new StringBuilder();
+        const string A = ZlCharacter.Id;
+        const string SW = "zl_sweepings";
+        string[] D(params string[] cards) => [.. cards, .. Enumerable.Repeat("zl_hold_the_pail", Math.Max(0, 5 - cards.Length))];
+        Scenario[] all =
+        [
+            new("Two Marching in Step, then Walle!: two strike rounds?", D("zl_marching_in_step", "zl_marching_in_step", "zl_walle_walle"), [], [Tablet()], ["play:zl_marching_in_step", "play:zl_marching_in_step", "play:zl_walle_walle"]),
+            new("Marching in Step + Marching in Step+, then Walle!", D("zl_marching_in_step", "zl_marching_in_step+", "zl_walle_walle"), [], [Tablet()], ["play:zl_marching_in_step", "play:zl_marching_in_step+", "play:zl_walle_walle"]),
+            new("Marching in Step + The Whole Cupboard: four animations", D("zl_marching_in_step", "zl_the_whole_cupboard"), [], [Tablet()], ["play:zl_marching_in_step", "play:zl_the_whole_cupboard"]),
+            new("Two Wetter and Wetter, then Fill the Basin", D("zl_wetter_and_wetter", "zl_wetter_and_wetter", "zl_fill_the_basin"), [], [Tablet()], ["play:zl_wetter_and_wetter", "play:zl_wetter_and_wetter", "play:zl_fill_the_basin"]),
+            new("Wetter and Wetter+: Puddles that bring the Overflow", D("zl_wetter_and_wetter+", "zl_fill_the_basin", "zl_fill_the_basin", "zl_fill_the_basin", "zl_fill_the_basin"), [], [Tablet(), Tablet()], ["play:zl_wetter_and_wetter+", "play:zl_fill_the_basin", "play:zl_fill_the_basin", "play:zl_fill_the_basin", "play:zl_fill_the_basin"]),
+            new("Two Deluge, then Brimming Over: triple?", D("zl_deluge", "zl_deluge", "zl_brimming_over"), [], [Tablet()], ["play:zl_deluge", "play:zl_deluge", "play:zl_brimming_over"]),
+            new("Two Heap Upon Heap: swept out at three times", D("zl_heap_upon_heap", "zl_heap_upon_heap", "zl_cobwebs+"), [], [Tablet(15)], ["play:zl_heap_upon_heap", "play:zl_heap_upon_heap", "play:zl_cobwebs+"]),
+            new("They Keep Coming ×2 (stacks 2): two brooms each turn", D("zl_shoo"), [], [Tablet()], ["end"], Hero: [(ZlKeywords.TheyKeepComing, 2)]),
+            new("Soapsuds + Heavy Handle: double of double", D("zl_soapsuds", "zl_heavy_handle"), [], [Tablet()], ["play:zl_soapsuds", "play:zl_heavy_handle"]),
+            new("Soapsuds + Dust Storm on two enemies: the soak spent on one swing at all", D("zl_soapsuds", "zl_dust_storm"), [], [Tablet(), Tablet()], ["play:zl_soapsuds", "play:zl_dust_storm"]),
+            new("Wetted Bristles + Top to Bottom: each broom's first strike double", D("zl_walle_walle", "zl_wetted_bristles", "zl_top_to_bottom"), [], [Tablet()], ["play:zl_walle_walle", "play:zl_wetted_bristles", "play:zl_top_to_bottom"]),
+            new("Copper Bottoms + Brimful with two buckets", D("zl_copper_bottoms", "zl_walle_walle", "zl_stehe_stehe", "zl_brimful"), [], [Tablet()], ["play:zl_copper_bottoms", "play:zl_walle_walle", "play:zl_stehe_stehe", "play:zl_brimful"]),
+            new("Iron-Bound Pail, two buckets: the front breaks, the back keeps its water", D("zl_walle_walle", "zl_stehe_stehe"), ["zl_relic_iron_bound_pail"], [Seal()], ["play:zl_walle_walle", "play:zl_stehe_stehe", "end"]),
+            new("Lead-Lined Pail: an EMPTY bucket that would break", D("zl_runaway_broom", "zl_stehe_stehe"), ["zl_relic_lead_lined_pail"], [Seal()], ["play:zl_runaway_broom", "play:zl_stehe_stehe", "end"]),
+            new("Lead-Lined Pail + Hoops and Staves: two buckets overflowed", D("zl_hoops_and_staves", "zl_walle_walle", "zl_stehe_stehe"), ["zl_relic_lead_lined_pail"], [Seal()], ["play:zl_hoops_and_staves", "play:zl_walle_walle", "play:zl_stehe_stehe", "end"]),
+            new("Water Butt: a kept bucket breaks next enemy turn, Old Broom back", D("zl_water_butt", "zl_stehe_stehe"), [], [Seal()], ["play:zl_water_butt", "play:zl_stehe_stehe", "end", "end"]),
+            new("Water Butt + Oiled Handles: kept bucket gains Momentum each turn end", D("zl_water_butt", "zl_hold_the_pail"), ["zl_relic_oiled_handles"], [Tablet()], ["play:zl_water_butt", "play:zl_hold_the_pail", "end", "end"]),
+            new("Brooms and Buckets + Sleepless + Water Butt: kept buckets sweep at turn start", D("zl_brooms_and_buckets", "zl_sleepless_brooms", "zl_water_butt", "zl_hold_the_pail"), [], [Tablet()], ["play:zl_brooms_and_buckets", "play:zl_sleepless_brooms", "play:zl_water_butt", "play:zl_hold_the_pail", "end"]),
+            new("Dowsing Rod + Bail Water + Pail and Ladle + In die Ecke", D("zl_bail_water", "zl_pail_and_ladle", "zl_in_die_ecke_besen"), ["zl_relic_dowsing_rod", "zl_relic_wash_copper"], [Tablet()], ["play:zl_pail_and_ladle", "play:zl_bail_water", "play:zl_in_die_ecke_besen"]),
+            new("Drain Grate + Brooms and Buckets: buckets sweep, so no drain", D("zl_brooms_and_buckets", "zl_stehe_stehe"), ["zl_relic_drain_grate", "zl_relic_wash_copper"], [Tablet()], ["play:zl_brooms_and_buckets", "play:zl_stehe_stehe", "end"]),
+            new("Spring Cleaning + Heap Upon Heap: swept out at the turn's end", D("zl_spring_cleaning", "zl_heap_upon_heap"), ["zl_relic_wash_copper"], [Tablet(14), Tablet()], ["play:zl_spring_cleaning", "play:zl_heap_upon_heap", "end"]),
+            new("Rag Bag + Marching in Step: a sweep-out animates and every broom strikes", D("zl_marching_in_step", "zl_out_the_door"), ["zl_relic_rag_bag"], [Tablet(8, (SW, 4)), Tablet()], ["play:zl_marching_in_step", "play:zl_out_the_door@0"]),
+            new("Soggy Grimoire + Marching in Step: the Overflow animates, every broom strikes", D("zl_marching_in_step", "zl_brimming_over"), ["zl_relic_soggy_grimoire"], [Tablet()], ["play:zl_marching_in_step", "play:zl_brimming_over"]),
+            new("Silver Ferrule + Sweep Them Out on weak enemies", D("zl_sweep_them_out"), ["zl_relic_silver_ferrule"], [Tablet(3), Seal(3), Tablet()], ["play:zl_sweep_them_out@0"]),
+            new("Bristle Comb + Restless: the turn-start sweep at the weakest", D("zl_wont_stand_still"), ["zl_relic_bristle_comb"], [Tablet(), Tablet(40)], ["play:zl_wont_stand_still", "end"]),
+            new("Clean Sweep with Silver Ferrule kills the target", D("zl_clean_sweep"), ["zl_relic_silver_ferrule"], [Tablet(3), Tablet()], ["play:zl_clean_sweep@0"]),
+            new("Shake the Rug on a Soaked front", D("zl_soapsuds", "zl_shake_the_rug"), [], [Tablet()], ["play:zl_soapsuds", "play:zl_shake_the_rug"]),
+            new("Pour It All Out with Copper Bottoms buckets", D("zl_copper_bottoms", "zl_walle_walle", "zl_stehe_stehe", "zl_hold_the_pail", "zl_pour_it_all_out"), [], [Tablet(), Tablet()], ["play:zl_copper_bottoms", "play:zl_walle_walle", "play:zl_stehe_stehe", "play:zl_hold_the_pail", "play:zl_pour_it_all_out"]),
+            new("Line Up+ when the strongest is a bucket at the back", D("zl_walle_walle+", "zl_bucket_line", "zl_line_up+"), [], [Tablet()], ["play:zl_walle_walle+", "play:zl_line_up+"]),
+            new("The Hatchet on a Restless, Soaked front: both halves keep both", D("zl_wont_stand_still", "zl_soapsuds", "zl_the_hatchet"), [], [Tablet()], ["play:zl_wont_stand_still", "play:zl_soapsuds", "play:zl_the_hatchet", "end"]),
+            new("Fresh Bristles + They Keep Coming+", D("zl_fresh_bristles", "zl_they_keep_coming+"), [], [Tablet()], ["play:zl_fresh_bristles", "play:zl_they_keep_coming+", "end"]),
+            new("Bent Bristles + Wash Copper: the opening brooms", D("zl_shoo"), ["zl_relic_bent_bristles", "zl_relic_wash_copper"], [Tablet()], ["play:zl_shoo"]),
+            new("Master's Hourglass + Faster and Faster", D("zl_faster_and_faster"), ["zl_relic_masters_hourglass"], [Tablet()], ["play:zl_faster_and_faster", "end"]),
+            new("Pump Handle + Wetter and Wetter+", D("zl_wetter_and_wetter+", "zl_walle_walle"), ["zl_relic_pump_handle"], [Tablet(), Tablet()], ["play:zl_wetter_and_wetter+", "play:zl_walle_walle", "end"]),
+            new("Leaky Roof + Rising Damp at 7 Puddles: the Overflow at turn start", D("zl_rising_damp"), ["zl_relic_leaky_roof", "zl_relic_wash_copper"], [Tablet()], ["play:zl_rising_damp", "end"]),
+            new("Floor Cloth: the Overflow at the turn's end (sweeps from 9)", D("zl_fill_the_basin", "zl_fill_the_basin", "zl_fill_the_basin"), ["zl_relic_floor_cloth"], [Tablet()], ["play:zl_fill_the_basin", "play:zl_fill_the_basin", "play:zl_fill_the_basin", "end"]),
+            new("The Overflow kills him (8 HP)", D("zl_brimming_over"), [], [Tablet()], ["play:zl_brimming_over"], Health: 8),
+            new("Cloudburst at 5 Puddles + Dry Socks+ + Let It Rise", D("zl_dry_socks+", "zl_let_it_rise", "zl_cloudburst"), ["zl_relic_wash_copper"], [Tablet(), Tablet()], ["play:zl_dry_socks+", "play:zl_let_it_rise", "play:zl_cloudburst"], Health: 50),
+            new("Let It Rise + Soggy Grimoire: does the new broom get the Momentum?", D("zl_let_it_rise", "zl_brimming_over"), ["zl_relic_soggy_grimoire"], [Tablet()], ["play:zl_let_it_rise", "play:zl_brimming_over"]),
+            new("Pass the Handle with the front a bucket", D("zl_walle_walle", "zl_walle_walle", "zl_pass_the_handle+"), [], [Tablet()], ["play:zl_walle_walle", "play:zl_walle_walle", "play:zl_hold_the_pail", "play:zl_pass_the_handle+"]),
+            new("Ladle Out+ with three buckets", D("zl_walle_walle", "zl_walle_walle", "zl_stehe_stehe+", "zl_ladle_out+"), [], [Tablet()], ["play:zl_walle_walle", "play:zl_walle_walle", "play:zl_stehe_stehe+", "play:zl_ladle_out+"]),
+            new("Spirits I Called+ at 0 Energy (strikes once)", D("zl_the_spirits_i_called+", "zl_washtub", "zl_washtub", "zl_washtub", "zl_washtub"), [], [Tablet()], ["play:zl_washtub", "play:zl_washtub", "play:zl_washtub", "play:zl_washtub", "play:zl_the_spirits_i_called+"]),
+            new("Dust to Dust swept out by its own damage? (HP 12, Sweepings 6)", D("zl_dust_to_dust"), [], [Tablet(12, (SW, 6)), Tablet(300, (SW, 3))], ["play:zl_dust_to_dust"]),
+            new("Pile It Up kills under the sweep-out line", D("zl_pile_it_up"), [], [Tablet(20, (SW, 8))], ["play:zl_pile_it_up"]),
+        ];
+        foreach (var sc in all)
+            RunScenario(report, A, sc);
+        Write("apprentice-deep.txt", report);
+    }
+
+    // ── invariants: what must hold after every step, whatever was played ─────────────────────────────────
+
+    private static bool Tagged(string definitionId, string tag) =>
+        FightProbe.Game.Cards.FirstOrDefault(c => c.Id == definitionId)?.Tags.Any(t => t.value == tag) == true;
+
+    private static IEnumerable<string> Violations(Run run)
+    {
+        if (run.Session.Error is { } error)
+            yield return $"session error: {error}";
+        if (run.Now is not { } now)
+            yield break;
+        var hero = now.State.GetCombatant(now.HeroId);
+        if (hero.Health.Current > hero.Health.Max)
+            yield return $"hero HP {hero.Health.Current} above max {hero.Health.Max}";
+        if (now.HeroEnergy < 0)
+            yield return $"energy {now.HeroEnergy}";
+        foreach (var c in now.State.Combatants)
+            if (c.Health.Current <= 0 && c.IsAlive && c.Id != now.HeroId)
+                yield return $"{c.Id.value} stands at {c.Health.Current} HP";
+        if (now.State.GetBroomLine(now.HeroId) is { } line)
+        {
+            if (line.Count > 5)
+                yield return $"{line.Count} brooms in the line";
+            var water = line.Figures.Sum(f => f.Water);
+            if (water != BlockOf(hero))
+                yield return $"Block {BlockOf(hero)} but the buckets hold {water}";
+            if (line.Figures.Any(f => !f.IsBucket && f.Water != 0))
+                yield return "a broom that is no bucket holds water";
+            if (line.Puddles >= BroomView.OverflowAt(now.State, null, now.HeroId))
+                yield return $"{line.Puddles} Puddles and no Overflow";
+            if (!line.Figures.Any(f => f.IsOld) && !line.OldBroomDown)
+                yield return "the Old Broom is gone for good";
+        }
+        if (hero.Statuses.Any(s => s.DefinitionId.value == WitchKeywords.Cauldron))
+        {
+            var pot = now.State.GetCardZones(now.HeroId).AllCards.Where(c => c.Zone == CardZone.SetAsidePile).ToList();
+            int Has(string id) => hero.Statuses.Any(s => s.DefinitionId.value == id) ? 1 : 0;
+            var capacity = 3 + Has(WitchRelics.FalseBottomPot) - Has(WitchRelics.CrackedCauldron);
+            var places = pot.Sum(c => 1 + (Tagged(c.DefinitionId.value, WitchCards.FillsTwoTag) ? 1 : 0)
+                + (Has(WitchRelics.BloodPudding) == 1 && Tagged(c.DefinitionId.value, WitchBrews.MorselTag) ? 1 : 0));
+            if (places >= capacity && pot.Any(c => !c.Marks.Any(m => m.value == "carried_over")))
+                yield return $"the pot is full ({places}/{capacity}: {string.Join(",", pot.Select(c => c.DefinitionId.value))}) and did not boil";
+        }
+    }
+
+    private static void Check(StringBuilder report, Run run)
+    {
+        foreach (var v in Violations(run))
+            report.AppendLine($"    !! INVARIANT: {v}");
+    }
+
+    // ── a scripted fight: each turn, (cook two and) play what can be paid, end the turn ──────────────────
+
+    private static bool Unplayable(string id) => Tagged(id, CardAuthoring.UnplayableTag);
+
+    private static bool Affordable(Run run, InteractiveCombat now, CardInstance card)
+    {
+        var hero = now.State.GetCombatant(now.HeroId);
+        var held = hero.Statuses.Where(s => s.DefinitionId.value == "held_energy").Sum(s => s.Stacks);
+        return run.Play.CardCosts.GetValueOrDefault(card.DefinitionId.value) <= now.HeroEnergy + held;
+    }
+
+    private static void AutoTurn(Run run, bool cook)
+    {
+        if (cook)
+            for (var i = 0; i < 2 && run.Now is { } n; i++)
+                if (n.Hand.FirstOrDefault(c => !c.DefinitionId.value.StartsWith("brew_", StringComparison.Ordinal)
+                        && !c.DefinitionId.value.StartsWith("recipe_", StringComparison.Ordinal)) is { } ingredient)
+                    run.Cook(ingredient.DefinitionId.value);
+        var tried = new HashSet<CardInstanceId>();
+        for (var guard = 0; guard < 20 && run.Now is { } now && run.Session.Error is null; guard++)
+        {
+            var card = now.Hand.FirstOrDefault(c => !tried.Contains(c.Id) && !Unplayable(c.DefinitionId.value)
+                && Affordable(run, now, c));
+            if (card is null)
+                break;
+            tried.Add(card.Id);
+            run.PlayInstance(card);
+        }
+        if (run.Now is not null && run.Session.Error is null)
+            run.EndTurn();
+    }
+
+    private static readonly string[] SnapSkip = ["hand", "discard", "exhaust", "draw"];
+
+    // One relic in a scripted three-turn fight, against the same fight without it: what it changed, step by step.
+    private static void RelicVersusBaseline(StringBuilder report, string character, string[] deck, int health, string relic,
+        IReadOnlyList<Dictionary<string, string>> baseline, Member[] enemies, bool cook)
+    {
+        report.AppendLine($"== {relic} · {RelicText(relic)}");
+        try
+        {
+            var steps = ScriptedFight(report, character, deck, health, [relic], enemies, cook);
+            var shown = 0;
+            for (var i = 0; i < steps.Count && shown < 8; i++)
+            {
+                var b = i < baseline.Count ? baseline[i] : [];
+                var lines = steps[i].Keys.Union(b.Keys).Where(k => !SnapSkip.Contains(k))
+                    .Select(k => (k, b: b.GetValueOrDefault(k) ?? "-", a: steps[i].GetValueOrDefault(k) ?? "-"))
+                    .Where(x => x.a != x.b && !(x.k == "hero statuses" && Strip(x.a, relic) == Strip(x.b, relic)))
+                    .Select(x => $"{x.k}: [{x.b}] → [{x.a}]").ToList();
+                if (lines.Count == 0)
+                    continue;
+                shown++;
+                report.AppendLine($"    {StepName(i)} vs baseline: {string.Join(" | ", lines)}");
+            }
+            if (shown == 0)
+                report.AppendLine("    (no difference from the fight without it)");
+        }
+        catch (Exception ex)
+        {
+            report.AppendLine($"    !! EXCEPTION {ex.GetType().Name}: {ex.Message.Split('\n')[0]}");
+        }
+        report.AppendLine();
+    }
+
+    private static string Strip(string statuses, string relic) =>
+        string.Join(" ", statuses.Split(' ').Where(s => !s.StartsWith(relic + ":", StringComparison.Ordinal)));
+
+    private static string StepName(int i) => i == 0 ? "opening" : $"after turn {i}";
+
+    private static string RelicText(string id) =>
+        BnbContent.Converter.Relics.FinalRelics.All().FirstOrDefault(r => r.Id == id)?.Text ?? "(no such relic)";
+
+    // Snapshots: the opening, then after each of three turns.
+    private static List<Dictionary<string, string>> ScriptedFight(StringBuilder report, string character, string[] deck,
+        int health, string[] relics, Member[] enemies, bool cook)
+    {
+        var (play, session, _) = FightProbe.Start(Probe(3, enemies), deck, health, character: character, relics: relics);
+        using var run = new Run(play, session, report);
+        run.Answer();
+        var steps = new List<Dictionary<string, string>> { Snap(run) };
+        Check(report, run);
+        for (var turn = 0; turn < 3 && run.Now is not null; turn++)
+        {
+            AutoTurn(run, cook);
+            steps.Add(Snap(run));
+            Check(report, run);
+        }
+        return steps;
+    }
+
+    private static IEnumerable<string> GeneralCombatRelics() =>
+        BnbContent.Converter.Relics.FinalRelics.All()
+            .Where(r => r.Eligibility == BnbContent.Converter.Relics.RelicAuthoring.Eligibility.General && r.CombatRule is not null
+                && r.Pool != BnbContent.Converter.Relics.RelicAuthoring.Pool.Mimic)
+            .Select(r => r.Id);
+
+    private static void GeneralRelicsFor(string file, string character, string[] deck, int health, bool cook)
+    {
+        var report = new StringBuilder();
+        Member[] enemies = [Tablet(120), Seal(120)];
+        var baseline = ScriptedFight(report, character, deck, health, [], enemies, cook);
+        report.AppendLine("== baseline (no relic)");
+        for (var i = 0; i < baseline.Count; i++)
+            report.AppendLine($"    {StepName(i)}: {string.Join(" | ", baseline[i].Where(kv => !SnapSkip.Contains(kv.Key)).Select(kv => $"{kv.Key}: {kv.Value}"))}");
+        report.AppendLine();
+        foreach (var relic in GeneralCombatRelics())
+            RelicVersusBaseline(report, character, deck, health, relic, baseline, enemies, cook);
+        Write(file, report);
+    }
+
+    // Every general card (and its +) played by one character in one setup.
+    private static void GeneralCardsFor(string file, Func<StringBuilder, string, Run> start, Action<Run> prepare)
+    {
+        var report = new StringBuilder();
+        foreach (var id in BnbContent.Converter.Cards.FinalCards.General().Select(c => c.Id))
+        {
+            report.AppendLine($"== {id} · {Name(id)} — {Text(id)}");
+            PlayInSetup(report, "setup", () => start(report, id), prepare, id);
+            report.AppendLine();
+        }
+        Write(file, report);
+    }
+
+    [Fact]
+    public void Apprentice_general()
+    {
+        if (OutDir is null)
+            return;
+        GeneralCardsFor("apprentice-general-cards.txt",
+            (report, id) => Start(report, ZlCharacter.Id, [id, "zl_hold_the_pail", "zl_shoo", "zl_walle_walle", "zl_wring_out"],
+                [ZlRelics.WashCopper], 72, Tablet(), Seal()),
+            run => run.PlayCard("zl_hold_the_pail"));
+        GeneralRelicsFor("apprentice-general-relics.txt", ZlCharacter.Id, [.. ZlCards.StarterDeck], 72, cook: false);
+    }
+
+    [Fact]
+    public void Witch_general()
+    {
+        if (OutDir is null)
+            return;
+        const string W = "hedge_witch";
+        // Played from the hand, with a pot of one.
+        GeneralCardsFor("witch-general-cards.txt",
+            (report, id) => Start(report, W, [id, "adders_nip", "crooked_finger", "pot_lid", "black_cat"], [], 70, Tablet(), Seal()),
+            run => run.Cook("adders_nip"));
+        // Cooked into a pot of two: the boil it makes, and whatever its text does on the way in.
+        var cooked = new StringBuilder();
+        foreach (var id in BnbContent.Converter.Cards.FinalCards.General().Select(c => c.Id))
+        {
+            cooked.AppendLine($"== cook {id} · {Name(id)} — {Text(id)}");
+            try
+            {
+                using var run = Start(cooked, W, [id, "adders_nip", "crooked_finger", "pot_lid", "black_cat"], [], 70, Tablet(), Seal());
+                run.Cook("adders_nip");
+                run.Cook("crooked_finger");
+                run.Mark();
+                var before = Snap(run);
+                run.Cook(id);
+                Diff(cooked, "cooked", before, Snap(run));
+                Log(cooked, run.LogSinceMark(), 20, null);
+                Check(cooked, run);
+            }
+            catch (Exception ex)
+            {
+                cooked.AppendLine($"    !! EXCEPTION {ex.GetType().Name}: {ex.Message.Split('\n')[0]}");
+            }
+            cooked.AppendLine();
+        }
+        Write("witch-general-cooked.txt", cooked);
+        GeneralRelicsFor("witch-general-relics.txt", W, [.. WitchCards.StarterDeck], 70, cook: true);
+    }
+
+    [Fact]
+    public void Witch_deep()
+    {
+        if (OutDir is null)
+            return;
+        var report = new StringBuilder();
+        const string W = "hedge_witch";
+        var H = WitchKeywords.Hexed;
+        var M = WitchKeywords.Misfortune;
+        string[] Big(params string[] cards) => [.. cards, "two_teeth", "two_teeth", "two_teeth", "nettle_tea", "nettle_tea"];
+        Scenario[] all =
+        [
+            new("Two Tell the Bees, then a kill: Mend 6, draw 2?", Deck("tell_the_bees", "tell_the_bees", "adders_nip"), [], [Seal(6), Tablet()], ["end", "play:tell_the_bees", "play:tell_the_bees", "play:adders_nip@0"]),
+            new("Two Keep the Pot Boiling: two cards a turn?", ["keep_the_pot_boiling", "keep_the_pot_boiling", "adders_nip", "crooked_finger", "pot_lid", "two_teeth", "two_teeth", "two_teeth", "two_teeth", "two_teeth"], [], [Tablet()], ["play:keep_the_pot_boiling", "play:keep_the_pot_boiling", "end"]),
+            new("Two Finders Keepers, then a Jinx: two Plucks?", Deck("finders_keepers", "finders_keepers", "brew_fortune_fortune_fortune"), [], [Tablet()], ["play:finders_keepers", "play:finders_keepers", "play:brew_fortune_fortune_fortune"]),
+            new("Besom Guard cooked into a pot of two: it boils", Deck("besom_guard", "adders_nip", "crooked_finger"), [], [Tablet()], ["cook:adders_nip", "cook:crooked_finger", "cook:besom_guard"]),
+            new("Besom Guard thrown away by Scattered Notes: back on the draw pile", Deck("scattered_notes", "besom_guard"), [], [Tablet()], ["play:scattered_notes"]),
+            new("Record Pyre, then a Brew played (it exhausts)", Deck("pyre_of_old_records", "brew_fang"), [], [Tablet()], ["play:pyre_of_old_records", "play:brew_fang"]),
+            new("Corpse Candle exhausted, then a Brew played: the Candle comes back", Deck("corpse_candle", "adders_nip", "brew_fang"), [], [Tablet()], ["play:corpse_candle", "play:brew_fang"]),
+            new("Last Ember after a Brew: the Brew again, free", Deck("brew_fang_fang_fang", "last_ember"), [], [Tablet()], ["play:brew_fang_fang_fang", "play:last_ember"]),
+            new("Counterfeit copies a Brew", Deck("moonlit_counterfeit", "brew_fang"), [], [Tablet()], ["play:moonlit_counterfeit", "play:brew_fang", "play:brew_fang"]),
+            new("Melted Down exhausts a Brew: no Energy", Deck("melted_down", "brew_fang"), [], [Tablet()], ["play:melted_down"]),
+            new("Hearth Kindling discards a retained Brew", Deck("hearth_kindling", "brew_fang"), [], [Tablet()], ["play:hearth_kindling"]),
+            new("Whispers, then cooking: does the cooked card count as unplayed?", Deck("whispering_gallery", "adders_nip", "crooked_finger"), [], [Tablet()], ["play:whispering_gallery", "cook:adders_nip", "cook:crooked_finger"]),
+            new("Escalation on Hexed 4, Misfortune 60, Ripe 2", Deck("compounded_grievance"), [], [Tablet(300, (H, 4), (M, 60), (WitchKeywords.Ripe, 2))], ["play:compounded_grievance"]),
+            new("Escalation then a boil at 100%+ Misfortune", Deck("compounded_grievance", "adders_nip", "crooked_finger", "pot_lid"), [], [Tablet(300, (M, 60))], ["play:compounded_grievance", "cook:adders_nip", "cook:crooked_finger", "cook:pot_lid"]),
+            new("Hair of the Dog + Record Pyre: a Brew played twice exhausts once", Deck("hair_of_the_dog", "pyre_of_old_records", "brew_fang"), [], [Tablet()], ["play:pyre_of_old_records", "play:hair_of_the_dog", "play:brew_fang"]),
+            new("Volley of Quills counts Brews in hand", Deck("volley_of_quills", "brew_fang", "brew_husk", "brew_hex"), [], [Tablet()], ["play:volley_of_quills"]),
+            new("Midnight Toll: cooking is not playing", Deck("midnight_toll", "adders_nip", "crooked_finger", "brew_fang"), [], [Tablet()], ["cook:adders_nip", "cook:crooked_finger", "play:brew_fang", "play:midnight_toll"]),
+            new("Stolen Hour cooked: no Energy, a Hearth place", Deck("stolen_hour", "adders_nip", "crooked_finger"), [], [Tablet()], ["cook:adders_nip", "cook:crooked_finger", "cook:stolen_hour"]),
+            new("Bottle Tree ×2 + a Brew: Hexed 2 to all", Deck("bottle_tree", "bottle_tree", "brew_fang"), [], [Tablet(), Tablet()], ["play:bottle_tree", "play:bottle_tree", "play:brew_fang@0"]),
+            new("Nail in the Doorpost ×2 on three enemies", Deck("nail_in_the_doorpost", "nail_in_the_doorpost", "crooked_finger"), [], [Tablet(), Tablet(), Tablet()], ["play:nail_in_the_doorpost", "play:nail_in_the_doorpost", "play:crooked_finger@0"]),
+            new("Every Pot rite at once: Slow and Steady, Ironwood, Under the Hedge, Never Wash, then a boil", Big("slow_and_steady", "ironwood", "under_the_hedge", "never_wash_the_pot", "adders_nip"), [], [Tablet()], ["play:slow_and_steady", "play:ironwood", "play:under_the_hedge", "play:never_wash_the_pot", "cook:adders_nip", "cook:two_teeth", "cook:two_teeth"]),
+        ];
+        foreach (var sc in all)
+            RunScenario(report, W, sc);
+        Write("witch-deep.txt", report);
+    }
+
+    // ── the Lieutenant ────────────────────────────────────────────────────────────────────────────────────
+
+    private const string Lt = BnbContent.Converter.Lieutenant.LieutenantCharacter.Id;
+    private const string LtAuthority = BnbContent.Converter.Lieutenant.LieutenantKeywords.Authority;
+
+    private static Run StartLt(StringBuilder report, string[] deck, string[] relics, (string, int)[] hero, params Member[] members)
+    {
+        var (play, session, _) = FightProbe.Start(Probe(9, hero, members), deck, 80, character: Lt, relics: relics);
+        var run = new Run(play, session, report);
+        run.Answer();
+        return run;
+    }
+
+    [Fact]
+    public void Lieutenant_cards()
+    {
+        if (OutDir is null)
+            return;
+        var report = new StringBuilder();
+        foreach (var id in BnbContent.Converter.Lieutenant.LieutenantCards.All().Select(c => c.Id))
+        {
+            report.AppendLine($"== {id} · {Name(id)} — {Text(id)}");
+            string[] Hand() => [id, "lt_watch_cut", "lt_buckler_up", "lt_watch_cut", "lt_buckler_up"];
+            PlayInSetup(report, "fresh, one quiet enemy",
+                () => StartLt(report, Hand(), [], [], Tablet(400)), _ => { }, id);
+            PlayInSetup(report, "Authority 3, Strength 2; New Stripes: Open Guard 1 and a Challenge on the biter",
+                () => StartLt(report, [id, "lt_new_stripes", "lt_watch_cut", "lt_buckler_up", "lt_buckler_up"], [],
+                    [(LtAuthority, 3), ("strength", 2)], Seal(300)),
+                run => run.PlayCard("lt_new_stripes"), id);
+            PlayInSetup(report, "two enemies, turn 2 after a bite (HP lost last phase), Authority 2",
+                () => StartLt(report, Hand(), [], [(LtAuthority, 2)], Seal(300), Tablet(300)),
+                run => run.EndTurn(), id);
+            report.AppendLine();
+        }
+        Write("lt-cards.txt", report);
+    }
+
+    // The text a card is written with against the text the game shows (card_texts.json may shorten it): every number
+    // the long text names should still be in the short one — a mismatch is a stale text on one side.
+    [Fact]
+    public void Text_numbers_agree()
+    {
+        if (OutDir is null)
+            return;
+        var report = new StringBuilder();
+        IEnumerable<CardAuthoring.BnbCard> cards =
+        [
+            .. ZlCards.All(), .. WitchCards.All(), .. BnbContent.Converter.Lieutenant.LieutenantCards.All(),
+            .. BnbContent.Converter.Cards.FinalCards.General(),
+        ];
+        static List<string> Numbers(string t) => [.. System.Text.RegularExpressions.Regex.Matches(t, @"\d+").Select(m => m.Value).Order()];
+        foreach (var card in cards)
+        {
+            var shown = Text(card.Id);
+            var a = Numbers(card.Text);
+            var b = Numbers(shown);
+            if (!a.SequenceEqual(b))
+                report.AppendLine($"{card.Id}\n   code:  {card.Text.Replace('\n', ' ')}\n   shown: {shown}");
+        }
+        Write("text-numbers.txt", report);
+    }
+
+    [Fact]
+    public void Lieutenant_combinations()
+    {
+        if (OutDir is null)
+            return;
+        var report = new StringBuilder();
+        const string L = Lt;
+        const string A = LtAuthority;
+        string[] D(params string[] cards) => [.. cards, .. Enumerable.Repeat("lt_buckler_up", Math.Max(0, 5 - cards.Length))];
+        Scenario[] all =
+        [
+            new("First Orders, then Watch Cut: kept", D("lt_first_orders", "lt_watch_cut"), [], [Tablet()], ["play:lt_first_orders", "play:lt_watch_cut"], Health: 80),
+            new("First Orders+, then Watch Cut: 1 Authority and 3 Block", D("lt_first_orders+", "lt_watch_cut"), [], [Tablet()], ["play:lt_first_orders+", "play:lt_watch_cut"], Health: 80),
+            new("Roll Call, then a Deed and a Working", D("lt_roll_call", "lt_watch_cut", "lt_buckler_up"), [], [Tablet()], ["play:lt_roll_call", "play:lt_watch_cut", "play:lt_buckler_up"], Health: 80),
+            new("Last Bell at 3 Energy, ending on exactly 0", D("lt_last_bell", "lt_watch_cut", "lt_buckler_up"), [], [Tablet()], ["play:lt_last_bell", "play:lt_watch_cut", "play:lt_buckler_up", "end"], Health: 80, Energy: 3),
+            new("Against the Wall + two Buckler Up: 17 Block at the end", D("lt_against_the_wall", "lt_buckler_up", "lt_buckler_up"), [], [Tablet()], ["play:lt_against_the_wall", "play:lt_buckler_up", "play:lt_buckler_up", "end"], Health: 80),
+            new("Double File: Deeds on two enemies", D("lt_double_file", "lt_watch_cut", "lt_watch_cut"), [], [Tablet(), Tablet()], ["play:lt_double_file", "play:lt_watch_cut@0", "play:lt_watch_cut@1"], Health: 80),
+            new("Hold the Breach + Gird: Open Guard and 8 Block", D("lt_mind_the_gap", "lt_buckle", "lt_buckler_up"), [], [Tablet()], ["play:lt_mind_the_gap", "play:lt_buckle", "play:lt_buckler_up", "end"], Health: 80),
+            new("Cadence, then exactly two cards", D("lt_cadence", "lt_watch_cut", "lt_buckler_up"), [], [Tablet()], ["play:lt_cadence", "play:lt_watch_cut", "play:lt_buckler_up", "end"], Health: 80),
+            new("Cadence, then three cards: fails", D("lt_cadence", "lt_watch_cut", "lt_buckler_up", "lt_buckler_up"), [], [Tablet()], ["play:lt_cadence", "play:lt_watch_cut", "play:lt_buckler_up", "play:lt_buckler_up", "end"], Health: 80),
+            new("Standing Orders, next turn opens with a Deed", D("lt_no_excuses", "lt_watch_cut", "lt_watch_cut"), [], [Tablet()], ["play:lt_no_excuses", "end", "play:lt_watch_cut"], Health: 80),
+            new("No Surrender + New Stripes' Open Guard + Gatehouse Block vs a biter", D("lt_no_surrender", "lt_new_stripes", "lt_gatehouse"), [], [Seal()], ["play:lt_new_stripes", "play:lt_no_surrender", "play:lt_gatehouse", "end"], Health: 80),
+            new("Marked Man, then Pike Butt (two hits): kept", D("lt_marked_man", "lt_pike_butt"), [], [Tablet()], ["play:lt_marked_man", "play:lt_pike_butt"], Health: 80),
+            new("Arrest a weak enemy, kill it next turn", D("lt_arrest", "lt_watch_cut", "lt_watch_cut"), [], [Tablet(14), Tablet()], ["play:lt_arrest@0", "end", "play:lt_watch_cut@0"], Health: 80),
+            new("Gauntlet, then Overhand for 14", D("lt_gauntlet", "lt_overhand"), [], [Tablet()], ["play:lt_gauntlet", "play:lt_overhand"], Health: 80),
+            new("Pursuit: a Deed this turn and next", D("lt_pursuit", "lt_watch_cut", "lt_watch_cut"), [], [Tablet()], ["play:lt_pursuit", "play:lt_watch_cut", "end", "play:lt_watch_cut"], Health: 80),
+            new("No Running on a guarded enemy, then a Deed that hurts it", D("lt_no_running", "lt_pike_butt", "lt_watch_cut"), [], [Tablet()], ["end", "play:lt_no_running", "play:lt_pike_butt"], Health: 80),
+            new("Second Blade, then another Deed", D("lt_second_blade", "lt_watch_cut"), [], [Tablet()], ["play:lt_second_blade", "play:lt_watch_cut"], Health: 80),
+            new("Testimony, then First Orders and a Deed", D("lt_testimony", "lt_first_orders", "lt_watch_cut"), [], [Tablet()], ["play:lt_testimony", "play:lt_first_orders", "play:lt_watch_cut"], Health: 80),
+            new("Black Gauntlet: survive its attack, then hit it", D("lt_black_gauntlet", "lt_gatehouse", "lt_watch_cut"), [], [Seal()], ["play:lt_black_gauntlet", "play:lt_gatehouse", "end", "play:lt_watch_cut"], Health: 80),
+            new("Succession: a kept Challenge lays a new one", D("lt_succession", "lt_new_stripes", "lt_watch_cut", "lt_watch_cut"), [], [Tablet(), Tablet()], ["play:lt_succession", "play:lt_new_stripes@0", "play:lt_watch_cut@0", "play:lt_watch_cut@1"], Health: 80),
+            new("Redress: New Stripes copied, both kept", D("lt_new_stripes", "lt_redress", "lt_watch_cut", "lt_watch_cut"), [], [Tablet(), Tablet()], ["play:lt_new_stripes@0", "play:lt_redress", "play:lt_watch_cut@0", "play:lt_watch_cut@1"], Health: 80),
+            new("Remand: New Stripes survives its deadline", D("lt_new_stripes", "lt_remand", "lt_watch_cut"), [], [Seal()], ["play:lt_new_stripes", "play:lt_remand", "end", "play:lt_watch_cut"], Hero: [(A, 2)], Health: 80),
+            new("Witness: the Deed on another enemy counts", D("lt_new_stripes", "lt_witness", "lt_watch_cut"), [], [Tablet(), Tablet()], ["play:lt_new_stripes@0", "play:lt_witness", "play:lt_watch_cut@1"], Health: 80),
+            new("Chain of Command: two Orders, both kept", D("lt_chain_of_command", "lt_first_orders", "lt_roll_call", "lt_watch_cut", "lt_buckler_up"), [], [Tablet()], ["play:lt_chain_of_command", "play:lt_first_orders", "play:lt_roll_call", "play:lt_watch_cut", "play:lt_buckler_up", "end"], Health: 80),
+            new("Reprimand lets the Order fail now (Torn Standard: +1 Strength)", D("lt_first_orders", "lt_reprimand"), ["lt_relic_torn_standard"], [Tablet()], ["play:lt_first_orders", "play:lt_reprimand"], Health: 80),
+            new("Insubordination abandons the Order: hits twice", D("lt_first_orders", "lt_insubordination"), [], [Tablet()], ["play:lt_first_orders", "play:lt_insubordination"], Health: 80),
+            new("Field Pardon keeps an Order and a Challenge", D("lt_first_orders", "lt_new_stripes", "lt_field_pardon"), [], [Tablet()], ["play:lt_first_orders", "play:lt_new_stripes", "play:lt_field_pardon"], Health: 80),
+            new("Riposte + Dare: the Challenged attacker is struck back", D("lt_riposte", "lt_dare"), [], [Seal()], ["play:lt_riposte", "play:lt_dare", "end"], Hero: [("strength", 2)], Health: 80),
+            new("Two Scars, hurt: 4 Strength?", D("lt_scar", "lt_scar"), [], [Seal()], ["play:lt_scar", "play:lt_scar", "end"], Health: 80),
+            new("Two Broken Nose, Open Guard hurt: 4 Authority?", D("lt_broken_nose", "lt_broken_nose", "lt_new_stripes"), [], [Seal()], ["play:lt_broken_nose", "play:lt_broken_nose", "play:lt_new_stripes", "end"], Health: 80),
+            new("Two Under the Colours, then an Order kept", D("lt_under_the_colours", "lt_under_the_colours", "lt_first_orders", "lt_watch_cut"), [], [Tablet()], ["play:lt_under_the_colours", "play:lt_under_the_colours", "play:lt_first_orders", "play:lt_watch_cut"], Health: 80),
+            new("Two Rising Star, spend the last Authority (Signal)", D("lt_rising_star", "lt_rising_star", "lt_signal"), [], [Tablet()], ["play:lt_rising_star", "play:lt_rising_star", "play:lt_signal"], Health: 80, Energy: 3),
+            new("Authority cap 6: a payoff at 6 is lost", D("lt_first_orders", "lt_watch_cut"), [], [Tablet()], ["play:lt_first_orders", "play:lt_watch_cut"], Hero: [(A, 6)], Health: 80),
+            new("Commission: cap 8", D("lt_first_orders", "lt_watch_cut"), ["lt_relic_commission"], [Tablet()], ["play:lt_first_orders", "play:lt_watch_cut"], Hero: [(A, 6)], Health: 80),
+        ];
+        foreach (var sc in all)
+            RunScenario(report, L, sc);
+        Write("lt-combos.txt", report);
+    }
+
+    [Fact]
+    public void Lieutenant_relics()
+    {
+        if (OutDir is null)
+            return;
+        var report = new StringBuilder();
+        const string L = Lt;
+        const string A = LtAuthority;
+        string[] D(params string[] cards) => [.. cards, .. Enumerable.Repeat("lt_buckler_up", Math.Max(0, 5 - cards.Length))];
+        Scenario[] all =
+        [
+            new("Tin Fife: issuing an Order draws 1, bottoms 1", ["lt_first_orders", "lt_watch_cut", "lt_buckler_up", "lt_buckler_up", "lt_buckler_up", "lt_pike_butt", "lt_pike_butt"], ["lt_relic_tin_fife"], [Tablet()], ["play:lt_first_orders"], Health: 80),
+            new("Chipped Buckler: a Deed on a Challenged enemy gives 4 Block", D("lt_marked_man", "lt_watch_cut"), ["lt_relic_chipped_buckler"], [Tablet()], ["play:lt_marked_man", "play:lt_watch_cut"], Health: 80),
+            new("Split Chinstrap: Open Guard lapses unspent: draw 1", ["lt_new_stripes", "lt_watch_cut", "lt_buckler_up", "lt_buckler_up", "lt_buckler_up", "lt_pike_butt", "lt_pike_butt"], ["lt_relic_split_chinstrap"], [Tablet()], ["play:lt_new_stripes", "end"], Health: 80),
+            new("Sword Knot: spending Strength gives 1 Authority", D("lt_heave"), ["lt_relic_sword_knot"], [Tablet()], ["play:lt_heave"], Hero: [("strength", 3)], Health: 80),
+            new("Warrant Cord: a kept Challenge draws 1", ["lt_new_stripes", "lt_watch_cut", "lt_buckler_up", "lt_buckler_up", "lt_buckler_up", "lt_pike_butt", "lt_pike_butt"], ["lt_relic_warrant_cord"], [Tablet()], ["play:lt_new_stripes", "play:lt_watch_cut"], Health: 80),
+            new("Parade Spur: Open Guard at turn end, then attacked: 1 Authority", D("lt_new_stripes"), ["lt_relic_parade_spur"], [Seal()], ["play:lt_new_stripes", "end"], Health: 80),
+            new("Pay Chest: 3+ Authority at turn end gives 5 Block", D("lt_watch_cut"), ["lt_relic_pay_chest"], [Seal()], ["end"], Hero: [(A, 3)], Health: 80),
+            new("Dented Gorget: Open Guard spent, next Deed costs 1 less", D("lt_new_stripes", "lt_watch_cut"), ["lt_relic_dented_gorget"], [Seal()], ["play:lt_new_stripes", "end", "play:lt_watch_cut"], Health: 80),
+            new("Torn Standard: a kept Order gives 1 Authority more; a failed one 1 Strength", D("lt_first_orders", "lt_watch_cut", "lt_last_bell"), ["lt_relic_torn_standard"], [Tablet()], ["play:lt_first_orders", "play:lt_watch_cut", "play:lt_last_bell", "end"], Health: 80),
+            new("Full Tang: spending Strength deals 6 per Strength to the weakest", D("lt_heave"), ["lt_relic_full_tang"], [Tablet(), Tablet(50)], ["play:lt_heave@0"], Hero: [("strength", 3)], Health: 80),
+            new("Scarlet Epaulette: Open Guard gained, next Deed strikes again for half", D("lt_new_stripes", "lt_watch_cut"), ["lt_relic_scarlet_epaulette"], [Tablet()], ["play:lt_new_stripes", "play:lt_watch_cut"], Health: 80),
+            new("Lead Knuckles: a Deed with Open Guard may exhaust a card for 8 more", D("lt_new_stripes", "lt_watch_cut"), ["lt_relic_lead_knuckles"], [Tablet()], ["play:lt_new_stripes", "play:lt_watch_cut"], Health: 80),
+            new("Iron Shackle: issuing a Challenge may take Open Guard for 2 Doubt", D("lt_marked_man"), ["lt_relic_iron_shackle"], [Tablet()], ["play:lt_marked_man"], Health: 80),
+            new("Badge Chain: a kept Challenge's Authority may become Strength", D("lt_new_stripes", "lt_watch_cut"), ["lt_relic_badge_chain"], [Tablet()], ["play:lt_new_stripes", "play:lt_watch_cut"], Health: 80),
+            new("Order of the Day: a kept Order makes the next Working cost 1 less", D("lt_first_orders", "lt_watch_cut", "lt_buckler_up"), ["lt_relic_worn_epaulette"], [Tablet()], ["play:lt_first_orders", "play:lt_watch_cut", "play:lt_buckler_up"], Health: 80, Energy: 3),
+            new("Promissory Note: after a Strength payment, 1 more for 1 Energy", D("lt_heave"), ["lt_relic_spur_buckle"], [Tablet()], ["play:lt_heave"], Hero: [("strength", 4)], Health: 80, Energy: 3),
+            new("Regimental Drum: opens with Open Guard, Authority, Strength", D("lt_watch_cut"), ["lt_relic_regimental_drum"], [Seal()], ["end"], Health: 80),
+            new("Commission: Authority cap 8", D("lt_signal"), ["lt_relic_commission"], [Tablet()], ["play:lt_signal"], Hero: [(A, 8)], Health: 80),
+            new("Every LT relic at once, a busy turn", D("lt_new_stripes", "lt_first_orders", "lt_heave", "lt_watch_cut", "lt_buckler_up"), ["lt_relic_tin_fife", "lt_relic_chipped_buckler", "lt_relic_split_chinstrap", "lt_relic_sword_knot", "lt_relic_warrant_cord", "lt_relic_parade_spur", "lt_relic_pay_chest", "lt_relic_dented_gorget", "lt_relic_torn_standard", "lt_relic_full_tang", "lt_relic_scarlet_epaulette", "lt_relic_commission", "lt_relic_iron_shackle", "lt_relic_badge_chain", "lt_relic_worn_epaulette", "lt_relic_spur_buckle", "lt_relic_regimental_drum"], [Seal(), Tablet()], ["play:lt_new_stripes@0", "play:lt_first_orders", "play:lt_heave@0", "play:lt_watch_cut@0", "end", "end"], Hero: [("strength", 2)], Health: 80),
+        ];
+        foreach (var sc in all)
+            RunScenario(report, L, sc);
+        Write("lt-relics.txt", report);
+    }
+
+    // Her promises against what the general pool can do to them.
+    [Fact]
+    public void Lieutenant_general_combinations()
+    {
+        if (OutDir is null)
+            return;
+        var report = new StringBuilder();
+        const string L = Lt;
+        string[] D(params string[] cards) => [.. cards, .. Enumerable.Repeat("lt_buckler_up", Math.Max(0, 5 - cards.Length))];
+        Scenario[] all =
+        [
+            new("New Stripes, then Scattered Notes discards Spiteful Draft: does its Unread hit count?", D("lt_new_stripes", "scattered_notes", "spiteful_draft"), [], [Seal()], ["play:lt_new_stripes", "pick:spiteful_draft", "play:scattered_notes", "end"], Health: 80),
+            new("Marked Man, then Blunt Instrument discards Spiteful Draft: two hits in one action", D("lt_marked_man", "blacklisted", "spiteful_draft"), [], [Tablet()], ["play:lt_marked_man", "pick:spiteful_draft", "play:blacklisted"], Health: 80),
+            new("Second Blade, then Blunt Instrument discards Spiteful Draft: two Deeds?", D("lt_second_blade", "blacklisted", "spiteful_draft"), [], [Tablet()], ["play:lt_second_blade", "pick:spiteful_draft", "play:blacklisted"], Health: 80),
+            new("Marked Man, then Hailstones (two hits, one card)", D("lt_marked_man", "hailstones"), [], [Tablet()], ["play:lt_marked_man", "play:hailstones"], Health: 80),
+            new("Second Blade, then Hailstones (two hits, one Deed): not kept", D("lt_second_blade", "hailstones"), [], [Tablet()], ["play:lt_second_blade", "play:hailstones"], Health: 80),
+            new("Second Blade, then Thrown Inkpot and Beadle's Cudgel: kept", D("lt_second_blade", "thrown_inkpot", "beadles_cudgel"), [], [Tablet()], ["play:lt_second_blade", "play:thrown_inkpot", "play:beadles_cudgel"], Health: 80),
+            new("Gauntlet, then Blunt Instrument (18)", D("lt_gauntlet", "blacklisted", "lt_watch_cut"), [], [Tablet()], ["play:lt_gauntlet", "play:blacklisted"], Health: 80),
+            new("Arrest, then Burning Letter finishes it", D("lt_arrest", "smouldering_correspondence"), [], [Tablet(10), Tablet()], ["play:lt_arrest@0", "play:smouldering_correspondence"], Health: 80),
+            new("New Stripes, then Record Pyre and Burnt Offering (Pyre's hit is no Deed)", D("lt_new_stripes", "pyre_of_old_records", "burnt_offering"), [], [Seal()], ["play:lt_new_stripes", "play:pyre_of_old_records", "play:burnt_offering", "end"], Health: 80),
+            new("Last Bell with Miser's Coffer, 2 Energy left: must fail", D("lt_last_bell", "misers_coffer"), [], [Tablet()], ["play:misers_coffer", "play:lt_last_bell", "end"], Health: 80, Energy: 4),
+            new("Scabbard with Miser's Coffer, Energy left: must keep", D("lt_scabbard", "misers_coffer"), [], [Tablet()], ["play:misers_coffer", "play:lt_scabbard", "end"], Health: 80, Energy: 4),
+            new("Last Bell with Vigil Lamp, ending on 0", D("lt_last_bell", "vigil_lamp", "lt_watch_cut"), [], [Tablet()], ["play:vigil_lamp", "play:lt_last_bell", "play:lt_watch_cut", "end"], Health: 80, Energy: 3),
+            new("Braced Pike, then Recess on it", D("lt_braced_pike", "stay_of_proceedings"), [], [Seal()], ["play:lt_braced_pike", "play:stay_of_proceedings", "end", "end"], Health: 80),
+            new("Dare, then Recess on it", D("lt_dare", "stay_of_proceedings"), [], [Seal()], ["play:lt_dare", "play:stay_of_proceedings", "end", "end"], Health: 80),
+            new("New Stripes, then Recess: does the deadline still come?", D("lt_new_stripes", "stay_of_proceedings"), [], [Seal()], ["play:lt_new_stripes", "play:stay_of_proceedings", "end", "end"], Health: 80),
+            new("Escalation on a Challenged, Doubted enemy", D("lt_new_stripes", "seed_of_misgiving", "compounded_grievance"), [], [Seal()], ["play:lt_new_stripes", "play:seed_of_misgiving", "play:compounded_grievance"], Health: 80),
+            new("Against the Wall with Waxen Surety only: Ward Wax is no Block", D("lt_against_the_wall", "waxen_surety+", "waxen_surety+"), [], [Tablet()], ["play:lt_against_the_wall", "play:waxen_surety+", "play:waxen_surety+", "end"], Health: 80),
+            new("Gatehouse with Ward Wax soaking the bite", D("lt_gatehouse", "waxen_surety+", "waxen_surety+"), [], [Seal()], ["play:lt_gatehouse", "play:waxen_surety+", "play:waxen_surety+", "end"], Health: 80),
+            new("Cadence, then Last Ember replays an Exhausted card: two more cards played?", D("lt_cadence", "burnt_offering", "last_ember", "lt_watch_cut"), [], [Tablet()], ["play:lt_cadence", "pick:lt_watch_cut", "play:burnt_offering", "play:last_ember", "end"], Health: 80),
+            new("Counterfeit copies First Orders: two Orders laid", D("moonlit_counterfeit", "lt_first_orders", "lt_watch_cut"), [], [Tablet()], ["pick:lt_first_orders", "play:moonlit_counterfeit", "play:lt_first_orders", "play:lt_first_orders", "play:lt_watch_cut", "end"], Health: 80),
+            new("Standing Orders, next turn opens with Thrown Inkpot (a general Deed)", D("lt_no_excuses", "lt_buckler_up", "lt_buckler_up", "lt_buckler_up", "lt_buckler_up", "thrown_inkpot", "lt_buckler_up", "lt_buckler_up", "lt_buckler_up", "lt_buckler_up"), [], [Tablet()], ["play:lt_no_excuses", "end", "play:thrown_inkpot"], Health: 80),
+            new("Witness: Burning Letter on two enemies, Challenge on one", D("lt_new_stripes", "lt_witness", "smouldering_correspondence"), [], [Tablet(), Tablet()], ["play:lt_new_stripes@0", "play:lt_witness", "play:smouldering_correspondence"], Health: 80),
+            new("Execution Seal-Shard: first Watch Cut +4", D("lt_watch_cut", "lt_watch_cut"), ["execution_seal_shard"], [Tablet()], ["play:lt_watch_cut", "play:lt_watch_cut", "end", "play:lt_watch_cut"], Health: 80),
+            new("Conclusion Leaf: a Deed last, next turn's first Deed +8", D("lt_watch_cut", "lt_watch_cut"), ["conclusion_leaf"], [Tablet()], ["play:lt_watch_cut", "end", "play:lt_watch_cut", "play:lt_watch_cut"], Health: 80),
+            new("Execution Seal-Shard: first Thrown Inkpot +4", D("thrown_inkpot", "thrown_inkpot"), ["execution_seal_shard"], [Tablet()], ["play:thrown_inkpot", "play:thrown_inkpot"], Health: 80),
+            new("Execution Seal-Shard + New Stripes' Strength: Watch Cut", D("lt_new_stripes", "lt_watch_cut", "lt_watch_cut"), ["execution_seal_shard"], [Tablet()], ["play:lt_new_stripes", "play:lt_watch_cut"], Health: 80),
+            new("Execution Seal-Shard: Inkpot, a draw, Inkpot again: only the first +4", D("thrown_inkpot", "lamplit_study", "thrown_inkpot", "lt_buckler_up", "lt_buckler_up", "lt_buckler_up", "lt_buckler_up"), ["execution_seal_shard"], [Tablet()], ["play:thrown_inkpot", "play:lamplit_study", "play:thrown_inkpot"], Health: 80),
+            new("Conclusion Leaf: a Working that draws mid-turn pays nothing yet", D("lamplit_study", "lt_watch_cut", "lt_buckler_up", "lt_buckler_up", "lt_buckler_up", "lt_buckler_up", "lt_buckler_up"), ["conclusion_leaf"], [Tablet()], ["play:lt_watch_cut", "play:lamplit_study", "end"], Health: 80),
+            new("Iron Prayer Bead: first Deed at the biter +4", D("lt_watch_cut", "lt_watch_cut"), ["iron_prayer_bead"], [Seal()], ["play:lt_watch_cut", "play:lt_watch_cut"], Health: 80),
+        ];
+        foreach (var sc in all)
+            RunScenario(report, L, sc);
+        foreach (var sc in new Scenario[]
+                 {
+                     new("APPRENTICE: Execution Seal-Shard, Watch Cut", D("lt_watch_cut", "lt_watch_cut"), ["execution_seal_shard"], [Tablet()], ["play:lt_watch_cut", "play:lt_watch_cut"], Health: 80),
+                     new("APPRENTICE: Execution Seal-Shard, Thrown Inkpot", D("thrown_inkpot", "thrown_inkpot"), ["execution_seal_shard"], [Tablet()], ["play:thrown_inkpot", "play:thrown_inkpot"], Health: 80),
+                 })
+            RunScenario(report, BnbContent.Converter.Apprentice.ApprenticeCharacter.Id, sc);
+        Write("lt-general-combos.txt", report);
+    }
+
+    [Fact]
+    public void Lieutenant_general()
+    {
+        if (OutDir is null)
+            return;
+        GeneralCardsFor("lt-general-cards.txt",
+            (report, id) => StartLt(report, [id, "lt_new_stripes", "lt_watch_cut", "lt_buckler_up", "lt_first_orders"], [],
+                [(LtAuthority, 2)], Seal(), Tablet()),
+            run => run.PlayCard("lt_new_stripes"));
+        GeneralRelicsFor("lt-general-relics.txt", Lt, [.. BnbContent.Converter.Lieutenant.LieutenantCards.StarterDeck], 80, cook: false);
+    }
+
+    // What every character can reach beyond its own pool: the general cards and the general relics, listed.
+    [Fact]
+    public void General_listing()
+    {
+        if (OutDir is null)
+            return;
+        var report = new StringBuilder();
+        foreach (var card in BnbContent.Converter.Cards.FinalCards.General())
+            report.AppendLine($"card {card.Id} [{card.Rarity} act {card.Act} cost {card.Cost}] {card.Name} — {card.Text.Replace('\n', ' ')}");
+        foreach (var relic in BnbContent.Converter.Relics.FinalRelics.All()
+                     .Where(r => r.Eligibility == BnbContent.Converter.Relics.RelicAuthoring.Eligibility.General))
+            report.AppendLine($"relic {relic.Id} [{relic.Pool} {relic.Rarity}] {relic.Name} — {relic.Text.Replace('\n', ' ')}"
+                + (relic.CombatRule is null ? "" : $" (rule {relic.CombatRule.Id})"));
+        Write("general-listing.txt", report);
     }
 
     [Fact]
