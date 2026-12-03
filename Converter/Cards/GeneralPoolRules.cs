@@ -73,7 +73,9 @@ public static class GeneralPoolRules
         Rite(WhisperingGallery, "Whispers",
             "Whenever a card leaves your hand without being played, a random enemy gets 1 Doubt.",
             [
-                Trigger(Model<CardMovedToZoneTriggeredEffectContext>(Whisper(), when: Unplayed<CardMovedToZoneTriggeredEffectContext>()),
+                // Any pile, as Unread (audit 2026-12-03): a card the Witch cooks, or one put back on the draw pile,
+                // left the hand unplayed too.
+                Trigger(Model<CardMovedToZoneTriggeredEffectContext>(Whisper(), when: MovedOutUnplayed<CardMovedToZoneTriggeredEffectContext>()),
                     nameof(TriggerEvent.CardMovedToZone)),
                 Trigger(WhisperEach(), nameof(TriggerEvent.HandDiscarded)),
             ]),
@@ -149,11 +151,15 @@ public static class GeneralPoolRules
                     new CardInstanceHasTagExpression<CardMovedToZoneTriggeredEffectContext>(
                         card, new TagId(GeneralPoolShapes.UnreadIdTag(u.CardId))),
                     Node<CardMovedToZoneTriggeredEffectContext>(u.Effect))),
-            // Besom Guard: the broom goes back on top of the draw pile.
+            // Besom Guard: the broom goes back on top of the draw pile — but not out of the Witch's pot: a card she
+            // cooks stays in (audit 2026-12-03: it hopped straight back out, and the pot never boiled).
             .. GeneralDefence.SweepsBack.Select(id => (IEffectNode<CardMovedToZoneTriggeredEffectContext>)
                 new ConditionalEffectNode<CardMovedToZoneTriggeredEffectContext>(
-                    new CardInstanceHasTagExpression<CardMovedToZoneTriggeredEffectContext>(
-                        card, new TagId(GeneralPoolShapes.UnreadIdTag(id))),
+                    new AndExpression<CardMovedToZoneTriggeredEffectContext>(
+                        new CardInstanceHasTagExpression<CardMovedToZoneTriggeredEffectContext>(
+                            card, new TagId(GeneralPoolShapes.UnreadIdTag(id))),
+                        new NotExpression<CardMovedToZoneTriggeredEffectContext>(
+                            new TriggerEventCardZoneExpression<CardMovedToZoneTriggeredEffectContext>(CardZone.SetAsidePile))),
                     new MoveCardToZoneNode<CardMovedToZoneTriggeredEffectContext>(
                         You, card, CardZone.DrawPile, placement: ZonePlacement.Top))),
         ]);
@@ -211,21 +217,6 @@ public static class GeneralPoolRules
                 // Ashen Effigy: whatever moved, the pile may have changed.
                 Node<CardMovedToZoneTriggeredEffectContext>(PriceEffigies()),
             ]));
-    }
-
-    internal static ICombatExpression<TContext, bool> Unplayed<TContext>() where TContext : class
-    {
-        var card = new TriggerEventCardInstanceExpression<TContext>();
-        return new AndExpression<TContext>(
-            new TriggerEventCardZoneExpression<TContext>(CardZone.Hand, from: true),
-            new AndExpression<TContext>(
-                new OrExpression<TContext>(
-                    new TriggerEventCardZoneExpression<TContext>(CardZone.DiscardPile),
-                    new TriggerEventCardZoneExpression<TContext>(CardZone.ExhaustPile)),
-                new NotExpression<TContext>(
-                    new ComparisonExpression<TContext>(
-                        new CardInstanceMarkCounterExpression<TContext>(card, PlayedOn),
-                        ComparisonOperator.Equal, new RoundNumberExpression<TContext>()))));
     }
 
     // UNREAD (user, 2026-11-25): any pile counts, not only discard and exhaust — a card an effect puts from the hand

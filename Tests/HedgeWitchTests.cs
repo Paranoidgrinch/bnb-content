@@ -552,6 +552,20 @@ public class HedgeWitchTests
 
     // ── audit 2026-12-03 ──────────────────────────────────────────────────────────────────────────────────
 
+    // Besom Guard's "Unread: put this on top of your draw pile" no longer pulls it straight back out of the pot.
+    [Fact]
+    public void A_cooked_besom_guard_stays_in_the_pot_and_boils()
+    {
+        var (play, session, _) = Fight(Five("besom_guard", "adders_nip", "crooked_finger"));
+        using var _p = play;
+        Cook(play, session, "adders_nip");
+        Cook(play, session, "crooked_finger");
+        Cook(play, session, "besom_guard");
+        Assert.Empty(Pot(play));
+        Assert.Contains("brew_fang_hex_husk", Hand(play));
+        Assert.Contains("besom_guard", Pile(play, CardZone.DiscardPile));
+    }
+
     // A Rite played twice works twice: two Finders Keepers Pluck twice from one Jinx.
     [Fact]
     public void Two_finders_keepers_pluck_twice()
@@ -575,5 +589,16 @@ public class HedgeWitchTests
         // Her first turn has started: two cards went in (one stack put one).
         Assert.Equal(["two_teeth", "two_teeth"], Pot(play));
         Assert.Null(session.Error);
+    }
+
+    // Whispers hears a cooked card: it left her hand without being played.
+    [Fact]
+    public void Whispers_hears_a_cooked_card()
+    {
+        var (play, session, enemy) = Fight(Five("whispering_gallery", "adders_nip"));
+        using var _p = play;
+        Play(play, session, "whispering_gallery", enemy);
+        Cook(play, session, "adders_nip");
+        Assert.Equal(1, FightProbe.StacksOf(Body(play, enemy), "doubt"));
     }
 }

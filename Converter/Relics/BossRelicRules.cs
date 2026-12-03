@@ -665,14 +665,20 @@ public static partial class BossRelicRules
         "execution_seal_shard", "Execution Seal-Shard",
         "Your first Deed each turn deals 4 more damage.",
         [
+            // One seal at a time: a turn without a Deed leaves the old one standing, and it no longer counts up to
+            // "Sealed Strike 2" for the same +4 (audit 2026-12-03).
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
-                new ApplyStatusNode<CardsDrawnTriggeredEffectContext>(
-                    Self, new StatusDefinitionId(SealedStrikeId),
-                    new ConstantExpression<CardsDrawnTriggeredEffectContext>(1))),
+                new ConditionalEffectNode<CardsDrawnTriggeredEffectContext>(
+                    new NotExpression<CardsDrawnTriggeredEffectContext>(
+                        new TargetHasStatusExpression<CardsDrawnTriggeredEffectContext>(
+                            Self, new StatusDefinitionId(SealedStrikeId))),
+                    new ApplyStatusNode<CardsDrawnTriggeredEffectContext>(
+                        Self, new StatusDefinitionId(SealedStrikeId),
+                        new ConstantExpression<CardsDrawnTriggeredEffectContext>(1)))),
                 nameof(TriggerEvent.CardsDrawn)),
         ]);
 
-    // The sealed strike itself: +4 damage while it stands, and it stands until the first Deed spends it.
+    // The sealed strike itself: +4 damage while it stands, and it stands until the first Deed has struck with it.
     public static readonly StatusData SealedStrike = new()
     {
         Id = SealedStrikeId,
@@ -688,18 +694,34 @@ public static partial class BossRelicRules
                 RestrictDamageKind: DamageKind.Direct, RestrictSourceCardTag: CardAuthoring.DeedTag,
                 OncePerAction: true),
         ],
-        Triggers =
+        Triggers = SpentByTheFirstDeed(SealedStrikeId),
+    };
+
+    // "Your next Deed": the first Deed played spends the bonus, but only once its own action has closed. A card
+    // hears its own card-played event after the FIRST step of its program (a causal sequence settles what is
+    // pending between steps), so a Deed whose blow is not its first step — Watch Cut asks "Challenged?" first,
+    // Blunt Instrument discards first — found the bonus already gone and hit for nothing extra (audit
+    // 2026-12-03). The play only notes that a Deed went; the close of that action takes the bonus away.
+    private static IReadOnlyList<StatusTriggerData> SpentByTheFirstDeed(string statusId)
+    {
+        var spent = new CounterId(statusId + "_spent");
+        return
         [
             Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
                 new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
-                    new CardInstanceHasTagExpression<CardPlayedTriggeredEffectContext>(
-                        new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(),
-                        new TagId(CardAuthoring.DeedTag)),
-                    new RemoveStatusNode<CardPlayedTriggeredEffectContext>(
-                        Self, new StatusDefinitionId(SealedStrikeId)))),
+                    PlayedHasTag(CardAuthoring.DeedTag), SetCounter<CardPlayedTriggeredEffectContext>(spent, 1))),
                 nameof(TriggerEvent.CardPlayed)),
-        ],
-    };
+            Trigger(new EffectProgram<ActionResolvedTriggeredEffectContext>(
+                new ConditionalEffectNode<ActionResolvedTriggeredEffectContext>(
+                    Counter<ActionResolvedTriggeredEffectContext>(spent, ComparisonOperator.Equal, 1),
+                    new CausalSequenceEffectNode<ActionResolvedTriggeredEffectContext>(
+                    [
+                        SetCounter<ActionResolvedTriggeredEffectContext>(spent, 0),
+                        new RemoveStatusNode<ActionResolvedTriggeredEffectContext>(Self, new StatusDefinitionId(statusId)),
+                    ]))),
+                nameof(TriggerEvent.ActionResolved)),
+        ];
+    }
 
     // ── The Municipal Dragon — the writs ───────────────────────────────────────────────────────────────────
     //
@@ -1422,7 +1444,7 @@ public static partial class BossRelicRules
                 nameof(TriggerEvent.CardsDrawn)),
         ]);
 
-    // The conclusion's strike: +8 on one Deed, spent by the first one played.
+    // The conclusion's strike: +8 on one Deed, spent by the first one played (once it has struck).
     public static readonly StatusData ConcludedStrike = new()
     {
         Id = ConcludedStrikeId,
@@ -1437,17 +1459,7 @@ public static partial class BossRelicRules
                 RestrictDamageKind: DamageKind.Direct, RestrictSourceCardTag: CardAuthoring.DeedTag,
                 OncePerAction: true),
         ],
-        Triggers =
-        [
-            Trigger(new EffectProgram<CardPlayedTriggeredEffectContext>(
-                new ConditionalEffectNode<CardPlayedTriggeredEffectContext>(
-                    new CardInstanceHasTagExpression<CardPlayedTriggeredEffectContext>(
-                        new TriggerEventCardInstanceExpression<CardPlayedTriggeredEffectContext>(),
-                        new TagId(CardAuthoring.DeedTag)),
-                    new RemoveStatusNode<CardPlayedTriggeredEffectContext>(
-                        Self, new StatusDefinitionId(ConcludedStrikeId)))),
-                nameof(TriggerEvent.CardPlayed)),
-        ],
+        Triggers = SpentByTheFirstDeed(ConcludedStrikeId),
     };
 
     // The card just played gives back what a relic marked on it: the mark, and any other marks named. Its discount

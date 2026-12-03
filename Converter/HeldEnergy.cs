@@ -62,10 +62,15 @@ public static class HeldEnergy
     public static IEffectNode<TContext> Hold<TContext>(int amount) where TContext : class =>
         Hold<TContext>(new ConstantExpression<TContext>(amount));
 
+    // A computed amount is held only when there is something to hold: an empty store (the Black Granary Key on a
+    // turn that spent everything) left a "Held Energy 0" on the hero (audit 2026-12-03).
     public static IEffectNode<TContext> Hold<TContext>(ICombatExpression<TContext, int> amount)
         where TContext : class =>
-        new ApplyStatusNode<TContext>(
-            CombatantTargetSelectors.Source, new StatusDefinitionId(Id), amount);
+        amount is ConstantExpression<TContext>
+            ? new ApplyStatusNode<TContext>(CombatantTargetSelectors.Source, new StatusDefinitionId(Id), amount)
+            : new ConditionalEffectNode<TContext>(
+                new ComparisonExpression<TContext>(amount, ComparisonOperator.Greater, new ConstantExpression<TContext>(0)),
+                new ApplyStatusNode<TContext>(CombatantTargetSelectors.Source, new StatusDefinitionId(Id), amount));
 
     private static StatusTriggerData Trigger<TContext>(EffectProgram<TContext> program, string trigger)
         where TContext : class =>

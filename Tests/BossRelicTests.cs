@@ -188,6 +188,52 @@ public class BossRelicTests
         play.Dispose();
     }
 
+    // Watch Cut asks "is the target Challenged?" before it strikes, and a card hears its own card-played event
+    // after its first step: the seal used to be spent before the blow (audit 2026-12-03).
+    [Fact]
+    public void The_execution_seal_sharpens_a_deed_that_asks_before_it_strikes()
+    {
+        var (play, session, target) = WithRelic("execution_seal_shard", Deck("lt_watch_cut"));
+        var health = play.CombatDriver!.Current!.State.GetCombatant(target).Health.Current;
+
+        Play(play, session, "lt_watch_cut", target);   // 6 + 4
+        Assert.Equal(health - 10, play.CombatDriver.Current!.State.GetCombatant(target).Health.Current);
+        Play(play, session, "lt_watch_cut", target);   // 6
+        Assert.Equal(health - 16, play.CombatDriver.Current!.State.GetCombatant(target).Health.Current);
+        play.Dispose();
+    }
+
+    // The same for the Conclusion Leaf's +8: a Deed ends turn 1, so turn 2's first Watch Cut strikes for 14.
+    [Fact]
+    public void The_conclusion_leaf_strike_lands_on_a_deed_that_asks_before_it_strikes()
+    {
+        var (play, session, target) = WithRelic("conclusion_leaf", Deck("lt_watch_cut"));
+        Play(play, session, "lt_watch_cut", target);
+        play.CombatDriver!.EndTurn();
+        Assert.Null(session.Error);
+        var enemy = play.CombatDriver.Current!.State.GetCombatant(target);
+        var health = enemy.Health.Current;
+        Assert.Equal(10, Block(enemy));                 // the quiet enemy guarded for 10
+
+        Play(play, session, "lt_watch_cut", target);   // 6 + 8 = 14: 10 into the guard, 4 through
+        Play(play, session, "lt_watch_cut", target);   // 6
+        Assert.Equal(health - 10, play.CombatDriver.Current!.State.GetCombatant(target).Health.Current);
+        play.Dispose();
+    }
+
+    // A turn without a Deed keeps the seal standing; the next turn does not stack a second one (audit 2026-12-03).
+    [Fact]
+    public void The_execution_seal_never_stacks_past_one()
+    {
+        var (play, session, _) = WithRelic("execution_seal_shard", Deck("paper_cut"));
+        play.CombatDriver!.EndTurn();
+        Assert.Null(session.Error);
+        play.CombatDriver.EndTurn();
+        Assert.Null(session.Error);
+        Assert.Equal(1, FightProbe.StacksOf(play.CombatDriver.Current!.State.GetCombatant(play.CombatDriver.Current.HeroId), "sealed_strike"));
+        play.Dispose();
+    }
+
     // "At end of turn retain up to 8 remaining Block for next turn."
     [Fact]
     public void The_continuance_fragment_carries_block_across_the_turn()

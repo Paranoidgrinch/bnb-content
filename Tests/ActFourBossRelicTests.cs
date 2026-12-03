@@ -197,6 +197,22 @@ public class ActFourBossRelicTests
         play.Dispose();
     }
 
+    // A turn that spends everything stores nothing — and leaves no "Held Energy 0" behind (audit 2026-12-03).
+    [Fact]
+    public void The_granary_key_stores_nothing_when_nothing_is_left()
+    {
+        var (play, session, target) = WithRelic("black_granary_key");
+
+        Play(play, session, Deed, target);
+        Play(play, session, Deed, target);
+        Play(play, session, Deed, target);   // 3 → 0
+        play.CombatDriver!.EndTurn();
+        Assert.Null(session.Error);
+
+        Assert.DoesNotContain(Hero(play).Statuses, s => s.DefinitionId.value == "held_energy");
+        play.Dispose();
+    }
+
     [Fact]
     public void The_ration_seal_pays_for_the_fourth_card()
     {

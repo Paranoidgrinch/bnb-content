@@ -492,15 +492,15 @@ public static class RelicRules
          ClearLatch("refuse_docket")]);
 
     // "The first time each turn a card leaves your hand without being played, gain 4 Block." Heard the way Whispering
-    // Gallery hears it: a card moved out of the hand that was not played this turn (a discard, an exhaust), or the
-    // hand thrown away at the turn's end. ⚠ It used to look only at the turn's end and pay with the NEXT draw (relic
+    // Gallery hears it: a card moved out of the hand to any pile that was not played this turn (a discard, an exhaust,
+    // the draw pile, the Witch's pot — audit 2026-12-03), or the hand thrown away at the turn's end. ⚠ It used to look only at the turn's end and pay with the NEXT draw (relic
     // audit 2026-11-20): a discard mid-turn paid nothing, and the Block came a round late.
     public static readonly StatusData ConservatorsThread = Rule(
         "conservators_thread", "Conservator's Thread",
         "A card set aside unplayed guards you.",
         [Trigger(new EffectProgram<CardMovedToZoneTriggeredEffectContext>(
             new ConditionalEffectNode<CardMovedToZoneTriggeredEffectContext>(
-                GeneralPoolRules.Unplayed<CardMovedToZoneTriggeredEffectContext>(),
+                GeneralPoolRules.MovedOutUnplayed<CardMovedToZoneTriggeredEffectContext>(),
                 OnceEachTurn<CardMovedToZoneTriggeredEffectContext>("conservators_thread",
                     Block<CardMovedToZoneTriggeredEffectContext>(4)))), nameof(TriggerEvent.CardMovedToZone)),
          Trigger(new EffectProgram<HandDiscardedTriggeredEffectContext>(
