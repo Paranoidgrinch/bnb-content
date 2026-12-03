@@ -1109,7 +1109,7 @@ cards a boss or a door hands over are never offered and have no act.
 | `lt_splintered_shield` | Splintered Shield | working | rare | Gain 14 Block. You may lose all your Block to gain 1 Strength, 1 Authority and 2 Open Guard. |
 | `lt_split_lip` | Split Lip | deed | common | Deal 9 damage. If this kills the target, draw 1 card; otherwise gain 1 Open Guard. |
 | `lt_stand_down` | Stand Down | working | uncommon | Gain 4 Block. You may spend 1 Authority to withdraw your Challenge and draw 3 cards. |
-| `lt_succession` | Succession | rite | rare | Gain 1 Strength and 5 Block. Once each turn, when you keep a Challenge, Challenge another enemy: hit it with a Deed before it acts (1 Authority). If there is none, draw 1 more card next turn. |
+| `lt_succession` | Succession | rite | rare | Gain 1 Strength and 5 Block. Once each turn, when you keep a Challenge, Challenge another enemy: hit it with a Deed before it acts (1 Authority, 1 Strength). If there is none, draw 1 more card next turn. |
 | `lt_testimony` | Testimony | working | uncommon | Gain 6 Block. Challenge: keep an Order before it acts. Success: 1 Authority, 1 Strength and draw 1 card. |
 | `lt_ultimatum` | Ultimatum | deed | uncommon | Deal 8 damage. You may spend 2 Authority to apply 2 Doubt. |
 | `lt_under_the_colours` | Under the Colours | rite | uncommon | The first time each turn you keep an Order, gain 1 Strength. |
