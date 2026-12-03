@@ -549,4 +549,31 @@ public class HedgeWitchTests
         EndTurn(play, session);
         Assert.True(Block(Hero(play)) >= 8);
     }
+
+    // ── audit 2026-12-03 ──────────────────────────────────────────────────────────────────────────────────
+
+    // A Rite played twice works twice: two Finders Keepers Pluck twice from one Jinx.
+    [Fact]
+    public void Two_finders_keepers_pluck_twice()
+    {
+        var (play, session, enemy) = Fight(Five("finders_keepers", "finders_keepers", "brew_fortune_fortune_fortune"));
+        using var _p = play;
+        Play(play, session, "finders_keepers", enemy);
+        Play(play, session, "finders_keepers", enemy);
+        Play(play, session, "brew_fortune_fortune_fortune", enemy);
+        Assert.Equal(["morsel_fortune", "morsel_fortune"], Pot(play));
+    }
+
+    // Keep the Pot Boiling with two stacks puts two cards into the pot each turn.
+    [Fact]
+    public void Keep_the_pot_boiling_twice_puts_two_cards_in()
+    {
+        var (play, session, _) = FightProbe.Start(
+            FightProbe.SoloAgainstHero(Quiet, QuietIntent, 9, (WitchRules.KeepThePotBoiling, 2)),
+            [.. Enumerable.Repeat("two_teeth", 10)], character: WitchCharacter.Id);
+        using var _p = play;
+        // Her first turn has started: two cards went in (one stack put one).
+        Assert.Equal(["two_teeth", "two_teeth"], Pot(play));
+        Assert.Null(session.Error);
+    }
 }

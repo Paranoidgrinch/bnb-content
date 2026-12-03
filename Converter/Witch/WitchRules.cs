@@ -94,22 +94,26 @@ public static class WitchRules
                 CombatantTargetSelectors.AllEnemiesOfSource, WitchKeywords.Hexed,
                 N<TurnStartedTriggeredEffectContext>.Stacks(N<TurnStartedTriggeredEffectContext>.Self, IllWishing)))]),
         Rite(HexInTheRafters, "Hex in the Rafters", "Whenever a Hex bursts, every other enemy gains this much Hexed."),
-        KeepBoiling(KeepThePotBoiling, "Keep the Pot Boiling", "Each turn, put the top card of your draw pile into the pot.", draw: false),
+        KeepBoiling(KeepThePotBoiling, "Keep the Pot Boiling",
+            "Each turn, put the top card of your draw pile into the pot, once for each stack.", draw: false),
         KeepBoiling(KeepThePotBoilingPlus, "Keep the Pot Boiling+",
-            "Each turn, put the top card of your draw pile into the pot. Draw 1.", draw: true),
+            "Each turn, put the top card of your draw pile into the pot and draw 1, once for each stack.", draw: true),
         Rite(NeverWashThePot, "Never Wash the Pot", "After each boil, one ingredient of your choice stays in the pot."),
         Rite(NeverWashThePotPlus, "Never Wash the Pot+",
             "After each boil, one ingredient of your choice stays in the pot. Draw 1 when it does."),
-        Bees(TellTheBees, "Tell the Bees", "Whenever an enemy dies, Mend 3 and draw 1.", mend: 3, draw: 1),
-        Bees(TellTheBeesPlus, "Tell the Bees+", "Whenever an enemy dies, Mend 5 and draw 2.", mend: 5, draw: 2),
+        Bees(TellTheBees, "Tell the Bees", "Whenever an enemy dies, Mend 3 and draw 1 for each stack.", mend: 3, draw: 1),
+        Bees(TellTheBeesPlus, "Tell the Bees+", "Whenever an enemy dies, Mend 5 and draw 2 for each stack.", mend: 5, draw: 2),
         HorseshoeRite(),
-        OnJinx(FindersKeepers, "Finders Keepers", "Whenever an enemy becomes Jinxed, Pluck from it.",
-            WitchPot.Pluck<StatusAppliedTriggeredEffectContext>(WitchCards.Fortune, WitchKeywords.WitchSet)),
-        OnJinx(FindersKeepersPlus, "Finders Keepers+", "Whenever an enemy becomes Jinxed, Pluck from it and draw 1.",
-            N<StatusAppliedTriggeredEffectContext>.Seq(
+        // A Rite played twice works twice (audit 2026-12-03): Finders Keepers, Keep the Pot Boiling and Tell the Bees
+        // count their stacks like the rest.
+        OnJinx(FindersKeepers, "Finders Keepers", "Whenever an enemy becomes Jinxed, Pluck from it, once for each stack.",
+            PerStack<StatusAppliedTriggeredEffectContext>(FindersKeepers,
+                WitchPot.Pluck<StatusAppliedTriggeredEffectContext>(WitchCards.Fortune, WitchKeywords.WitchSet))),
+        OnJinx(FindersKeepersPlus, "Finders Keepers+", "Whenever an enemy becomes Jinxed, Pluck from it and draw 1, once for each stack.",
+            PerStack<StatusAppliedTriggeredEffectContext>(FindersKeepersPlus, N<StatusAppliedTriggeredEffectContext>.Seq(
                 WitchPot.Pluck<StatusAppliedTriggeredEffectContext>(WitchCards.Fortune, WitchKeywords.WitchSet),
                 N<StatusAppliedTriggeredEffectContext>.Each(WitchKeywords.WitchSet,
-                    N<StatusAppliedTriggeredEffectContext>.Draw(N<StatusAppliedTriggeredEffectContext>.It, 1)))),
+                    N<StatusAppliedTriggeredEffectContext>.Draw(N<StatusAppliedTriggeredEffectContext>.It, 1))))),
         OnJinx(FortuneFavours, "Fortune Favours the Bold", "Jinxed enemies take double damage from you.",
             N<StatusAppliedTriggeredEffectContext>.Apply(N<StatusAppliedTriggeredEffectContext>.Event, WitchKeywords.Unlucky, 1)),
     ];
@@ -339,9 +343,9 @@ public static class WitchRules
         var move = new MoveCardToZoneNode<TurnStartedTriggeredEffectContext>(self,
             new CardInOwnerZoneExpression<TurnStartedTriggeredEffectContext>(self, CardZone.DrawPile), CardZone.SetAsidePile);
         return Rite(id, name, description,
-            [On(TriggerEvent.TurnStarted, draw
+            [On(TriggerEvent.TurnStarted, PerStack<TurnStartedTriggeredEffectContext>(id, draw
                 ? N<TurnStartedTriggeredEffectContext>.Seq(move, N<TurnStartedTriggeredEffectContext>.Draw(self, 1))
-                : move)]);
+                : move))]);
     }
 
     // Whenever an enemy dies, she is a little mended and draws.
@@ -355,8 +359,10 @@ public static class WitchRules
                 N<CombatantDownedTriggeredEffectContext>.Each(
                     CombatantTargetSelectors.WithStatus(CombatantTargetSelectors.AllCombatants, new StatusDefinitionId(id)),
                     N<CombatantDownedTriggeredEffectContext>.Seq(
-                        WitchPot.Mend(wearer, N<CombatantDownedTriggeredEffectContext>.C(mend)),
-                        N<CombatantDownedTriggeredEffectContext>.Draw(wearer, draw)))), StatusTriggerScope.Anywhere)]);
+                        WitchPot.Mend(wearer, N<CombatantDownedTriggeredEffectContext>.Times(
+                            N<CombatantDownedTriggeredEffectContext>.Stacks(wearer, id), mend)),
+                        new DrawCardsNode<CombatantDownedTriggeredEffectContext>(wearer, N<CombatantDownedTriggeredEffectContext>.Times(
+                            N<CombatantDownedTriggeredEffectContext>.Stacks(wearer, id), draw))))), StatusTriggerScope.Anywhere)]);
     }
 
     // The first enemy action each turn that strikes her: the attacker gains this much Misfortune.
@@ -379,6 +385,10 @@ public static class WitchRules
     }
 
     // Whenever an enemy becomes Jinxed (the status arrives fresh): the answer, with Event = that enemy.
+    // The effect once for each stack of the rite on the Witch.
+    private static IEffectNode<T> PerStack<T>(string rite, IEffectNode<T> once) where T : class =>
+        new RepeatEffectNode<T>(N<T>.Stacks(WitchKeywords.TheWitch, rite), once);
+
     private static StatusData OnJinx(string id, string name, string description, IEffectNode<StatusAppliedTriggeredEffectContext> answer) =>
         Rite(id, name, description,
             [On(TriggerEvent.StatusApplied, N<StatusAppliedTriggeredEffectContext>.If(
