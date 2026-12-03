@@ -281,3 +281,48 @@ Crooked Horseshoe+ (Hex), Charm Backwards+ (Fortune), Honey and Onion+ (Husk). H
 Ergebnis: 42 von 84 Upgrades mit Facette (50 %, vorher 15 %). Riten: alle „kostet 1 weniger“ mit Basiszahlen.
 Starter nur im Upgrade stärker. Tests: `WitchUpgradeTests` (Prise wirkt / macht nichts konzentriert / Horn Spoon /
 Riten-Regel + Facettenanteil ≥ 40 % aus den Karten gelesen). Godot-Vorschau zitiert den Prisen-Satz der Karte.
+
+---
+
+## Overhaul v2 (2026-12-03) — plan
+
+Canon: `source-data/design/hedge_witch_master.md` v2 (approved in chat). Everything above this section describes
+v1 and stays as history.
+
+**How it is built**
+
+- **Content only.** The engine already has every piece: card creation into a zone, CardMovedToZone and
+  CardInstanceCreated status triggers, per-instance marks, the action-fails mark, choices inside triggers.
+- **The boil is a rule, not an action.** The cauldron status hears every card that lands in the pot, whatever put
+  it there: Into the Pot, a card, a Morsel, a relic. It boils when the pot's places reach its capacity.
+- **One program per boil step** (`WitchPot`), written generic over the trigger context and instantiated twice:
+  card moved, card created.
+- **Brews are generated cards** (`WitchBrews`): 35 family Brews, 20 Thin Brews and 25 Hidden Recipes, each with a
+  fixed exact text. The boil first writes the family weights into counters, then picks one Brew definition with a
+  balanced if-else tree.
+- **Bursts and rolls are marks.** The boil, a card or a Brew puts `hex_burst` / `luck_roll` on an enemy. The
+  enemy's own Hexed / Misfortune hears that application and bursts / rolls. That gives one implementation each,
+  with the relic and rite hooks (Three-Knot Cord, Hex in the Rafters, Thrice Named, Black Cat's Collar, Bad Penny,
+  Seven Years, Found Button, Finders Keepers) in one place.
+- **Jinxed** is her own debuff. At the enemy's ActionStarting it puts the engine's action-fails mark on the enemy
+  and leaves.
+- **Places:** a card fills one place. Knotted Cord, and Morsels with Blood Pudding, are marked `two_places` on
+  entry while two places are still free. With False-Bottom Pot the fourth place is marked `reserve` and kept out
+  of the recipe.
+- **Ids:** cards that survive keep their ids (Adder's Nip, Crow's Peck, …). Renamed survivors keep theirs too:
+  `old_grudge` is shown as Bad Blood, `dead_mans_hex` as Speak Ill of the Dead, `winter_bark` as Hard Nut to
+  Crack, `scar_bark` as Once Bitten, `never_wash_the_pot` as Never Wash the Pot. New cards get new ids. v1 cards
+  that are gone are removed (her runs saved mid-run will not resume).
+
+**Steps**
+
+| Step | Content | State |
+|---|---|---|
+| V1 | design v2 + this plan | done |
+| V2 | keywords (Hexed, Misfortune, Jinxed, Ripe, terms), WitchPot (entry, boil), WitchBrews, Morsels, Into the Pot | |
+| V3 | 4 starters + 80 cards, rites and marks (WitchRules) | |
+| V4 | 18 relics, Hidden Recipes, recipe presentation | |
+| V5 | Progression.Witch, compendium, tutorial steps, archive, art slots | |
+| V6 | tests rewritten (keywords, boil, every card rule, relics, recipes, pools, progression) | |
+| V7 | Godot: pot with small cards and Morsels, drag preview, family badges, statuses, Recipe Book | |
+| V8 | bot runs (immortal), golden re-record, smoke probes | |

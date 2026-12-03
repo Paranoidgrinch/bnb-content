@@ -1,1505 +1,411 @@
-# The Hedge Witch — Master Implementation Canon
+# The Hedge Witch — Master Canon v2
 
-> **Project:** Bureaucrats & Broomsticks  
-> **Character:** The Hedge Witch  
-> **Document purpose:** Naming canon, gameplay specification, content inventory, implementation contract, and first-pass balance placeholders.  
-> **Status:** Content/design canon after naming audit. Numerical values explicitly marked **BALANCE DRAFT** are placeholders for later simulation/tuning.
-
----
-
-## 0. Naming canon
-
-The Hedge Witch should sound like a person from an old rural folk tradition, not like a modern fantasy designer naming abilities.
-
-### Naming rules
-
-Prefer:
-
-- short folk phrases: **Tell the Bees**, **Knock on Wood**, **Bite the Hand**
-- ordinary old household objects: **Greasy Ladle**, **Iron Trivet**, **Horn Spoon**
-- plants and animals: **Mugwort**, **Hawthorn**, **Adder**, **Badger**, **Magpie**
-- old household medicine and work: **Poultice**, **Physic**, **Set the Bone**, **Broth**
-- superstition and oral tradition: **Evil Eye**, **Bad Penny**, **Seven Magpies**
-- compact uncanny phrases: **Hedge-Thing**, **Bane-Root**, **Hex in the Rafters**
-
-Avoid:
-
-- generic abstract fantasy phrasing: “Malediction”, “Arcane”, “Mystic”, “Eternal”, “Empowered”, etc.
-- modern technical/administrative vocabulary for Witch content
-- object names that imply technology or domestic design later than c. 1900
-- long “AI title” constructions where a shorter folk name works
-- repeating “Black / Old / Crooked / Witch’s” mechanically without a concrete image behind it
-- names that explain the mechanic instead of naming a thing, act, superstition, or saying
-
-### Tone
-
-The Hedge Witch is practical, slightly uncanny, dry rather than theatrical, and competent in a way that makes outsiders unsure where craft ends and magic begins.
-
-Her cards should feel like:
-
-- things found in hedges, kitchens, sheds, churchyards, fields, and animal pens;
-- advice from a grandmother that may or may not actually be magic;
-- old superstitions that become literal rules in the BnB world;
-- small acts with disproportionate consequences.
+> **Project:** Bureaucrats & Broomsticks
+> **Character:** The Hedge Witch (`hedge_witch`)
+> **Revision:** v2 · 3 December 2026 — the full overhaul, approved in chat by the user ("klingt super",
+> "ja bau die hedge witch komplett um"). Replaces v1 (2026-10-03; in git history).
+> **Status:** mechanics, names and texts are canon; every number is a **BALANCE DRAFT**.
+> **Inventory:** 4 starter definitions (10 cards) · 20 Commons · 35 Uncommons · 25 Rares (16 per family) ·
+> 18 relics (3 Common, 5 Uncommon, 4 Rare, 6 Shop) · 35 family Brews + 20 Thin Brews · 25 Hidden Recipes ·
+> 5 Morsels · card progression (start set + 12 boosters).
 
 ---
 
-# 1. Character identity
+## 0. Decisions (user, 2026-12-03)
 
-## 1.1 Core fantasy
+1. The cauldron stays at the centre; identity, cards, relics, effects and statuses are redone.
+2. **Brews are cards.** The pot boils by itself when the third ingredient goes in; the Brew action is retired.
+3. **No Macbeth.** Card names are folk sayings, superstitions, kitchen things and plants/animals.
+4. **Fortune and Misfortune stay**, reworked: Misfortune rolls when the pot boils; a hit Jinxes the enemy, a miss
+   stays.
+5. **Hidden Recipes stay**, reworked: every Rare hides one (the Rare plus two named families).
+6. **Family ("brew") badges** on every card she can hold, the shared general cards included — visible in her runs
+   only.
+7. **The pot is shown in the fight** with its cards inside as small cards.
+8. **Complexity:** the Witch is the *medium* character (Lieutenant easy, Apprentice a bit harder, Witch medium,
+   Bureaucrat to be reworked harder, the Beggar extremely hard).
+9. 20/35/25 like every character (user asked; confirmed).
 
-The Hedge Witch survives and fights by deciding whether a card is more useful **as itself** or **as an ingredient**.
-
-Her central decision is:
-
-> **Do I play this card now, or is it worth more in the pot?**
-
-She is not a “potion character” in the sense of collecting consumable potions. The cauldron is a persistent in-combat transformation system.
-
-## 1.2 Contrast with the Bureaucrat
-
-**Bureaucrat:** builds procedures, delays, records, queues, paperwork, formal disposal, and administrative inevitability.
-
-**Hedge Witch:** sacrifices immediate possibilities, repurposes cards, cooks mixed effects, uses folk remedies, curses, animals, luck, and practical improvisation.
-
-The Bureaucrat asks:
-
-> “What procedure makes this inevitable?”
-
-The Hedge Witch asks:
-
-> “What can I make from what I have?”
+Retired from v1: the Brew action, Ready, Sheltering, Hot, Threefold Hex, the "Dregs" term, Pinches, the 20
+exact-card Hidden Recipes, the old Fortune cards' stack numbers (Misfortune is now written in %).
 
 ---
 
-# 2. The Cauldron
+## 1. Identity
 
-## 2.1 Native character state
+She lives behind the last hedge of the parish, where the lane gives out and the wood begins. The Office of Domestic
+Remedies has refused her licence nine times; she stopped applying. The village still comes to her back door after
+dark, for a cure or a curse, and pays in eggs. She walks the lanes with a black iron pot strapped to her back, and
+that pot has never once been washed.
 
-The Cauldron is part of the Hedge Witch character state.
+She is a cook before she is a witch. Anything can go in: nettles, bark, stale bread, a bad hand, and a bit of
+whatever is trying to kill her. Dry, unhurried, a little frightening; she talks to the pot more than to people.
 
-It is **not a relic** and cannot be removed.
+- **Fantasy:** *Everything goes in the pot. Even you.*
+- **Core question:** *Play it now, or what will it become in the pot?*
+- **Tone:** grimmer and darker-funny than v1 (a fairy-tale witch, not a kindly herb-granny), still rural and
+  practical. Names: folk sayings, superstitions, household and kitchen things, plants and animals.
 
-It has **3 active ingredient slots**.
-
-## 2.2 Cauldron states
-
-### Sheltering
-The cauldron is empty.
-
-The Witch may use it as physical cover. Cards may explicitly gain bonuses while the Cauldron is Sheltering.
-
-### Brewing
-At least 1 ingredient is in the Cauldron.
-
-The Sheltering bonus is lost.
-
-### Ready
-All 3 ingredient slots are filled.
-
-The Character Action **BREW** becomes available.
-
-### Hot
-**OPEN IMPLEMENTATION DECISION.**  
-Earlier design work proposed a short post-Brew “Hot” state so the Witch cannot Brew and immediately regain full Sheltering in the same turn. This was never fully locked. Implement behind a flag or defer until combat testing.
-
-## 2.3 Adding ingredients
-
-A card in hand may be placed into the Cauldron instead of being played.
-
-When used as an ingredient:
-
-- its normal card effect does not resolve;
-- it is not considered Played;
-- it is not Discarded;
-- it is not Exhausted;
-- it is not Archived;
-- it leaves the hand and becomes a Cauldron Ingredient;
-- it persists in the Cauldron across turns.
-
-### Ingredient insertion cost — BALANCE DRAFT
-
-- first ingredient added each turn: **0 Energy**
-- each further ingredient added that turn: **1 Energy**
-
-This makes slow brewing energy-efficient while allowing expensive one-turn rush brewing.
-
-## 2.4 Brew action
-
-**BREW — 1 Energy** (**BALANCE DRAFT**)
-
-BREW is a **Character Action**, not a card.
-
-Therefore:
-
-- it does not count as a card played;
-- card-play-count relics do not count it;
-- card-type triggers do not trigger from BREW itself;
-- effects produced by the Brew are normal game effects and may trigger generic damage/block/status/heal listeners.
-
-After a normal Brew:
-
-- all 3 ingredient cards move to the discard pile;
-- Cauldron slots become empty unless a card/relic says otherwise.
-
-## 2.5 Brew target
-
-If a Brew has enemy-targeting output, select one living enemy when BREW is activated.
-
-All targeted Fang / Hex / Fortune output from that Brew uses that target unless the recipe explicitly says otherwise.
-
-Purely defensive/healing Brews require no enemy target.
-
-## 2.6 Standard resolution order
-
-To keep triggers deterministic:
-
-1. **Hex**
-2. **Fang**
-3. **Husk**
-4. **Hearth**
-5. **Fortune**
-
-A Hidden Recipe replaces this standard resolution with its own effect package.
-
----
-
-# 3. Ingredient families
-
-Every Hedge Witch card has exactly one `cauldron_family`.
-
-General Pool cards are also intended to receive Hedge-Witch-only family metadata; see §16.
-
-## 3.1 Fang
-
-**Identity:** bites, claws, beaks, thorns, teeth, aggressive animals, sudden harm.
-
-**Standard Brew contribution — BALANCE DRAFT:**  
-**5 damage**
-
-Fang is deliberately straightforward.
-
-## 3.2 Hex
-
-**Identity:** spoken names, knots, ill wishes, household curses, signs, long-running malice.
-
-**Standard Brew contribution — BALANCE DRAFT:**  
-**2 Hexed**
-
-Hex is the Witch’s delayed DoT/Burst family.
-
-## 3.3 Husk
-
-**Identity:** bark, shell, hide, scales, hard coverings, thick growth, shelter.
-
-**Standard Brew contribution — BALANCE DRAFT:**  
-**4 Block**
-
-Husk is immediate defense and the main bridge to Ward Wax.
-
-## 3.4 Hearth
-
-**Identity:** food, tea, poultices, midwifery, household medicine, practical care.
-
-**Standard Brew contribution — BALANCE DRAFT:**  
-**Heal 1 HP lost during this combat**
-
-Hearth is not the generic “utility” family. Its defining function is care and healing.
-
-### Combat-heal limit
-
-Hearth healing cannot raise the Witch above the HP she had at combat start.
-
-Track:
-
-`combat_start_hp`
-
-Hearth healing may restore HP only up to that value.
-
-Cards/relics may explicitly break this rule.
-
-## 3.5 Fortune
-
-**Identity:** charms, omens, unlucky signs, black cats, spilled salt, knucklebones, bad luck.
-
-**Standard Brew contribution — BALANCE DRAFT:**  
-**15% Misfortune**
-
-Fortune is probabilistic control, not raw damage.
-
----
-
-# 4. Hexed — Threefold Hex
-
-## 4.1 Rule
-
-`Hexed X` is a negative enemy Status.
-
-Each Hexed enemy tracks its own `threefold_step`.
-
-At the end of that enemy’s turn:
-
-- if Hexed > 0, advance `threefold_step` by 1;
-- when the step reaches 3, the enemy loses HP equal to **3 × its current Hexed stacks**;
-- reset `threefold_step` to 0;
-- Hexed stacks do **not** decrease.
-
-Additional Hexed does not reset the counter.
-
-This creates:
-
-- latent buildup;
-- predictable burst;
-- a strong “third night” timing game;
-- similar long-term damage budget to a stable non-decaying per-turn DoT while feeling very different.
-
-## 4.2 Display
-
-Recommended enemy UI:
-
-`Hexed 7  ••○`
-
-or
-
-`Hexed 7 — 2/3`
-
-When the next end-of-turn will trigger the burst, clearly telegraph it.
-
-## 4.3 Removal
-
-If Hexed is reduced to 0, reset `threefold_step` to 0.
-
-If only some Hexed stacks are removed, preserve the step.
-
-Transfer effects explicitly state whether they transfer only stacks or both stacks and step.
-
-## 4.4 Damage semantics
-
-Threefold Hex causes **Status HP loss**, not Attack damage.
-
-It bypasses Block unless BnB’s global status rules say otherwise.
-
-It may trigger generic “enemy loses HP because of a Status effect” listeners.
-
----
-
-# 5. Misfortune
-
-## 5.1 Rule
-
-Misfortune is a negative enemy Status displayed as a percentage.
-
-Immediately before that enemy’s **next scheduled action** resolves, roll once.
-
-### Success
-The entire action fails.
-
-- no Attack damage;
-- no Block;
-- no buff;
-- no debuff;
-- no summon;
-- no other action payload.
-
-The action is still consumed and the enemy proceeds normally afterward.
-
-### Failure
-The enemy action resolves normally.
-
-### After the roll
-Remove all Misfortune, whether it succeeded or failed, unless a card/relic explicitly says otherwise.
-
-## 5.2 Internal representation
-
-Recommended implementation:
-
-- 1 internal Misfortune stack = **5 percentage points**
-- UI displays percentage, not stack count.
-
-This allows existing generic status-stack manipulation to interact in small increments.
-
-## 5.3 Cap
-
-**Normal cap — BALANCE DRAFT:** 60%
-
-100% is reserved for rare, expensive, once-per-combat, hidden-recipe, or similarly exceptional effects.
-
----
-
-# 6. Dregs
-
-Junk and Curse-like cards should not become normal Fang/Hex/Husk/Hearth/Fortune ingredients.
-
-When the Hedge Witch puts eligible Junk into the Cauldron, it becomes **Dregs**.
-
-Design identity:
-
-> The Witch can make something from rubbish.  
-> The Bureaucrat has the formal disposal machinery.
-
-Dregs do **not** permanently remove Junk.
-
-After Brewing, the original Junk card follows the normal ingredient path to discard.
-
-### Default Dregs effect
-
-**NOT YET LOCKED.**
-
-Implementation should support:
-
-- `cauldron_family = DREGS`
-- recipes that explicitly require Dregs;
-- relics/cards that let Dregs count as a chosen family.
-
-Do not hard-code a default numerical Dregs contribution until balance/content testing decides it.
-
----
-
-# 7. Concentrated recipes
-
-Three ingredients of the same family override the additive Mixed Brew with a named Concentrated Brew.
-
-All values below are **BALANCE DRAFTS**.
-
-| Ingredients | Final name | Draft effect |
-|---|---|---|
-| Fang ×3 | **Red Teeth** | Deal 18 damage |
-| Hex ×3 | **Third Night** | Apply 7 Hexed |
-| Husk ×3 | **Shell-Wax** | Gain 8 Ward Wax |
-| Hearth ×3 | **Hearth Physic** | Heal 4 HP lost this combat |
-| Fortune ×3 | **Black Cat’s Luck** | Apply 50% Misfortune |
-
----
-
-# 8. Named mixed recipes
-
-Mixed recipes are intentionally mechanically predictable.
-
-Unless a Hidden Recipe overrides them, their effect is simply the sum of the three ingredient-family contributions.
-
-The name exists for flavor, Recipe Book readability, discovery, and future content hooks.
-
-## 8.1 Two of one family + one other
-
-| Ingredients | Final name |
+| Character | Defining choice |
 |---|---|
-| Fang + Fang + Hex | **Snake-Curse** |
-| Fang + Fang + Husk | **Thornhide** |
-| Fang + Fang + Hearth | **Hunter's Stew** |
-| Fang + Fang + Fortune | **Hare's Luck** |
-| Hex + Hex + Fang | **Witch-Bite** |
-| Hex + Hex + Husk | **Black Bark** |
-| Hex + Hex + Hearth | **Bitter Charm** |
-| Hex + Hex + Fortune | **Crooked Moon** |
-| Husk + Husk + Fang | **Hedgehog Broth** |
-| Husk + Husk + Hex | **Bark and Bane** |
-| Husk + Husk + Hearth | **Bone Broth** |
-| Husk + Husk + Fortune | **Lucky Shell** |
-| Hearth + Hearth + Fang | **Red Broth** |
-| Hearth + Hearth + Hex | **Fever Tea** |
-| Hearth + Hearth + Husk | **Thick Stew** |
-| Hearth + Hearth + Fortune | **Lucky Supper** |
-| Fortune + Fortune + Fang | **Cat's Claw** |
-| Fortune + Fortune + Hex | **Ill Star** |
-| Fortune + Fortune + Husk | **Charm Against Harm** |
-| Fortune + Fortune + Hearth | **Lucky Tea** |
+| Lieutenant | Make a promise, keep it, or break ranks at a cost? |
+| Apprentice | Which brooms sweep, which hold water, and when does the flood come? |
+| **Hedge Witch** | **Play it now, or what will it become in the pot?** |
 
-## 8.2 Three different families
-
-| Ingredients | Final name |
-|---|---|
-| Fang + Hex + Husk | **Briar Hex** |
-| Fang + Hex + Hearth | **Hedge Broth** |
-| Fang + Hex + Fortune | **Black Adder** |
-| Fang + Husk + Hearth | **Hunter's Pot** |
-| Fang + Husk + Fortune | **Fox's Chance** |
-| Fang + Hearth + Fortune | **Lucky Hunt** |
-| Hex + Husk + Hearth | **Countercharm** |
-| Hex + Husk + Fortune | **Crossed Charm** |
-| Hex + Hearth + Fortune | **Fever Dream** |
-| Husk + Hearth + Fortune | **House Blessing** |
+Max HP 70 (draft). Energy 3, draw 5 (game defaults).
 
 ---
 
-# 9. Hidden Recipes
+## 2. Her rules
 
-## 9.1 Rule
+1. **The pot.** Instead of playing a card, put it into the pot (her action *Into the Pot*; not a card play). The
+   first each turn is free, every further one costs 1 Energy.
+2. **It boils.** When the pot is full (three places), it boils by itself — whatever filled it: Into the Pot, a card
+   effect, a Morsel, a relic. You get a **Brew** card in your hand (0 Energy, Retain, Exhaust); the ingredients go
+   to your discard pile (Morsels vanish). In the same moment **every Hex bursts** and **every Misfortune rolls**.
+3. **Families.** Every card belongs to one of five families; each adds its **gift** to the Brew:
 
-A Hidden Recipe requires three specific ingredient-card identities.
+   | Family | Her cards are | Gift |
+   |---|---|---|
+   | **Fang** | teeth, beaks, thorns; crow, adder, hare, wolf | deal 6 damage |
+   | **Hex** | names, hair, knots, nails, the evil eye | apply 3 Hexed |
+   | **Husk** | bark, shell, hide, hedge | gain 6 Block |
+   | **Hearth** | kettle, broth, remedies, kitchen work | draw 1, Mend 2 |
+   | **Fortune** | black cats, salt, magpies, horseshoes | apply 15% Misfortune |
 
-- upgrade state does not matter;
-- ingredient order does not matter;
-- before first discovery, UI previews only the ordinary family recipe;
-- after Brewing the exact combination, show:
+   Any mix gives the sum of its gifts. **Three of one family make a Strong Brew.** **A Rare with its two partner
+   families makes its Hidden Recipe** (§9).
+4. **Hexed** (enemy): when the pot boils, its Hex **bursts**: it loses HP equal to its Hexed (status HP loss,
+   ignores Block). Hexed never fades.
+5. **Misfortune** (enemy, in %, at most 60%): when the pot boils, it **rolls**. A hit makes the enemy **Jinxed** —
+   its next action fails (shown on its intent) — and the Misfortune is gone. A miss: the Misfortune **stays**.
+6. **Pluck:** put a **Morsel** of the target into the pot — an ingredient of the plucking card's family (Fang when
+   it has none) that vanishes once boiled. A **Ripe** enemy is plucked by every hit.
+7. **Mend:** heal, but not above the HP you began the fight with.
 
-`NEW RECIPE DISCOVERED`
-
-- record it permanently in the Recipe Book;
-- discovery unlocks **knowledge**, not permanent raw power;
-- the Hidden Recipe **replaces** the normal Brew rather than stacking on top of it.
-
-Hidden Recipes should be inferable from names, folklore, flavor, or obvious associations.
-
-They should not be arbitrary wiki combinations.
-
-## 9.2 Initial Hidden Recipe set
-
-Effects remain concept-first; numbers are later tuning.
-
-### 1. Snakebite Remedy
-**Adder's Nip + Nettle Tea + Mugwort Poultice**
-
-Effect:
-- heal combat HP;
-- remove a negative Status stack/effect;
-- gain some Block.
-
-Theme: bite + stinging herb + poultice.
-
-### 2. Everpot
-**Taste the Broth + Put the Kettle On + Seasoned Pot**
-
-Effect:
-- after Brewing, keep one ingredient;
-- next ingredient that would cost Energy costs 0.
-
-Theme: the pot never truly empties.
-
-### 3. Thirteen Years
-**Broken Mirror + Black Cat + Spilled Salt**
-
-Effect:
-- high Misfortune;
-- if the roll fails, part of the Misfortune remains for the next action.
-
-Theme: stacked household bad-luck signs.
-
-### 4. Knock Three Times
-**Third Knock + Third Bell + Crooked Finger**
-
-Effect:
-- apply Hexed;
-- advance the target’s Threefold Hex by one step.
-
-### 5. The Night Answers
-**Third Knock + Thrice Named + Witching Hour**
-
-Effect:
-- apply Hexed;
-- immediately trigger the target’s Threefold Hex;
-- begin a fresh cycle afterward.
-
-### 6. Grandam's Cure
-**Honey and Onion + Bitter Tea + Hot Broth**
-
-Effect:
-- combat healing;
-- Draw;
-- cleanse.
-
-A practical household cure, not spectacular magic.
-
-### 7. Bone-Mender
-**Set the Bone + Slough Off + Midwife's Hands**
-
-Effect:
-- substantial combat heal;
-- cleanse;
-- defensive aftercare such as Ward Wax.
-
-### 8. Biting Hedge
-**Thorn Hedge + Hawthorn Wall + Hedge-Thing**
-
-Effect:
-- gain substantial Block;
-- attackers take retaliatory damage during the next enemy turn.
-
-### 9. Lid Down
-**Pot-Lid + Clamp the Lid + Shut the Lid**
-
-Effect:
-- gain Block;
-- Cauldron counts as Sheltering until next turn even with ingredients inside;
-- Cauldron is closed/frozen during that period.
-
-### 10. Adder's Kiss
-**Adder's Nip + Sleeve Adder + Two Teeth**
-
-Effect:
-- a sequence of Fang hits;
-- final hit may be larger.
-
-### 11. Crow Breakfast
-**Crow's Peck + Murder of Crows + Familiar's Supper**
-
-Effect:
-- multiple distributed hits;
-- killing an enemy grants a Cauldron-tempo reward.
-
-### 12. Tell the Magpies
-**Magpie's Luck + Seven Magpies + Tell the Bees**
-
-Effect:
-- spread Misfortune across enemies;
-- successful Misfortune grants a small tempo/reward effect.
-
-### 13. Nine Lives
-**Black Cat + Ninth Life + Crossed Path**
-
-Effect:
-- extremely strong next Misfortune;
-- some bad luck remains after a successful cancellation.
-
-### 14. Against the Evil Eye
-**Evil Eye + Knock on Wood + Horseshoe**
-
-Effect:
-- remove a negative Status from the Witch;
-- convert/reflect that protection into Misfortune on an enemy.
-
-### 15. Sour Supper
-**Sour the Milk + Honey and Onion + Proper Supper**
-
-Effect:
-- small combat heal for the Witch;
-- apply Hexed to the enemy.
-
-### 16. Hedge Physic
-**Nettle Tea + Comfrey Poultice + Honey and Onion**
-
-Effect:
-- strong combat healing;
-- remove multiple small negative Status stacks/effects.
-
-### 17. Winter Coat
-**Oakskin + Winter Bark + Birch-Bark Wrap**
-
-Effect:
-- large Block;
-- convert/preserve part of it as Ward Wax.
-
-### 18. Slow as Stone
-**Snail Shell + Snail's Patience + Horn Spoon**
-
-Effect:
-- durable Block/Ward Wax over more than one turn.
-
-### 19. Grave Hex
-**Old Grudge + Last-Breath Hex + Bane-Root**
-
-Effect:
-- apply Hexed;
-- if the target dies, transfer most/all Hexed and the Threefold step to another enemy.
-
-### 20. Beggar's Pot
-**Stone Soup + Dregs + Dregs**
-
-Effect:
-- turn rubbish into a useful defensive/healing Brew;
-- does not permanently remove the original Junk cards.
+**Pot:** on a card says what it does extra as an ingredient. **Places:** a card fills one place; *fills two
+places* (Knotted Cord; Morsels with Blood Pudding) counts double, but only where the pot still has two places
+before it boils. A card with no family (Junk) fills a place and gives nothing.
 
 ---
 
-# 10. Starter deck
+## 3. Brews
 
-Recommended 10-card starter deck.
+A Brew is a generated card: 0 Energy, Retain, Exhaust, never copied or recorded (Temporary). Its name comes from its
+families; its text is the exact sum. A Brew with an enemy part is played on an enemy.
 
-All numerical values are **BALANCE DRAFTS**.
+### 3.1 Strong Brews (three of one family)
 
-| Qty | Card | Cost | Type | Family | Base effect | Upgrade |
-|---:|---|---:|---|---|---|---|
-| 4 | **Adder's Nip** | 1 | Deed | Fang | Deal 6 damage | Deal 9 damage |
-| 4 | **Pot-Lid** | 1 | Working | Husk | Gain 5 Block. If Cauldron is Sheltering, +3 Block | 7 Block; +3 if Sheltering |
-| 1 | **Crooked Finger** | 1 | Working | Hex | Apply 4 Hexed | Apply 5 Hexed |
-| 1 | **Nettle Tea** | 1 | Working | Hearth | Gain 4 Block. Heal 1 combat HP | Gain 6 Block. Heal 1 |
-
-Fortune is intentionally absent from the starter deck so early survival is not dependent on RNG.
-
----
-
-# 11. Common cards — 20
-
-Commons teach the core language of the Witch.
-
-They should be readable, useful, and mostly avoid rule-bending.
-
-## Fang — 4
-
-### Bramble Switch
-**1E — Deed — Fang**
-
-Deal moderate damage. Deal a little more if the target is Hexed.
-
-**Upgrade:** more base and conditional damage.
-
-**Role:** simple Fang/Hex bridge.
-
-### Two Teeth
-**1E — Deed — Fang**
-
-Deal damage twice.
-
-**Upgrade:** stronger hits.
-
-**Role:** basic multi-hit access.
-
-### Crow's Peck
-**0E — Deed — Fang**
-
-Deal light damage. Deal more if target is at or below half HP.
-
-**Upgrade:** stronger base/execute damage.
-
-**Role:** 0-cost Fang, finishing utility.
-
-### Briar Sweep
-**2E — Deed — Fang**
-
-Deal damage to ALL enemies.
-
-**Upgrade:** more damage.
-
-**Role:** basic Fang AoE.
-
-## Hex — 4
-
-### Evil Eye
-**1E — Working — Hex**
-
-Deal light damage. Apply Hexed.
-
-**Upgrade:** more damage and/or Hexed.
-
-### Muttered Name
-**1E — Working — Hex**
-
-Apply Hexed to ALL enemies.
-
-**Upgrade:** more Hexed.
-
-### Third Knock
-**1E — Working — Hex**
-
-Apply Hexed. If this enemy’s Hex triggers this turn, apply additional Hexed.
-
-**Upgrade:** more Hexed.
-
-**Role:** teaches third-night timing.
-
-### Old Grudge
-**2E — Working — Hex**
-
-Apply a large amount of Hexed.
-
-**Upgrade:** more Hexed.
-
-**Role:** simple heavy Hex setup.
-
-## Husk — 4
-
-### Birch-Bark Wrap
-**1E — Working — Husk**
-
-Gain solid Block.
-
-**Upgrade:** more Block.
-
-### Snail Shell
-**1E — Working — Husk**
-
-Gain Block. If you take no unblocked Attack damage during the enemy turn, gain Ward Wax.
-
-**Upgrade:** more Block/Wax.
-
-### Thorn Hedge
-**1E — Working — Husk**
-
-Gain Block. The first time you are attacked this enemy turn, damage the attacker.
-
-**Upgrade:** more Block/retaliation.
-
-### Shed Skin
-**1E — Working — Husk**
-
-Gain light Block. Remove 1 stack of a negative Status from yourself.
-
-**Upgrade:** more Block.
-
-## Hearth — 4
-
-### Mugwort Poultice
-**1E — Working, Exhaust — Hearth**
-
-Heal combat HP.
-
-**Upgrade:** more combat healing.
-
-### Hot Broth
-**1E — Working — Hearth**
-
-Gain Block. If you have lost HP this combat, heal 1 combat HP.
-
-**Upgrade:** more Block.
-
-### Bitter Tea
-**1E — Working — Hearth**
-
-Draw 1. Heal 1 combat HP.
-
-**Upgrade:** Draw 2, heal 1.
-
-### Set the Bone
-**2E — Working — Hearth**
-
-Gain substantial Block. Heal combat HP.
-
-**Upgrade:** more Block.
-
-## Fortune — 4
-
-### Black Cat
-**1E — Deed — Fortune**
-
-Deal light damage. Apply Misfortune.
-
-**Upgrade:** more damage/Misfortune.
-
-### Spilled Salt
-**1E — Working — Fortune**
-
-Gain light Block. Apply Misfortune.
-
-**Upgrade:** more Block/Misfortune.
-
-### Crooked Horseshoe
-**1E — Working — Fortune**
-
-Apply a meaningful amount of Misfortune.
-
-**Upgrade:** more Misfortune.
-
-### Knock on Wood
-**0E — Working — Fortune**
-
-Gain light Block. Gain more if any enemy has Misfortune.
-
-**Upgrade:** more Block.
-
----
-
-# 12. Uncommon cards — 35
-
-Uncommons introduce build direction, Cauldron handling, timing manipulation, and limited rule bending.
-
-## Fang — 7
-
-### Badger's Temper
-Attack. If the target intends to Attack, make a second smaller hit.
-
-### Sleeve Adder
-Retain. Becomes stronger or cheaper the longer it remains in hand.
-
-### Murder of Crows
-Several small hits that may be distributed among enemies.
-
-### Hawthorn Switch
-Deal damage. If the target is Hexed, advance its Threefold step by 1.
-
-### Bite the Hand
-Heavy damage against enemies with positive Statuses/buffs.
-
-### Familiar's Supper
-Attack. If it kills, the next Ingredient this turn that would cost Energy costs 0.
-
-### Hedge-Thing
-Attack that becomes stronger while the Cauldron is Sheltering.
-
-## Hex — 7
-
-### Thrice Named
-Apply Hexed. If the target is already at 2/3, apply more.
-
-### Charm Backwards
-Apply substantially more Hexed, but delay the target’s next Hex trigger by one enemy turn.
-
-### Dead Man's Hex
-Apply Hexed. If the target dies, transfer part of that Hexed to another enemy.
-
-### Sour the Milk
-Apply Hexed plus a small existing negative Status/debuff.
-
-### Doorpost Nail
-**Rite.** First time each turn you apply Hexed to one enemy, apply a smaller amount to another enemy.
-
-### Third Bell
-If the target’s Hex triggers this turn, its burst creates an additional effect, such as spreading some Hexed.
-
-### Knotted Cord
-Weak/modest normal effect.
-
-**When Brewed:** counts as two Hex ingredients while occupying one Cauldron slot.
-
-This is an explicit special-ingredient card.
-
-## Husk — 7
-
-### Oakskin
-Gain substantial Block. Gain more while the Cauldron is Brewing.
-
-### Clamp the Lid
-Gain Block. If the Cauldron is Sheltering, preserve part of the defense into next turn / as Ward Wax.
-
-### Hedgehog Curl
-Gain Block. Each time you are hit this enemy turn, retaliate.
-
-### Slough Off
-Gain Block and remove a negative Status stack. Successful removal grants a small additional reward.
-
-### Snail's Patience
-Gain Block now and again next turn if you played few cards this turn.
-
-### Hawthorn Wall
-Gain strong defense. Attackers suffer retaliation or a small negative Status.
-
-### Horn Spoon
-Defensive card.
-
-**When Brewed:** its Husk contribution additionally produces a small amount of Ward Wax.
-
-## Hearth — 7
-
-### Comfrey Poultice
-Heal combat HP. Heals more when the Witch is badly injured.
-
-### Honey and Onion
-Small combat heal plus negative-Status removal.
-
-### Proper Supper
-Defensive immediate effect plus delayed combat healing next turn.
-
-### Midwife's Hands
-**Rite, Exhaust.** First time per combat the Witch falls below a low-HP threshold, restore some combat HP.
-
-### Tell the Bees
-When an enemy dies, gain a small heal/sustain reward, limited per turn/combat.
-
-### Taste the Broth
-Return one Ingredient from the Cauldron to hand. Gain a small heal.
-
-### Put the Kettle On
-Small heal/Block. Next Ingredient this turn that would cost Energy costs 0.
-
-## Fortune — 7
-
-### Crossed Fingers
-Apply Misfortune. If the roll fails, gain a small defensive consolation afterward.
-
-### Bad Penny
-Apply Misfortune. If it fails, part of it remains for the following enemy action.
-
-### Knucklebones
-Choose between a smaller reliable Misfortune application or a larger more variable one.
-
-### Horseshoe
-**Rite.** First time each turn you apply Misfortune, increase it slightly.
-
-### Magpie's Luck
-When Misfortune successfully cancels an enemy action, gain a tempo reward such as Draw/Energy.
-
-### Broken Mirror
-Apply strong Misfortune at the cost of creating Junk/Dregs pressure.
-
-### Seven Magpies
-Spread Misfortune over multiple enemies; against a lone enemy, concentrate part of the value instead of becoming dead.
-
----
-
-# 13. Rare cards — 25
-
-Rares are allowed to bend the character rules and define whole runs.
-
-## Fang — 5
-
-### Wolf at the Door
-Large Retain attack. Becomes cheaper as it waits in hand.
-
-### Carrion Flight
-Long sequence of small hits. If an enemy dies mid-sequence, remaining hits move to another enemy.
-
-### Teeth in the Dark
-Attack that scales with the number of Ingredients currently in the Cauldron.
-
-### Turnskin
-Transform one Husk Ingredient already in the Cauldron into Fang, then attack.
-
-### Hare's Run
-Attack. If the target’s Hex triggers this enemy turn, repeat the attack after the Hex burst.
-
-## Hex — 5
-
-### Witching Hour
-Immediately trigger the target’s current Threefold Hex, then begin a fresh cycle.
-
-### Reversed Name
-Greatly increase/double the target’s Hexed, but reset its Threefold step to 0/3.
-
-### Hex in the Rafters
-**Rite.** First Hex burst each enemy turn spreads Hexed to other enemies.
-
-### Last-Breath Hex
-Apply/mark a curse so that when the target dies, its Hexed and current Threefold step transfer to another enemy.
-
-### Bane-Root
-**Rite.** After Hex triggers on an enemy, some Hexed grows back / is reapplied.
-
-## Husk — 5
-
-### Shut the Lid
-Until next turn, the Cauldron counts as Sheltering even while holding Ingredients.
-
-During this protection, the Cauldron cannot accept Ingredients or Brew.
-
-### Scar-Bark
-Gain Block based on unblocked HP lost during the previous enemy turn.
-
-### Full Pot
-Gain Block for each Ingredient in the Cauldron; gain a larger bonus if it is Ready.
-
-### Winter Bark
-Gain heavy Block. Convert/preserve a limited amount of unused Block as Ward Wax.
-
-### Ironwood
-**Rite.** First time each turn an Attack fully breaks your Block, regain some Block/Ward Wax.
-
-## Hearth — 5
-
-### Granny's Physic
-Remove several/all negative Statuses from the Witch and heal combat HP based on what was treated.
-
-### Stone Soup
-Choose a Dregs/Junk card in hand. For this Brew, it may count as a chosen Ingredient family.
-
-### Drippings
-**Rite.** Combat healing that would be wasted at the combat-heal cap becomes defensive value, preferably Ward Wax.
-
-### Seasoned Pot
-**Rite.** After a Brew, choose one of its Ingredients to remain in the Cauldron.
-
-### For What Ails You
-Flexible practical cure. Choose from a set such as combat heal, cleanse, Draw, or reduced next Ingredient cost.
-
-## Fortune — 5
-
-### Loaded Bones
-The next Misfortune roll is rolled twice; either success cancels the action.
-
-### Seven Years
-If Misfortune fails, a meaningful portion remains for the next enemy action.
-
-### Ninth Life
-**Rite.** After the first successful Misfortune each combat, leave behind a small amount of Misfortune.
-
-### Borrowed Luck
-Remove Misfortune from an enemy to cash its probability out into guaranteed value such as Block, Energy, or Draw.
-
-### Crossed Path
-Expensive/Exhausting signature effect. Make the next action of an enemy effectively 100% Misfortune, with a real price such as HP loss or Dregs/Junk.
-
----
-
-# 14. Hedge Witch relics — 18
-
-Distribution mirrors the Bureaucrat character-relic structure:
-
-- 3 Common
-- 5 Uncommon
-- 4 Rare
-- 6 Shop
-
-## Common — 3
-
-### Rowan Pin
-First time each turn a card enters the Cauldron as an Ingredient, gain a small amount of Block.
-
-### Three-Knot Cord
-First time each combat a Threefold Hex triggers, leave/apply a small amount of Hexed afterward.
-
-### Found Button
-First time each combat Misfortune fails, gain a small consolation, preferably Block.
-
-## Uncommon — 5
-
-### Greasy Ladle
-First BREW each turn draws 1 card.
-
-### Iron Trivet
-If you end your turn with a Ready Cauldron, gain Block or Ward Wax.
-
-### Crow's Toe
-Your first direct attack each turn against an enemy at Hex step 2/3 gains bonus damage.
-
-### Beeswax Cup
-First time each turn you heal combat HP, gain a small amount of Ward Wax.
-
-### Knucklebone Pair
-First time each turn Misfortune fails, a small part of its percentage remains instead of vanishing.
-
-## Rare — 4
-
-### False-Bottom Pot
-Add one **Reserve Ingredient slot**.
-
-The Reserve slot does not count toward the current 3-ingredient recipe.
-
-After Brewing, the Reserve Ingredient moves into the first normal slot of the new Cauldron.
-
-### First Bell
-The first enemy you Hex each combat begins its Threefold cycle one step ahead.
-
-### Black Cat's Collar
-The first failed Misfortune roll each combat is rerolled once.
-
-### Grandam's Ember
-Once per combat, some Hearth healing may exceed `combat_start_hp` and restore HP lost before the current combat.
-
-## Shop — 6
-
-### Bone Strainer
-Dregs may count as any chosen family for Mixed Recipes.
-
-Dregs may **not** create a Concentrated Recipe.
-
-### Apothecary's Scale
-First Brew each combat containing three different families costs 0 Energy.
-
-### Yesterday's Jar
-After the first Brew each combat, the last Ingredient added remains in the Cauldron.
-
-### Cat's-Eye Coin
-Successful Misfortune grants Gold, capped per combat.
-
-### Herb-Wife's Rack
-First Brew each combat containing at least one Hearth Ingredient gains additional care/healing value.
-
-### Black Spoon
-First time each combat you Brew an already-discovered Hidden Recipe, gain a small additional reward.
-
-This relic never reveals undiscovered recipes.
-
----
-
-# 15. Card / Cauldron event semantics
-
-These interactions should be consistent in the engine.
-
-## Ingredient placement
-
-Putting a card into the Cauldron:
-
-- **does** count as “leaves hand without being played”;
-- **does not** count as Played;
-- **does not** trigger card-count relics;
-- **does not** trigger Deed/Working/Rite “on play” effects;
-- **does not** count as Exhaust;
-- **does not** count as Archive.
-
-Therefore, shared effects analogous to `Conservator's Thread` should trigger, while “every Nth card played” effects should not.
-
-## BREW
-
-BREW itself:
-
-- is not a card;
-- has no card type;
-- does not increment cards played;
-- can still produce ordinary Damage, Block, Ward Wax, healing, and Status applications.
-
-## Generic triggers
-
-Brew-generated:
-
-- Block triggers “when you gain Block” listeners;
-- Status applications trigger normal negative-status listeners;
-- Hex HP loss counts as Status-caused HP loss;
-- Misfortune is a normal negative Status for generic manipulation unless explicitly excluded;
-- healing counts as healing for relic/card listeners.
-
-## Special ingredient text
-
-Only a minority of cards should have special Ingredient behavior.
-
-Target density:
-
-**~15–20% of Witch cards maximum.**
-
-Examples already in canon:
-
-- **Knotted Cord** — counts as two Hex ingredients in one slot.
-- **Horn Spoon** — Husk ingredient adds a Ward Wax rider.
-
-Rare effects may further bend this.
-
----
-
-# 16. General Pool integration
-
-The Hedge Witch must remain fully compatible with the shared General Pool.
-
-## 16.1 Required metadata
-
-Every General Pool card should receive Hedge-Witch-only metadata:
-
-`cauldron_family: FANG | HEX | HUSK | HEARTH | FORTUNE`
-
-This metadata has no effect for the Bureaucrat.
-
-## 16.2 Mapping principle
-
-Do not map purely by card title.
-
-Prefer its actual gameplay identity:
-
-- direct damage / aggressive execution → Fang
-- curses / hostile status engines / delayed harmful effects → Hex
-- Block / Ward Wax / protection → Husk
-- recovery / cleanse / draw / practical utility → Hearth
-- denial / prohibition / Censure / probability-like disruption / odd causality → Fortune
-
-Exact mapping of all 50 General Pool cards is a **required implementation follow-up** and was not previously finalized in design discussion.
-
-Do not silently infer the mapping in code.
-
-## 16.3 Fight cards
-
-Fight-specific cards are **not cookable by default** in v1.
-
-Enable case-by-case only where explicitly authored.
-
----
-
-# 17. Recipe Book UI
-
-Recommended sections:
-
-## Everyday Brewing
-All 35 family recipes.
-
-Visible from the start.
-
-Shows:
-
-- ingredient-family icons;
-- recipe name;
-- current standard effect;
-- concentrated variants.
-
-## Things That Worked Once
-Discovered Hidden Recipes.
-
-Shows:
-
-- exact three card names;
-- Hidden Recipe name;
-- effect;
-- discovery marker/date/run if desired.
-
-## Notes in the Margin
-Optional clue system for undiscovered Hidden Recipes.
-
-Undiscovered recipes should never reveal exact combinations by default.
-
-Good clue style:
-
-> “For a bite, something that stings and something that soothes.”
-
-Bad clue style:
-
-> “Use Adder's Nip + Nettle Tea + Mugwort Poultice.”
-
-Meta-progression should unlock **knowledge**, not permanent damage bonuses.
-
----
-
-# 18. Combat UI / VFX
-
-## Cauldron
-
-### Empty / Sheltering
-- lid down;
-- Witch can visibly shelter behind/beside it.
-
-### 1 Ingredient
-- lid open;
-- faint steam;
-- one ingredient icon.
-
-### 2 Ingredients
-- stronger bubbling;
-- two visible ingredient icons.
-
-### 3 Ingredients / Ready
-- lid rattles;
-- BREW action pulses;
-- preview shows normal recipe unless a previously discovered Hidden Recipe applies.
-
-### Hidden Recipe undiscovered
-Do **not** spoil it in preview.
-
-Show ordinary expected family recipe.
-
-On Brew:
-- brief interruption;
-- `NEW RECIPE DISCOVERED`;
-- resolve hidden effect;
-- add to Recipe Book.
-
-## Hexed
-Show stacks and Threefold progress together.
-
-## Misfortune
-Show direct percentage near enemy intent/action.
-
-Avoid making the player convert internal 5% stacks mentally.
-
----
-
-# 19. Content distribution
-
-Hedge Witch character content mirrors Bureaucrat reward density:
-
-## Cards — 84 definitions
-
-- 4 Starter definitions
-- 20 Common
-- 35 Uncommon
-- 25 Rare
-
-Starter deck uses 10 cards from the 4 Starter definitions.
-
-## Character relics — 18
-
-- 3 Common
-- 5 Uncommon
-- 4 Rare
-- 6 Shop
-
----
-
-# 20. Archetype philosophy
-
-Ingredient families are **not** intended to become five isolated deck colors.
-
-Desired cross-family/run identities include:
-
-### Sheltering Witch
-Keeps the Cauldron empty longer and exploits Sheltering, Husk, Retain, and low-card-count play.
-
-### Brewer
-Uses Cauldron manipulation, Ingredient-cost reductions, retained ingredients, Reserve slots, and frequent Brews.
-
-### Threefold Witch
-Builds Hex and manipulates the third-night timing.
-
-### Fortune Witch
-Manipulates Misfortune probability, consolation value, and probability cash-out.
-
-### Hedge Doctor
-Uses Hearth, Ward Wax bridges, cleansing, and controlled combat healing.
-
-### Beast / Thorn Witch
-Uses Fang, animals, multi-hit attacks, retaliation, and aggressive finishers.
-
-### Scavenger
-Turns Dregs and awkward cards into recipes without becoming a permanent Junk-removal character.
-
-These are directions, not hard classes.
-
----
-
-# 21. Naming audit — major changes
-
-The following earlier working names were deliberately replaced because they were generic, overly abstract, duplicated, too “fantasy-generator”, or unnecessarily long.
-
-| Working name | Final name | Reason |
+| Ingredients | Brew | Effect |
 |---|---|---|
-| Cauldron Block | **Pot-Lid** | concrete household image |
-| Bramble Lash | **Bramble Switch** | older rural object/action |
-| Two-Fanged Bite | **Two Teeth** | shorter, less generated |
-| Black Cat Crossing | **Black Cat** | removes explanatory phrase |
-| Something in the Hedge | **Hedge-Thing** | more folk-horror, less sentence-title |
-| Hang the Charm Backwards | **Charm Backwards** | compact |
-| Passing Curse | **Dead Man's Hex** | concrete death-transfer image |
-| Bell at Midnight | **Third Bell** | ties directly to Threefold motif |
-| Old Oak Skin | **Oakskin** | compact |
-| Iron Kettle Lid | **Clamp the Lid** | action phrase |
-| Shed the Old Skin | **Slough Off** | avoids duplicate with Shed Skin |
-| Tortoiseshell Spoon | **Horn Spoon** | older, plainer household material |
-| Murder of Crows (Rare duplicate) | **Carrion Flight** | removes duplicate |
-| Turn the Hide | **Turnskin** | folk-shapeshifting flavor |
-| The Third Night Comes Early | **Witching Hour** | shorter and active |
-| The House Is Cursed | **Hex in the Rafters** | concrete domestic image |
-| Last Words at the Gate | **Last-Breath Hex** | clear folk-cursing image |
-| A Curse With Roots | **Bane-Root** | compact plant/curse fusion |
-| Bark That Remembers | **Scar-Bark** | concrete consequence |
-| Cauldron Belly | **Full Pot** | plain folk phrase |
-| Never Crack | **Ironwood** | material/plant image |
-| Granny's Cure-All | **Granny's Physic** | period-appropriate medicine word |
-| Never Waste Broth | **Drippings** | household action |
-| A Remedy for Everything | **For What Ails You** | oral/folk idiom |
-| Black Cat's Ninth Life | **Ninth Life** | compact |
-| Lucky Button | **Found Button** | less generic |
-| Crow's Toe Charm | **Crow's Toe** | shorter |
-| False-Bottomed Cauldron | **False-Bottom Pot** | shorter |
-| Midnight Cuckoo | **First Bell** | removes clock-like domestic association |
-| Stone from the Old Hearth | **Grandam's Ember** | stronger folk-healing image |
-| Bottle of Yesterday's Broth | **Yesterday's Jar** | shorter, older object-language |
-| Blackened Recipe Spoon | **Black Spoon** | compact |
-| Red-Tooth Broth | **Red Teeth** | less generic recipe-name construction |
-| Third-Night Draught | **Third Night** | shorter |
-| Old Hearth Tonic | **Hearth Physic** | removes generic “tonic” title |
-| Viper's Malediction | **Snake-Curse** | removes abstract fantasy diction |
-| Witchbite Decoction | **Witch-Bite** | removes “decoction” padding |
-| Barkbound Curse | **Black Bark** | shorter and concrete |
-| Bitter Countercharm | **Bitter Charm** | compact |
-| Crooked Moon Draught | **Crooked Moon** | removes generic suffix |
-| Warded Malediction | **Bark and Bane** | removes abstract fantasy language |
-| Mender's Broth | **Bone Broth** | concrete household/medical association |
-| Ill-Star Draught | **Ill Star** | compact archaic omen |
-| Good-Luck Tea | **Lucky Tea** | plainer speech |
-| Thorned Curse | **Briar Hex** | more concrete |
-| Hedgewitch's Draught | **Hedge Broth** | removes title-like fantasy construction |
-| Black Adder's Omen | **Black Adder** | shorter |
-| Hunter's Broth | **Hunter's Pot** | household object rather than generic brew suffix |
-| Hedge Bet | **Fox's Chance** | removes modern pun |
-| Countercharm Decoction | **Countercharm** | removes unnecessary suffix |
-| Warded Omen | **Crossed Charm** | more tangible superstition |
-| Perpetual Stew | **Everpot** | folk-compound rather than abstract adjective |
-| Grandmother's Cold Cure | **Grandam's Cure** | less modern phrasing |
-| Whole Again | **Bone-Mender** | concrete craft image |
-| Hedge That Bites | **Biting Hedge** | compact |
-| Tight-Fitting Lid | **Lid Down** | household command |
-| Murderer's Breakfast | **Crow Breakfast** | less melodramatic |
-| A Secret Told to Magpies | **Tell the Magpies** | oral folk phrase |
-| Nine Lives' Worth | **Nine Lives** | compact |
-| Old Wives' Remedy | **Hedge Physic** | avoids generic phrase, strengthens period tone |
-| Winter Shelter | **Winter Coat** | compact household metaphor |
-| The Curse Outlives You | **Grave Hex** | compact |
-| Actual Stone Soup | **Beggar's Pot** | removes meta-joke / modern emphasis |
+| Fang ×3 | **Red Teeth** | Deal 8 damage 3 times. |
+| Hex ×3 | **Third Night** | Apply 5 Hexed to ALL enemies. Every Hex bursts. |
+| Husk ×3 | **Heartwood** | Gain 14 Block and 5 Ward Wax. |
+| Hearth ×3 | **Hearth Physic** | Draw 2. Gain 1 Energy. Mend 5. |
+| Fortune ×3 | **Black Cat's Luck** | It is Jinxed. |
+
+### 3.2 Mixed Brews (the sum of the gifts)
+
+| Families | Brew | | Families | Brew |
+|---|---|---|---|---|
+| Fang Fang Hex | Snake-Curse | | Husk Husk Hearth | Bone Broth |
+| Fang Fang Husk | Thornhide | | Husk Husk Fortune | Wishbone Soup |
+| Fang Fang Hearth | Hunter's Stew | | Hearth Hearth Fang | Oxtail Soup |
+| Fang Fang Fortune | Hare's Luck | | Hearth Hearth Hex | Fever Tea |
+| Hex Hex Fang | Witch-Bite | | Hearth Hearth Husk | Thick Stew |
+| Hex Hex Husk | Black Bark | | Hearth Hearth Fortune | Wassail |
+| Hex Hex Hearth | Bitter Ale | | Fortune Fortune Fang | Cat's Claw |
+| Hex Hex Fortune | Crooked Moon | | Fortune Fortune Hex | Ill Star |
+| Husk Husk Fang | Hedgehog Broth | | Fortune Fortune Husk | Salt Pork |
+| Husk Husk Hex | Bark and Bane | | Fortune Fortune Hearth | Tea Leaves |
+| Fang Hex Husk | Briar Hex | | Fang Husk Fortune | Fox's Chance |
+| Fang Hex Hearth | Hotchpotch | | Fang Hearth Fortune | Rook Pie |
+| Fang Hex Fortune | Snake Oil | | Hex Husk Hearth | Countercharm |
+| Fang Husk Hearth | Poacher's Pot | | Hex Husk Fortune | Witch Cake |
+| Hex Hearth Fortune | Poppy Tea | | Husk Hearth Fortune | House Blessing |
+
+Renamed from v1 to remove the repeated Lucky/Charm/Broth names: Lucky Hunt → Rook Pie, Lucky Shell → Wishbone Soup,
+Lucky Supper → Wassail, Lucky Tea → Tea Leaves, Black Adder → Snake Oil, Bitter Charm → Bitter Ale, Charm Against
+Harm → Salt Pork, Crossed Charm → Witch Cake, Fever Dream → Poppy Tea, Red Broth → Oxtail Soup, Hedge Broth →
+Hotchpotch, Hunter's Pot → Poacher's Pot; Shell-Wax → Heartwood.
+
+### 3.3 Thin Brews
+
+A pot that boils with fewer than three gifts — Junk in it, or Cracked Cauldron's two places — makes a **Thin Brew**:
+the plain sum of the gifts it has. No name of its own. A pot of nothing but Junk makes nothing.
 
 ---
 
-# 22. Implementation data model
+## 4. Hexed
 
-Recommended content metadata.
+- Enemy status, stacks never fade.
+- **Burst:** the enemy loses HP equal to its Hexed (status HP loss, ignores Block).
+- Every boil bursts every Hex once. Cards and Brews can burst one Hex (Third Knock) or every Hex (Third Night,
+  Witching Hour).
+- After a burst: Three-Knot Cord adds 1 Hexed to that enemy; Hex in the Rafters gives every other enemy 2 Hexed.
+- *Its next burst happens twice* (Thrice Named) is a mark spent by the next burst.
 
-## Card
+## 5. Misfortune and Jinxed
 
-```yaml
-id: string
-name: string
-rarity: starter|common|uncommon|rare
-cost: int
-types: [Deed|Working|Rite|Exhaust|Retain|...]
-cauldron_family: FANG|HEX|HUSK|HEARTH|FORTUNE
-effects: [...]
-upgrade:
-  effects: [...]
-ingredient_override: null | {...}
-```
+- **Misfortune** (enemy): written in %. Roll: X% chance (at most 60%) of a hit.
+  - **Hit:** the enemy becomes **Jinxed**; its Misfortune is removed (unless Seven Years' Bad Luck marks it).
+  - **Miss:** its Misfortune stays (Bad Penny adds 10% more).
+- Rolls happen when the pot boils (every enemy with Misfortune) and when a card says so (Many a Slip, Rabbit's Foot).
+- **Jinxed** (enemy): its next action fails — still taken, does nothing. Shown on the intent.
 
-## Cauldron
+## 6. Pluck, Morsel, Ripe
 
-```yaml
-slots:
-  - card_ref|null
-  - card_ref|null
-  - card_ref|null
+- **Pluck:** a Morsel of the plucking card's family is made straight into the pot (Fang when the plucking source has
+  no family: Ripe, Crow's Toe, a Brew).
+- **Morsels** (Fang, Hex, Husk, Hearth, Fortune): unplayable, combat-only; after the boil they vanish instead of
+  going to the discard pile.
+- **Ripe X** (enemy): each of the next X hits on it (attack damage) Plucks a Fang Morsel.
 
-reserve_slot: card_ref|null   # only enabled by False-Bottom Pot
+## 7. Mend
 
-ingredients_added_this_turn: int
-state: SHELTERING|BREWING|READY|HOT
-```
-
-## Enemy Hex state
-
-```yaml
-hexed_stacks: int
-threefold_step: 0|1|2
-```
-
-## Enemy Misfortune state
-
-```yaml
-misfortune_percent: int
-```
-
-or internal:
-
-```yaml
-misfortune_stacks: int  # 1 = 5%
-```
-
-## Recipe
-
-```yaml
-id: string
-name: string
-kind: MIXED|CONCENTRATED|HIDDEN
-family_multiset: [...]
-specific_card_ids: [...]   # hidden only
-effect_package: [...]
-discovered: bool           # hidden only / profile knowledge
-```
+Heal, but never above the HP she began the fight with (the v1 combat-heal cap as one word).
 
 ---
 
-# 23. Balance placeholders that must NOT be treated as final
+## 8. Cards
 
-The following are design anchors only:
+Text conventions: "it" / "its" = the target. Rites add "Exhaust." automatically. Act = from which act a card may be
+offered. Upgrade column lists only what changes.
 
-- first Ingredient/turn free
-- later Ingredients/turn cost 1
-- BREW costs 1
-- Fang Ingredient = 5 damage
-- Hex Ingredient = 2 Hexed
-- Husk Ingredient = 4 Block
-- Hearth Ingredient = heal 1 combat HP
-- Fortune Ingredient = 15% Misfortune
-- Fang×3 = 18 damage
-- Hex×3 = 7 Hexed
-- Husk×3 = 8 Ward Wax
-- Hearth×3 = heal 4
-- Fortune×3 = 50% Misfortune
-- normal Misfortune cap = 60%
+### 8.1 Starter (10 cards)
 
-Do not freeze these into long-term content contracts until simulation.
+| Card | Family | Cost | Text | Upgrade |
+|---|---|---|---|---|
+| Adder's Nip ×4 | Fang | 1 | Deal 6 damage. | 9 |
+| Pot-Lid ×4 | Husk | 1 | Gain 5 Block. | 8 |
+| Crooked Finger | Hex | 1 | Apply 4 Hexed. | 6 |
+| Nettle Tea | Hearth | 0 | Draw 1. Mend 2. | Draw 2 |
 
-The **mechanics and identities** are canon; the numbers are not.
+### 8.2 Fang — Teeth
+
+| Card | Rarity | Cost | Text | Upgrade |
+|---|---|---|---|---|
+| Two Teeth | C | 1 | Deal 4 damage twice. | 6 twice |
+| Crow's Peck | C | 0 | Deal 3 damage. Pluck. | 5 |
+| Bramble Switch | C | 1 | Deal 7 damage, 11 if it is Hexed. | 10 / 15 |
+| Early Bird | C | 1 | Deal 8 damage. If it's your first card this turn, Pluck. | 11 |
+| Murder of Crows | U I | 1 | Deal 3 damage to random enemies 4 times. | 5 times |
+| Ripe for Picking | U I | 1 | Apply 4 Ripe. Draw 1. | 6 Ripe |
+| Briar Sweep | U I | 2 | Deal 9 damage to ALL enemies. | 13 |
+| Bite the Hand | U I | 1 | Deal 7 damage. If it has a buff, deal 7 more and Pluck. | 10 / 10 |
+| Kill Two Birds | U I | 1 | Deal 6 damage to it and to another random enemy. | 9 |
+| Strike While It's Hot | U I | 1 | Deal 7 damage. If the pot boiled this turn, deal 7 more. | 10 / 10 |
+| Wolf at the Door | U II | 2 | Retain. Deal 18 damage. Costs 1 less for each turn it waits. | 25 |
+| Bird in the Hand | R I | 1 | Deal 5 damage twice. Pluck twice. | 7 twice |
+| Into the Pot With You | R II | 2 | Deal 10 damage. If it dies, it goes into the pot: Pluck 3 times. | 15 |
+| Carrion Flight | R II | 2 | Apply 2 Ripe to ALL enemies. Deal 3 damage to random enemies 6 times. | 8 times |
+| Last Drop | R III | 1 | Deal 7 damage for each Brew in your hand. | 10 |
+| Wild Hunt | R IV | 3 | Deal 5 damage to ALL enemies 3 times. Every hit Plucks. | 7 |
+
+### 8.3 Hex — Curses
+
+| Card | Rarity | Cost | Text | Upgrade |
+|---|---|---|---|---|
+| Evil Eye | C | 1 | Deal 4 damage. Apply 3 Hexed. | 6 / 4 |
+| Lock of Hair | C | 0 | Apply 2 Hexed. Pluck. | 3 |
+| Third Knock | C | 1 | Apply 2 Hexed. Its Hex bursts. | 4 |
+| Bad Blood | C | 2 | Apply 9 Hexed. | 13 |
+| Muttered Name | U I | 1 | Apply 3 Hexed to ALL enemies. | 5 |
+| Thrice Named | U I | 1 | Apply 4 Hexed. Its next burst happens twice. | 7 |
+| Nail in the Doorpost | U I | 1, Rite | Whenever you apply Hexed, a random other enemy gains 1 Hexed. | 2 |
+| Take Down a Peg | U I | 1 | Remove all its Block. Apply 3 Hexed. | 5 |
+| Knotted Cord | U I | 1 | Apply 3 Hexed. Pot: fills two places. | 4, + Draw 1 |
+| Speak Ill of the Dead | U I | 1 | Apply 5 Hexed. When it dies, a random enemy gets its Hexed. | 8 |
+| Bottle Tree | U II | 1, Rite | Whenever you play a Brew, ALL enemies gain 1 Hexed. | 2 |
+| Last-Breath Hex | R I | 1 | Apply 6 Hexed. When it dies, ALL enemies gain its Hexed. | 9 |
+| Ill-Wishing | R II | 2, Rite | At the start of your turn, ALL enemies gain 2 Hexed. | 3 |
+| Reversed Name | R II | 1 | Double its Hexed. Exhaust. | + Retain |
+| Witching Hour | R III | 2 | Every Hex bursts twice. | + Retain |
+| Hex in the Rafters | R III | 2, Rite | Whenever a Hex bursts, every other enemy gains 2 Hexed. | 3 |
+
+### 8.4 Husk — Shelter
+
+| Card | Rarity | Cost | Text | Upgrade |
+|---|---|---|---|---|
+| Birch-Bark Wrap | C | 1 | Gain 8 Block. | 11 |
+| Thorn Hedge | C | 1 | Gain 6 Block. The first enemy to attack you this turn takes 5. | 8 / 7 |
+| Snail Shell | C | 1 | Gain 6 Block. If nothing gets through this turn, gain 3 Ward Wax. | 8 / 4 |
+| Shed Skin | C | 0 | Gain 4 Block. | + Draw 1 |
+| Full Pot | U I | 1 | Gain 5 Block, +4 per card in the pot. | 7, +5 |
+| Hedgehog Curl | U I | 1 | Gain 6 Block. Enemies that attack you this turn take 3. | 8 / 4 |
+| Hard Nut to Crack | U I | 2 | Gain 15 Block. Next turn, up to 6 leftover Block becomes Ward Wax. | 20 / 9 |
+| Horn Spoon | U I | 1 | Gain 6 Block. Pot: gain 3 Ward Wax when it boils. | 8 / 5 |
+| Once Bitten | U I | 1 | Gain 5 Block, +1 per HP you lost last turn (max +12). | 8, max +20 |
+| Witch Bottle | U I | 2, Rite | Whenever you play a Brew, gain 4 Block. | 6 |
+| Ironwood | U II | 2, Rite | Whenever the pot boils, gain 5 Block. | 7 |
+| Slow and Steady | R I | 1, Rite | Whenever a card goes into the pot, gain 3 Block. | 4 |
+| Blackthorn Winter | R II | 2, Rite | Whenever you're attacked, the attacker takes 3 and gains 2 Hexed. | 4 / 3 |
+| A Watched Pot | R III | 2, Rite | If your pot holds two cards when your turn ends, your Block doesn't fade. | + Gain 8 Block |
+| Under the Hedge | R III | 2, Rite | Whenever the pot boils, gain 4 Ward Wax. | 6 |
+| Safe as Houses | R IV | 1 | Gain 6 Block, +6 per Brew in your hand. | 9, +8 |
+
+### 8.5 Hearth — Kitchen
+
+| Card | Rarity | Cost | Text | Upgrade |
+|---|---|---|---|---|
+| Put the Kettle On | C | 1 | Gain 4 Block. Your next 2 ingredients this turn are free. | 7 Block |
+| Taste the Broth | C | 0 | Take a card from the pot into your hand. Mend 2. | + Draw 1 |
+| Waste Not | C | 0 | Put the top card of your draw pile into the pot. | + Draw 1 |
+| Feed a Cold | C | 1 | Draw 2. Mend 2. | Draw 3 |
+| Stir the Pot | U I | 0 | Swap a card in your hand with one in the pot. | + Draw 1 |
+| Leftovers | U I | 0 | Put a card from your discard pile into the pot. | + Draw 1 |
+| For What Ails You | U I | 1 | Choose one: Mend 5; draw 2; your next 2 ingredients are free. | Choose two |
+| Honey and Onion | U I | 1 | Mend 3. Remove 2 debuff stacks. Draw 1. | 4 / 3 |
+| Pass the Jug | U I | 1 | Draw 2. If you hold a Brew, gain 1 Energy. | Draw 3 |
+| Stone Soup | U II | 0 | Put a Junk from your hand into the pot; name its family. Draw 1. | Draw 2 |
+| Tell the Bees | U II | 1, Rite | Whenever an enemy dies, Mend 3 and draw 1. | 5 / 2 |
+| Too Many Cooks | R I | 0 | Put up to 2 cards from your hand into the pot for free. Draw 2. | Draw 3 |
+| Out of the Frying Pan | R I | 1 | Fill the pot from the top of your draw pile. | + Draw 1 |
+| Keep the Pot Boiling | R II | 2, Rite | Each turn, put the top card of your draw pile into the pot. | + Draw 1 |
+| Hair of the Dog | R III | 0 | The next Brew you play this turn is played twice. | + Retain |
+| Never Wash the Pot | R IV | 2, Rite | After each boil, one ingredient of your choice stays in the pot. | + Draw 1 when it does |
+
+### 8.6 Fortune — Luck
+
+| Card | Rarity | Cost | Text | Upgrade |
+|---|---|---|---|---|
+| Black Cat | C | 1 | Deal 5 damage. Apply 15% Misfortune. | 7 / 20% |
+| Spilled Salt | C | 1 | Gain 5 Block. Apply 15% Misfortune. | 7 / 20% |
+| Knock on Wood | C | 0 | Gain 3 Block, 6 if any enemy has Misfortune. | 5 / 9 |
+| Many a Slip | C | 1 | Apply 10% Misfortune. Roll its Misfortune now. | 20% |
+| One for Sorrow | U I | 1 | Apply 25% Misfortune. | 35% |
+| Seven Magpies | U I | 1 | Apply 10% Misfortune to ALL enemies. | 15% |
+| Bad Penny | U I | 1 | Apply 15% Misfortune. Whenever it misses, it gains 10% more. | 20% / 15% |
+| Under the Ladder | U I | 1 | Deal 8 damage, 16 if it is Jinxed. | 11 / 22 |
+| Third Time Lucky | U I | 1 | Apply 10% Misfortune. Its next roll is made three times. | 15% |
+| Horseshoe over the Door | U II | 1, Rite | The first time each turn you're attacked, the attacker gains 15% Misfortune. | 25% |
+| Broken Mirror | U II | 1 | Apply 40% Misfortune. Shuffle a Mirror Shard into your draw pile. | 50% |
+| Rabbit's Foot | R I | 0 | Retain. Every enemy rolls its Misfortune now. | + Draw 1 |
+| Finders Keepers | R II | 1, Rite | Whenever an enemy becomes Jinxed, Pluck from it. | + Draw 1 too |
+| Double or Nothing | R II | 1 | Double its Misfortune. | + Retain |
+| Seven Years' Bad Luck | R III | 2 | Apply 30% Misfortune. It keeps its Misfortune even when it lands. | 45% |
+| Fortune Favours the Bold | R IV | 2, Rite | Jinxed enemies take double damage from you. | + Apply 20% Misfortune to ALL enemies |
+
+**Mirror Shard** (Junk): "Unplayable. Pot: counts as Fortune." Soup Stones (Junk, one per family) are what Stone
+Soup turns a Junk into.
+
+**Shape:** 4/7/5 per family. Uncommons 28 Act I + 7 Act II. Rares 6/8/7/4 over Acts I–IV. 12 reward 0-costs plus
+Nettle Tea; every Brew costs 0.
 
 ---
 
-# 24. Required follow-up before production lock
+## 9. Hidden Recipes — every Rare hides one
 
-1. Map all 50 General Pool cards to Ingredient families.
-2. Decide final Dregs default Brew behavior.
-3. Decide whether the post-Brew Hot state stays.
-4. Put numerical values on all Uncommon/Rare concepts.
-5. Simulate starter + Common reward pool in `bnb-runs`.
-6. Stress-test:
-   - Threefold timing acceleration
-   - repeated Misfortune denial
-   - Hearth stall-healing
-   - Cauldron energy compression
-   - ingredient retention loops
-   - Dregs exploitation
-7. Verify shared relic interactions in RogueDeck-Core event semantics.
-8. Build Recipe Book and Cauldron preview in Godot.
-9. Add hidden-recipe discovery persistence to profile/meta knowledge.
-10. Run a second naming pass only after card art/flavor text exists; names should remain grounded in what is actually depicted.
+If a Rare is in the pot with its two partner families (the other two places), the pot makes the Rare's Hidden
+Recipe instead of the ordinary Brew. Not with Cracked Cauldron's two places or Hag Stone. The Recipe Book shows the
+clue in the margin and writes the recipe in once made ("NEW RECIPE DISCOVERED").
+
+| Rare | Partners | Recipe | Effect | Clue in the margin |
+|---|---|---|---|---|
+| Bird in the Hand | Fortune + Hearth | Blackbird Pie | Deal 6 damage 3 times. Draw 2. | Four and twenty, baked with a little luck. |
+| Into the Pot With You | Fang + Hearth | A Fine Kettle of Fish | Deal 20 damage. If it dies, gain 2 Energy. | What went in whole comes out a supper. |
+| Carrion Flight | Hex + Fortune | Crow's Feast | Apply 3 Ripe and 3 Hexed to ALL enemies. | The crows know an ill-starred field. |
+| Last Drop | Husk + Hearth | Last Orders | Gain 1 Energy and draw 1 for each Brew in your hand. | Drink up — and keep your coat on. |
+| Wild Hunt | Hex + Fortune | The Hunt Rides Out | Deal 8 damage to ALL enemies twice. Each gains 20% Misfortune. | Curse the night, and pray your luck holds. |
+| Last-Breath Hex | Fang + Hex | Dead Man's Ale | Apply 8 Hexed to ALL enemies. | A dying curse, sharpened, served to all. |
+| Ill-Wishing | Hex + Fortune | Bad Moon | ALL enemies gain 4 Hexed and 20% Misfortune. | Wish them ill under a crooked moon. |
+| Reversed Name | Hex + Husk | Backwards Brew | Double every enemy's Hexed. | Read the bark backwards. |
+| Witching Hour | Hex + Hearth | Midnight Broth | Every Hex bursts twice. Mend 5. | At midnight the kettle sings twice. |
+| Hex in the Rafters | Fang + Hex | Smoke in the Rafters | Every Hex bursts. ALL enemies gain 4 Hexed. | Teeth and a curse, hung up to smoke. |
+| Slow and Steady | Husk + Hearth | Tortoise Soup | Gain 12 Block. Your Block doesn't fade next turn. | A shell and a slow fire. |
+| Blackthorn Winter | Husk + Hex | Sloe Gin | Gain 10 Block. ALL enemies gain 4 Hexed. | Sloes after the cold snap, bitter as spite. |
+| A Watched Pot | Husk + Fortune | It Never Boils | Gain 20 Block. Next turn, gain 1 Energy. | Don't stare at it. Knock on wood instead. |
+| Under the Hedge | Fang + Husk | Hedge Pudding | Gain 10 Ward Wax. | Thorns and bark, boiled in a cloth. |
+| Safe as Houses | Husk + Hearth | Hearth and Home | Gain 8 Block for each Brew in your hand. | Walls, a fire, and full bottles on the shelf. |
+| Too Many Cooks | Fang + Hearth | Spoiled Broth | Deal 6 damage to ALL enemies. Draw 3. | Everyone threw something in. |
+| Out of the Frying Pan | Fang + Fortune | Into the Fire | Deal 12 damage to ALL enemies. | Leap — and hope. |
+| Keep the Pot Boiling | Hex + Hearth | Perpetual Stew | Draw 2. Gain 2 Energy. | Never let it go cold; curse anyone who does. |
+| Hair of the Dog | Hearth + Fortune | Morning After | Mend 10. Remove all your debuffs. | A cure that is mostly luck. |
+| Never Wash the Pot | Husk + Hearth | Grandmother's Stock | Gain 2 Energy. Draw 3. Mend 6. | Seasoned since before your mother's mother. |
+| Rabbit's Foot | Fang + Fortune | Jugged Hare | Deal 15 damage. It gains 30% Misfortune. | Lucky for one of you. |
+| Finders Keepers | Hearth + Fortune | Magpie's Hoard | Draw 3. Gain 1 Energy. | Shiny things, kept by the hearth. |
+| Double or Nothing | Hex + Fortune | Crooked Sixpence | Double every enemy's Misfortune. | Found on a crooked stile. |
+| Seven Years' Bad Luck | Husk + Fortune | Cracked Glass | Every enemy is Jinxed. | A broken mirror, a cracked shell. |
+| Fortune Favours the Bold | Fang + Fortune | Fool's Luck | It is Jinxed. Deal 20 damage. | Bite first, and trust the cat. |
 
 ---
 
-# 25. One-sentence character pitch
+## 10. Relics
 
-> **The Hedge Witch turns cards into ingredients, hides behind the pot when she is not cooking, and wins by deciding when a bite, a curse, a cure, a shell, or a little bad luck is worth more in the hand than in the broth.**
+| Relic | Rarity | Text |
+|---|---|---|
+| Rowan Pin | Common | The first card you put into the pot each turn also gives 3 Block. |
+| Three-Knot Cord | Common | Whenever a Hex bursts, that enemy gains 1 Hexed. |
+| Stock Bone | Common | Each fight starts with a Hearth Morsel in the pot. |
+| Greasy Ladle | Uncommon | Whenever the pot boils, draw 1 card. |
+| Crow's Toe | Uncommon | Your first hit each turn Plucks. |
+| Found Button | Uncommon | Whenever an enemy's Misfortune misses, gain 4 Block. |
+| Iron Trivet | Uncommon | At the end of your turn, gain 3 Block for each Brew in your hand. |
+| Bone Strainer | Uncommon | Junk in the pot counts as a family you name when it boils. |
+| **False-Bottom Pot** | Rare | The pot holds four. The Brew is made from the first three; the fourth card's gift happens when it boils. |
+| **Passing Bell** | Rare | When the pot boils, every Hex bursts twice. |
+| **Black Cat's Collar** | Rare | When the pot boils, Misfortune rolls twice; either roll can land. |
+| **Grandam's Ember** | Rare | At the start of your turn, if the pot holds two cards, add a Hearth Morsel. |
+| **Cracked Cauldron** | Shop | The pot boils at two. Brews give only those two gifts. |
+| Yesterday's Jar | Shop | After each boil, the last ingredient stays. Your first ingredient each turn isn't free. |
+| Apothecary's Scale | Shop | Ingredients cost no Energy. Brews cost 1. |
+| **Hag Stone** | Shop | Two of one family make a Strong Brew. You can't make Hidden Recipes. |
+| Blood Pudding | Shop | Every Morsel fills two places. Whenever you Pluck, lose 1 HP. |
+| Mandrake Root | Shop | Whenever the pot boils, gain 1 Energy and lose 2 HP. |
+
+**Bold** = bends the pot's core rule. Every Shop relic is a rule with a price.
+
+---
+
+## 11. Card progression
+
+Same machinery and shape as the Lieutenant and the Apprentice.
+
+- **Start:** 30 cards — 12 Commons, 12 Uncommons, the 6 Act I Rares — and 9 relics: Rowan Pin, Three-Knot Cord,
+  Stock Bone, Greasy Ladle, Crow's Toe, Bone Strainer, Cracked Cauldron, Yesterday's Jar, Mandrake Root.
+- **Boosters:**
+
+| Level | Booster | Relic |
+|---|---|---|
+| 2 | Teeth I | – |
+| 3 | Curses I | Hag Stone |
+| 4 | Shelter I | Iron Trivet |
+| 5 | Kitchen I | Apothecary's Scale |
+| 6 | Luck I | Found Button |
+| 7 | Teeth II | Blood Pudding |
+| 8 | Curses II | Passing Bell |
+| 9 | Shelter II | – |
+| 10 | Kitchen II | False-Bottom Pot |
+| 11 | Luck II | Black Cat's Collar |
+| 12 | Crossings | Grandam's Ember |
+| 13 | The final folder | – |
+
+---
+
+## 12. Presentation (Godot)
+
+- **The pot** on the fight screen: its cards inside as small cards (cost, name, family colour); hover shows the full
+  card. Morsels as small tokens. Dragging a card over the pot previews what it would make; an unfound Hidden Recipe
+  previews as "something new…".
+- **Family badges** on every card face in her runs (her cards and the general pool): the family's word in its
+  colour. Other characters never see them. Icons may replace the words later (found icons, picked by the user).
+- **Statuses:** Misfortune as % next to the intent; a Jinxed intent is struck through; Hexed shows what it bursts
+  for at the next boil.
+- **Recipe Book:** Everyday Brewing (the 35 family Brews), Notes in the Margin (the 25 Hidden Recipes, clue until
+  found).
+
+## 13. General pool
+
+The 70 general cards keep the families GENERAL_POOL_PLAN.md §4 gave them (Fortune included; WitchFamilies.cs). Only
+the display is new. Cards a fight or relic lays in the hand stay uncookable.
+
+## 14. Rulings made while writing the doc from the chat text
+
+1. *Pot: counts as two* (Knotted Cord) is written **Pot: fills two places** — the same rule, said exactly.
+2. Horn Spoon's Ward Wax comes **when the pot boils**, not on the Brew card, so every Brew's text stays exact.
+3. False-Bottom Pot: the fourth card's gift **happens when it boils** (at a random enemy where it needs one), for
+   the same reason.
+4. Apothecary's Scale's price is **Brews cost 1** (a card's Retain is fixed; the chat said "Brews lose Retain").
+5. A Watched Pot reads the pot **when your turn ends**.
+6. Bone Strainer's family is named **when the pot boils**.
+7. Ripe and Crow's Toe pluck **Fang** Morsels; a Brew that plucks would too (none does).
