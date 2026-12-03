@@ -23,8 +23,9 @@ public static class ZlCharacter
         CombatStatuses = [new StartingStatusSpec(new StatusDefinitionId(ZlKeywords.Brooms), 1)],
     };
 
-    // His cards (and their upgrades): offered to him alone. No relics of his own yet (plan Z8).
-    public static IReadOnlyList<string> Exclusive => [.. ZlCards.All().Select(c => c.Id)];
+    // His cards (and their upgrades) and his relics: offered to him alone.
+    public static IReadOnlyList<string> Exclusive =>
+        [.. ZlCards.All().Select(c => c.Id), .. ZlRelics.All().Select(r => r.Id)];
 
     public static RunCharacter Roster() => new(Id, Start, Exclusive: Exclusive);
 }

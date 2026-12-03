@@ -1,3 +1,4 @@
+using BnbContent.Converter;
 using BnbContent.Converter.Zauberlehrling;
 using RogueDeck.Core.Combat;
 using RogueDeck.Sandbox.Composition;
@@ -14,6 +15,13 @@ public class ZauberlehrlingTests
     private static (RunPlayback Play, InteractiveRunSession Session, CombatantId Enemy) Fight(
         string[] deck, string enemy = Quiet, string intent = QuietIntent, params (string Status, int Stacks)[] hero) =>
         FightProbe.Start(FightProbe.SoloAgainstHero(enemy, intent, 9, hero), deck, character: ZlCharacter.Id);
+
+    private static (RunPlayback Play, InteractiveRunSession Session, CombatantId Enemy) WithRelics(
+        string[] deck, string[] relics, string enemy = Quiet, string intent = QuietIntent) =>
+        FightProbe.Start(FightProbe.SoloAgainstHero(enemy, intent, 9), deck, character: ZlCharacter.Id, relics: relics);
+
+    private static int Sweepings(RunPlayback play, CombatantId enemy) =>
+        FightProbe.StacksOf(Body(play, enemy), ZlKeywords.Sweepings);
 
     private static string[] Five(params string[] cards) =>
         [.. cards, .. Enumerable.Repeat("zl_hold_the_pail", Math.Max(0, 5 - cards.Length))];
@@ -113,5 +121,121 @@ public class ZauberlehrlingTests
     {
         foreach (var card in ZlCards.All())
             Assert.True(card.RulesText.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= 14, card.Id);
+    }
+
+    // ── the full pool (design v0.4) ───────────────────────────────────────────────────────────────────────
+
+    // Fresh Bristles bends both halves of a split: the Old Broom (3) splits into 2 + 2 and 1 + 2.
+    [Fact]
+    public void Fresh_bristles_and_the_hatchet()
+    {
+        var (play, session, enemy) = Fight(Five("zl_fresh_bristles", "zl_the_hatchet"));
+        using var _ = play;
+        Play(play, session, "zl_fresh_bristles", enemy);
+        Play(play, session, "zl_the_hatchet", enemy);
+        Assert.Equal([4, 3], Line(play).Figures.Select(f => f.Momentum));
+    }
+
+    // Dustpan and Brush hears every strike, a card's and a sweep's.
+    [Fact]
+    public void Dustpan_and_brush_piles_sweepings_on_every_strike()
+    {
+        var (play, session, enemy) = Fight(Five("zl_dustpan_and_brush", "zl_beat_the_rug"));
+        using var _ = play;
+        Play(play, session, "zl_dustpan_and_brush", enemy);
+        Play(play, session, "zl_beat_the_rug", enemy);
+        Assert.Equal(2, Sweepings(play, enemy));
+        EndTurn(play, session);
+        Assert.Equal(3, Sweepings(play, enemy));
+    }
+
+    [Fact]
+    public void Splash_back_douses_an_enemy_that_means_to_attack()
+    {
+        var (play, session, enemy) = Fight(Five("zl_splash_back"), Twice, TwiceIntent);
+        using var _ = play;
+        Play(play, session, "zl_splash_back", enemy);
+        Assert.Equal(1, FightProbe.StacksOf(Body(play, enemy), ZlKeywords.Doused));
+        Assert.Equal(6 + 3, Block(Hero(play)));
+    }
+
+    // The Spirits I Called spends all three Energy: every broom strikes three times.
+    [Fact]
+    public void The_spirits_i_called_spend_every_energy()
+    {
+        var (play, session, enemy) = Fight(Five("zl_the_spirits_i_called"));
+        using var _ = play;
+        var hp = Body(play, enemy).Health.Current;
+        var energy = Now(play).HeroEnergy;
+        Play(play, session, "zl_the_spirits_i_called", enemy);
+        Assert.Equal(hp - 3 * energy, Body(play, enemy).Health.Current);
+        Assert.Equal(0, Now(play).HeroEnergy);
+    }
+
+    [Fact]
+    public void Under_the_rug_doubles_the_pile()
+    {
+        var (play, session, enemy) = Fight(Five("zl_cobwebs", "zl_under_the_rug"));
+        using var _ = play;
+        Play(play, session, "zl_cobwebs", enemy);
+        Play(play, session, "zl_under_the_rug", enemy);
+        Assert.Equal(6, Sweepings(play, enemy));
+    }
+
+    // Dry Socks heals what the Overflow took, after it took it.
+    [Fact]
+    public void Dry_socks_heal_after_the_overflow()
+    {
+        var (play, session, enemy) = Fight(Five("zl_dry_socks", "zl_brimming_over"));
+        using var _ = play;
+        Play(play, session, "zl_dry_socks", enemy);
+        Play(play, session, "zl_brimming_over", enemy);
+        Assert.Equal(ZlCharacter.MaxHp - 10 + 4, Hero(play).Health.Current);
+        Assert.Equal(1, Line(play).Overflows);
+    }
+
+    // Iron-Bound Pail: two hits of 5 against a bucket of 8. The second breaks it, and the rest of that hit stops.
+    [Fact]
+    public void The_iron_bound_pail_stops_the_hit_that_breaks_a_bucket()
+    {
+        var (play, session, enemy) = WithRelics(Five(), [ZlRelics.IronBoundPail], Twice, TwiceIntent);
+        using var _ = play;
+        Play(play, session, "zl_hold_the_pail", enemy);
+        EndTurn(play, session);
+        Assert.Equal(ZlCharacter.MaxHp, Hero(play).Health.Current);
+    }
+
+    [Fact]
+    public void Wash_copper_starts_the_fight_with_three_brooms_and_five_puddles()
+    {
+        var (play, _, _) = WithRelics(Five(), [ZlRelics.WashCopper]);
+        using var __ = play;
+        Assert.Equal(3, Line(play).Count);
+        Assert.Equal(5, Line(play).Puddles);
+    }
+
+    // Floor Cloth: an Overflow on his turn pays a held Energy and two more cards next turn.
+    [Fact]
+    public void Floor_cloth_pays_after_the_overflow()
+    {
+        var (play, session, enemy) = WithRelics(Five("zl_brimming_over"), [ZlRelics.FloorCloth]);
+        using var _ = play;
+        Play(play, session, "zl_brimming_over", enemy);
+        Assert.Equal(1, FightProbe.StacksOf(Hero(play), HeldEnergy.Id));
+        Assert.Equal(2, FightProbe.StacksOf(Hero(play), ZlRelics.FloorClothDraw));
+    }
+
+    // Well Struck! asks the front broom's Momentum after the first strike.
+    [Fact]
+    public void Well_struck_strikes_twice_more_with_a_heavy_broom()
+    {
+        var (play, session, enemy) = Fight(Five("zl_elbow_grease", "zl_elbow_grease", "zl_many_hands", "zl_well_struck"));
+        using var _ = play;
+        Play(play, session, "zl_elbow_grease", enemy);
+        Play(play, session, "zl_elbow_grease", enemy);
+        Play(play, session, "zl_many_hands", enemy);
+        var hp = Body(play, enemy).Health.Current;
+        Play(play, session, "zl_well_struck", enemy);
+        Assert.Equal(hp - 3 * 10, Body(play, enemy).Health.Current);
     }
 }

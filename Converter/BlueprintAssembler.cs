@@ -176,6 +176,7 @@ public static class BlueprintAssembler
                 .. Witch.WitchKeywords.All(), .. Witch.WitchRules.All(),
                 .. Archived.WithApprentice(() => Apprentice.ApprenticeKeywords.All()),
                 .. Archived.WithZauberlehrling(() => Zauberlehrling.ZlKeywords.All()),
+                .. Archived.WithZauberlehrling(() => Zauberlehrling.ZlRelics.Statuses()),
                 .. Lieutenant.LieutenantKeywords.All(),
             ]),
             // The Apprentice's wand: who carries one, and every number it works with (Apprentice/ApprenticeWand).

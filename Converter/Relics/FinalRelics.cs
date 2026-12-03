@@ -22,6 +22,7 @@ public static class FinalRelics
         .. EliteRelics.All(),
         .. Witch.WitchRelics.All(),
         .. Archived.WithApprentice(() => Apprentice.ApprenticeRelics.All()),
+        .. Archived.WithZauberlehrling(() => Zauberlehrling.ZlRelics.All()),
         .. Lieutenant.LieutenantRelics.All(),
         EncounterTrial.Infirmary,
         .. ModifierRelics.All(NormalRelics.All()),

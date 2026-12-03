@@ -1,6 +1,7 @@
 using BnbContent.Converter;
 using BnbContent.Converter.Lieutenant;
 using BnbContent.Converter.Relics;
+using BnbContent.Converter.Zauberlehrling;
 
 namespace BnbContent.Tests;
 
@@ -46,5 +47,41 @@ public class ProgressionTests
     {
         foreach (var pool in Enum.GetValues<RelicAuthoring.Pool>().Where(p => p != RelicAuthoring.Pool.Event))
             Assert.DoesNotContain(FinalRelics.Pool(pool, RelicAuthoring.Eligibility.Lieutenant), r => r.Id.StartsWith(ModifierRelics.Prefix, StringComparison.Ordinal));
+    }
+
+    // The rebuilt Apprentice on the same pattern: 30 cards (the 6 Rares of Act I among them) and 10 relics to start.
+    private static readonly Progression.Definition Zl = Progression.Apprentice;
+
+    [Fact]
+    public void His_start_and_boosters_hold_every_card_and_relic_of_his_exactly_once()
+    {
+        var pool = ZlCards.Commons().Concat(ZlCards.Uncommons()).Concat(ZlCards.Rares())
+            .Select(c => c.Id).Where(id => !id.EndsWith('+')).Order().ToList();
+        var listed = Zl.StartCards.Concat(Zl.Boosters.SelectMany(b => b.Cards)).ToList();
+        Assert.Equal(listed.Count, listed.Distinct().Count());
+        Assert.Equal(pool, listed.Order().ToList());
+        Assert.Equal(30, Zl.StartCards.Count);
+
+        var relics = ZlRelics.All().Select(r => r.Id).Order().ToList();
+        var listedRelics = Zl.StartRelics.Concat(Zl.Boosters.SelectMany(b => b.Relics)).ToList();
+        Assert.Equal(listedRelics.Count, listedRelics.Distinct().Count());
+        Assert.Equal(relics, listedRelics.Order().ToList());
+        Assert.Equal(10, Zl.StartRelics.Count);
+        Assert.Equal(Enumerable.Range(2, 12), Zl.Boosters.Select(b => b.Level));
+    }
+
+    // Every card he starts with can be offered in Act I.
+    [Fact]
+    public void His_start_cards_are_all_offered_in_act_one()
+    {
+        var actOne = ZlCards.RewardPool(1).Select(c => c.Id).ToHashSet();
+        Assert.All(Zl.StartCards, id => Assert.Contains(id, actOne));
+    }
+
+    [Fact]
+    public void The_game_document_carries_both_progressions()
+    {
+        Assert.Contains(Progression.All, d => d.Character == ZlCharacter.Id);
+        Assert.Contains(Progression.All, d => d.Character == "lieutenant");
     }
 }
