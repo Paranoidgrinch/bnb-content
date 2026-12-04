@@ -160,14 +160,14 @@ automatically). The Upgrade column lists only what changes. Ids are `bu_` + the 
 | Rebuttal | U I | Deed 1 | Deal 6 damage. Gain 3 Block for each Doubt on it. | 9 / 4 |
 | Cross-Examination | U I | Deed 2 | Deal 8 damage, +4 for each Doubt on it. | 12 / +5 |
 | Point of Order | U I | Working 1 | Apply 3 Doubt. Stamp: gain 6 Block. | 4 / 8 |
-| Demurrer | U I | Rite 1 | Whenever an attack uses up Doubt, gain 3 Block. | 5 |
+| Demurrer | U I | Rite 1 | Whenever an attack uses up Doubt, gain 3 Block next turn (§10.18). | 5 |
 | Disclaimer | U I | Working 1 | Gain 4 Block. Apply 2 Doubt to each enemy that intends to attack. | 7 / 3 |
 | Plea | U I | Working 1 | Gain 4 Block for each Doubt on ALL enemies (max 20). | 5 / max 25 |
 | Reasonable Doubt | U II | Rite 1 | Enemies with 3+ Doubt deal 50% less instead of 25%. | 2+ |
 | The Doorkeeper | R I | Rite 2 | Once each enemy turn, an attack from an enemy with 3+ Doubt deals 0. It loses 3 Doubt. | 2+ / loses 2 |
 | Burden of Proof | R II | Deed 2 | Deal 14 damage, +5 for each Doubt on it. Remove its Doubt. | 20 |
 | Contempt | R III | Working 1 | Double the Doubt on ALL enemies. Exhaust. | No Exhaust |
-| Dissenting Opinion | R III | Rite 2 | Whenever an attack uses up Doubt, that enemy gains 1 Seal. | + Gain 2 Block |
+| Dissenting Opinion | R III | Rite 2 | Whenever an attack uses up Doubt, that enemy gains 1 Seal. | + Gain 2 Block next turn |
 | Grand Inquest | R IV | Deed 3 | Deal 8 damage to ALL enemies, +4 for each Doubt each one has. | 12 / +5 |
 
 ### 5.3 Seal and Ratify
@@ -339,3 +339,23 @@ and curses keeps its end-of-turn tick.
 17. **No 0-cost card draws more cards than itself** (the whole-run walk found a turn that never ended: Misfiling and
     Disposal Order feeding each other at 0 Energy). **Misfiling costs 1** (Draw 2 / Draw 3 and a Misfiled Paper);
     **Reschedule+** is "Retain. Swap today's form and tomorrow's. Draw 1." instead of Draw 2.
+
+Audit 2 (2026-12-04, every card, form, relic and Rite, his combinations, the general cards and relics in his hands,
+and the run-level overlaps):
+
+18. **Demurrer and Dissenting Opinion+ pay their Block next turn** (Promised Block): the attack that spent the Doubt
+    has already landed and his Block is swept at his turn start, so Block gained then guarded nothing.
+19. **A Queue choice never offers an Unplayable card** (Pigeonhole, Waiting Bench, Carry Forward, Deposition): a
+    Queued card is played when it resolves, and Red Tape used to resolve, stamp a box and count as a resolution.
+20. **Doubt on the player is not his desk's business.** Many enemies apply Doubt to him: his own Doubt never turns
+    Deep under Witness Box or Reasonable Doubt, his own blow spending it pays no Demurrer or Dissenting Opinion, and
+    Seal is never turned into Ratified on him.
+21. **Second copies stack:** The Doorkeeper works once each enemy turn per stack, Muniment Room brings back its count
+    of cards per stack. Reasonable Doubt and Paperweight are on/off rules; a second copy adds nothing.
+22. **An empty application is no application** (engine): "double its Paperwork / Doubt" on an enemy with none, or
+    "half its Paperwork" from an enemy with none, leaves no 0-stack status and is not heard by "whenever you apply"
+    rules (Bill of Attainder would have turned it into real Doubt).
+23. **Forms in run events:** event choosers (markings, inscriptions, remove, duplicate) may pick a form. Remove,
+    duplicate, upgrade and transform work on it as on any card; a marking or inscription on a form does nothing,
+    since forms are never drawn into the hand or played. Left to the player's choice.
+

@@ -118,7 +118,7 @@ public static partial class BuCards
             burdenOfProof, burdenOfProof.Upgraded("Deal 20 damage, +5 for each Doubt on it. Remove its Doubt.",
                 Seq(Damage(PlusPer(20, Cards.Keywords.Doubt, 5)), new CombatNodeModel("removeStatus", Target, StatusId: Cards.Keywords.Doubt))),
             contempt, contempt.Upgraded("Double the Doubt on ALL enemies.", tags: []),
-            dissentingOpinion, dissentingOpinion.Upgraded("Whenever an attack uses up Doubt, that enemy gains 1 Seal and you gain 2 Block.",
+            dissentingOpinion, dissentingOpinion.Upgraded("Whenever an attack uses up Doubt, that enemy gains 1 Seal and you gain 2 Block next turn.",
                 InstallRite(BuRites.DissentingOpinion + "+")),
             grandInquest, grandInquest.Upgraded("Deal 12 damage to ALL enemies, +5 for each Doubt each one has.",
                 ForEachEnemy(Damage(PlusPer(12, Cards.Keywords.Doubt, 5, It), It))),

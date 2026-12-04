@@ -93,7 +93,15 @@ public static class BuKeywords
     }
 
     // At 3 Seal (2 under Seal Press) the Seals are spent and it is Ratified; twice, if a grant reached that far.
-    public static IEffectNode<T> ConvertSeals<T>(ICombatantTargetSelector it) where T : class
+    public static IEffectNode<T> ConvertSeals<T>(ICombatantTargetSelector it) where T : class =>
+        new ConditionalEffectNode<T>(NotThePlayer<T>(it), ConvertEnemySeals<T>(it));
+
+    // His desk rules his opponents: Seal, Ratified and Deep Doubt are never worked on the player (who can carry
+    // Doubt from many enemies, and Seal from nowhere it should be turned into Ratified).
+    private static ICombatExpression<T, bool> NotThePlayer<T>(ICombatantTargetSelector it) where T : class =>
+        new NotExpression<T>(new TargetHasStatusExpression<T>(it, new StatusDefinitionId(Cards.Keywords.ApplicantMarker)));
+
+    private static IEffectNode<T> ConvertEnemySeals<T>(ICombatantTargetSelector it) where T : class
     {
         IEffectNode<T> Once() =>
             new ConditionalEffectNode<T>(
@@ -171,12 +179,13 @@ public static class BuKeywords
         ICombatExpression<T, bool> AtLeast(int n) => new ComparisonExpression<T>(
             new CombatantStatusStacksExpression<T>(it, new StatusDefinitionId(Cards.Keywords.Doubt)),
             ComparisonOperator.GreaterOrEqual, new ConstantExpression<T>(n));
-        var deep = new OrExpression<T>(
+        ICombatExpression<T, bool> deep = new OrExpression<T>(
             new AndExpression<T>(KeeperWears<T>(BuRelics.WitnessBox), AtLeast(1)),
             new OrExpression<T>(
                 new AndExpression<T>(KeeperWears<T>(BuRites.ReasonableDoubt + "+"), AtLeast(2)),
                 new AndExpression<T>(KeeperWears<T>(BuRites.ReasonableDoubt), AtLeast(3))));
         var has = new TargetHasStatusExpression<T>(it, new StatusDefinitionId(DeepDoubt));
+        deep = new AndExpression<T>(NotThePlayer<T>(it), deep);
         return new ConditionalEffectNode<T>(deep,
             new ConditionalEffectNode<T>(new NotExpression<T>(has),
                 new ApplyStatusNode<T>(it, new StatusDefinitionId(DeepDoubt), new ConstantExpression<T>(1))),

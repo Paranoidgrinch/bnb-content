@@ -303,11 +303,17 @@ public static class Keywords
     {
         var keeper = Bureaucrat.BuKeywords.Keeper;
         ICombatExpression<TContext, int> On(string rite) => Bureaucrat.BuKeywords.KeeperStacks<TContext>(rite);
+        // The attack that spent the Doubt has already landed and his Block is swept at his turn start, so the Block
+        // is promised for his next turn (Promised Block) rather than gained now, where it would guard nothing.
         IEffectNode<TContext> KeeperBlock(ICombatExpression<TContext, int> amount) =>
-            new GainBlockNode<TContext>(keeper, amount);
+            new ApplyStatusNode<TContext>(keeper, new StatusDefinitionId(PromisedBlock), amount);
         ICombatExpression<TContext, int> Times(ICombatExpression<TContext, int> a, int n) =>
             new MultiplyExpression<TContext>(a, new ConstantExpression<TContext>(n));
-        return new CausalSequenceEffectNode<TContext>(
+        // Only an ENEMY's spent Doubt: the player can carry Doubt too (many enemies apply it), and his own blow
+        // spending it must not pay him Block or Seal him.
+        return new ConditionalEffectNode<TContext>(
+            new NotExpression<TContext>(Wears<TContext>(CombatantTargetSelectors.Source, ApplicantMarker)),
+            new CausalSequenceEffectNode<TContext>(
         [
             Held<TContext>(Bureaucrat.BuRites.Demurrer, KeeperBlock(Times(On(Bureaucrat.BuRites.Demurrer), 3))),
             Held<TContext>(Bureaucrat.BuRites.Demurrer + "+", KeeperBlock(Times(On(Bureaucrat.BuRites.Demurrer + "+"), 5))),
@@ -320,7 +326,7 @@ public static class Keywords
                     On(Bureaucrat.BuRites.DissentingOpinion + "+")),
                 KeeperBlock(Times(On(Bureaucrat.BuRites.DissentingOpinion + "+"), 2)),
             ])),
-        ]);
+        ]));
     }
 
     // Guest Right: "once per turn, when an enemy with at least 3 Doubt would deal unblocked damage, remove
@@ -332,16 +338,21 @@ public static class Keywords
     private static IEffectNode<TContext> GuestRight<TContext>() where TContext : class =>
         new ConditionalEffectNode<TContext>(
             Present<TContext>(Bureaucrat.BuRites.Doorkeeper + "+"),
-            GuestRight<TContext>(threshold: 2, loss: 2),
+            GuestRight<TContext>(threshold: 2, loss: 2, Uses<TContext>(Bureaucrat.BuRites.Doorkeeper + "+")),
             @else: new ConditionalEffectNode<TContext>(
-                new OrExpression<TContext>(
-                    Present<TContext>(Bureaucrat.BuRites.Doorkeeper),
+                Present<TContext>(Bureaucrat.BuRites.Doorkeeper),
+                GuestRight<TContext>(threshold: 3, loss: 3, Uses<TContext>(Bureaucrat.BuRites.Doorkeeper)),
+                @else: new ConditionalEffectNode<TContext>(
                     new OrExpression<TContext>(
                         Present<TContext>(BureaucratHistory.GuestRight),
-                        Present<TContext>(BureaucratHistory.GuestRight + "+"))),
-                GuestRight<TContext>(threshold: 3, loss: 3)));
+                        Present<TContext>(BureaucratHistory.GuestRight + "+")),
+                    GuestRight<TContext>(threshold: 3, loss: 3, new ConstantExpression<TContext>(1)))));
 
-    private static IEffectNode<TContext> GuestRight<TContext>(int threshold, int loss)
+    // The Doorkeeper: once each enemy turn for each stack the player carries (the guest is the one hit).
+    private static ICombatExpression<TContext, int> Uses<TContext>(string rite) where TContext : class =>
+        new CombatantStatusStacksExpression<TContext>(CombatantTargetSelectors.EventTarget, new StatusDefinitionId(rite));
+
+    private static IEffectNode<TContext> GuestRight<TContext>(int threshold, int loss, ICombatExpression<TContext, int> uses)
         where TContext : class
     {
         var attacker = CombatantTargetSelectors.Source;
@@ -354,14 +365,14 @@ public static class Keywords
                         ComparisonOperator.GreaterOrEqual, new ConstantExpression<TContext>(threshold)),
                     new ComparisonExpression<TContext>(
                         new CombatantCounterExpression<TContext>(guest, BureaucratHistory.GuestRightUsed),
-                        ComparisonOperator.Equal, new ConstantExpression<TContext>(0))),
+                        ComparisonOperator.Less, uses)),
             new CausalSequenceEffectNode<TContext>(
             [
                 new HealNode<TContext>(guest, new EventAmountExpression<TContext>()),
                 new ModifyStatusStacksNode<TContext>(attacker, new StatusDefinitionId(Doubt),
                     new ConstantExpression<TContext>(-loss)),
                 new SetCombatantCounterNode<TContext>(guest, BureaucratHistory.GuestRightUsed,
-                    new ConstantExpression<TContext>(1), relative: false),
+                    new ConstantExpression<TContext>(1), relative: true),
             ]));
     }
 

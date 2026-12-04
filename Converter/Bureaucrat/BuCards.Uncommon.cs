@@ -47,7 +47,7 @@ public static partial class BuCards
             "Deal 8 damage, +4 for each Doubt on it.", Damage(PlusPer(8, Cards.Keywords.Doubt, 4)));
         var pointOfOrder = Uncommon("bu_point_of_order", "Point of Order", WorkingTag, 1,
             "Apply 3 Doubt. Stamp: gain 6 Block.", Seq(Doubt(3), IfStamped(Block(6))));
-        var demurrer = Rite("bu_demurrer", "Demurrer", 1, "Whenever an attack uses up Doubt, gain 3 Block.",
+        var demurrer = Rite("bu_demurrer", "Demurrer", 1, "Whenever an attack uses up Doubt, gain 3 Block next turn.",
             BuRites.Demurrer, "uncommon", 1);
         var disclaimer = Uncommon("bu_disclaimer", "Disclaimer", WorkingTag, 1,
             "Gain 4 Block. Apply 2 Doubt to each enemy that intends to attack.",
@@ -151,7 +151,7 @@ public static partial class BuCards
             crossExamination, crossExamination.Upgraded("Deal 12 damage, +5 for each Doubt on it.",
                 Damage(PlusPer(12, Cards.Keywords.Doubt, 5))),
             pointOfOrder, pointOfOrder.Upgraded("Apply 4 Doubt. Stamp: gain 8 Block.", Seq(Doubt(4), IfStamped(Block(8)))),
-            demurrer, demurrer.Upgraded("Whenever an attack uses up Doubt, gain 5 Block.", InstallRite(BuRites.Demurrer + "+")),
+            demurrer, demurrer.Upgraded("Whenever an attack uses up Doubt, gain 5 Block next turn.", InstallRite(BuRites.Demurrer + "+")),
             disclaimer, disclaimer.Upgraded("Gain 7 Block. Apply 3 Doubt to each enemy that intends to attack.",
                 Seq(Block(7), ForEachEnemy(If(IntendsAttack(It), Doubt(3, It))))),
             plea, plea.Upgraded("Gain 5 Block for each Doubt on ALL enemies (max 25).",

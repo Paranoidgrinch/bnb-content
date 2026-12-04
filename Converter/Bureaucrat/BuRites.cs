@@ -105,7 +105,8 @@ public static class BuRites
         [On(TriggerEvent.TurnEnded, new RepeatEffectNode<TurnEndedTriggeredEffectContext>(
             TE.Times(Own<TurnEndedTriggeredEffectContext>(id), cards),
             new QueueCardNode<TurnEndedTriggeredEffectContext>(CombatantTargetSelectors.Source,
-                new ChosenCardInZoneExpression<TurnEndedTriggeredEffectContext>(CardZone.Hand, "choose a card to Queue"),
+                new ChosenCardInZoneExpression<TurnEndedTriggeredEffectContext>(CardZone.Hand, "choose a card to Queue",
+                    excludeTag: StandardCombatIds.UnplayableTag),
                 CombatantTargetSelectors.LowestHealthEnemyOfSource)))]);
 
     // ── Archive ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -135,11 +136,12 @@ public static class BuRites
         var mark = new TagId(id + "_kept");
         return Rite(id, name,
             cards == 1
-                ? "The first card you Archive each turn comes back next turn as a free copy that Exhausts."
-                : $"The first {cards} cards you Archive each turn come back next turn as free copies that Exhaust.",
+                ? "The first card you Archive each turn comes back next turn as a free copy that Exhausts (one more card for each further stack)."
+                : $"The first {cards} cards you Archive each turn come back next turn as free copies that Exhaust ({cards} more for each further stack).",
             [
                 On(TriggerEvent.CardMovedToZone, CM.If(
-                    CM.And(BuKeywords.IsArchive(), CM.Above(CM.C(cards), CM.Counter(CM.Self, Owed(id).value))),
+                    CM.And(BuKeywords.IsArchive(), CM.Above(CM.Times(Own<CardMovedToZoneTriggeredEffectContext>(id), cards),
+                        CM.Counter(CM.Self, Owed(id).value))),
                     CM.Seq(
                         new MarkCardInstanceNode<CardMovedToZoneTriggeredEffectContext>(CombatantTargetSelectors.Source,
                             new TriggerEventCardInstanceExpression<CardMovedToZoneTriggeredEffectContext>(), mark),
@@ -172,17 +174,17 @@ public static class BuRites
         Suit(EndlessSuit + "+", "Endless Suit+", 2),
         Rite(GrandLedger, "Grand Ledger", "When a form is Approved, Paperwork hits once more for each stack."),
         Rite(GrandLedger + "+", "Grand Ledger+", "When a form is Approved, Paperwork hits once more for each stack."),
-        Rite(Demurrer, "Demurrer", "Whenever an attack uses up Doubt, gain 3 Block for each stack."),
-        Rite(Demurrer + "+", "Demurrer+", "Whenever an attack uses up Doubt, gain 5 Block for each stack."),
+        Rite(Demurrer, "Demurrer", "Whenever an attack uses up Doubt, gain 3 Block next turn for each stack."),
+        Rite(Demurrer + "+", "Demurrer+", "Whenever an attack uses up Doubt, gain 5 Block next turn for each stack."),
         Rite(ReasonableDoubt, "Reasonable Doubt", "Enemies with 3 or more Doubt deal 50% less instead of 25%."),
         Rite(ReasonableDoubt + "+", "Reasonable Doubt+", "Enemies with 2 or more Doubt deal 50% less instead of 25%."),
         Rite(Doorkeeper, "The Doorkeeper",
-            "Once each enemy turn, an attack from an enemy with 3+ Doubt deals 0. It loses 3 Doubt."),
+            "Once each enemy turn for each stack, an attack from an enemy with 3+ Doubt deals 0. It loses 3 Doubt."),
         Rite(Doorkeeper + "+", "The Doorkeeper+",
-            "Once each enemy turn, an attack from an enemy with 2+ Doubt deals 0. It loses 2 Doubt."),
+            "Once each enemy turn for each stack, an attack from an enemy with 2+ Doubt deals 0. It loses 2 Doubt."),
         Rite(DissentingOpinion, "Dissenting Opinion", "Whenever an attack uses up Doubt, that enemy gains 1 Seal for each stack."),
         Rite(DissentingOpinion + "+", "Dissenting Opinion+",
-            "Whenever an attack uses up Doubt, that enemy gains 1 Seal and you gain 2 Block, for each stack."),
+            "Whenever an attack uses up Doubt, that enemy gains 1 Seal and you gain 2 Block next turn, for each stack."),
         Rite(SealingClerk, "Sealing Clerk", "Whenever you Ratify an enemy, gain 4 Block for each stack.",
             BlockOnTally(SealingClerk, BuKeywords.RatifyPulse, 4)),
         Rite(SealingClerk + "+", "Sealing Clerk+", "Whenever you Ratify an enemy, gain 6 Block for each stack.",

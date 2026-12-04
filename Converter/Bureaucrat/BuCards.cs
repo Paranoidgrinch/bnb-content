@@ -106,9 +106,10 @@ public static partial class BuCards
     // what the chosen card costs, less the discount, floored.
     private const string QueuePrice = "bu_queue_price";
 
+    // A Queued card is played when it resolves, so an Unplayable one is never offered (Red Tape would stamp a box).
     private static CombatNodeModel QueueForLess(int discount)
     {
-        var chosen = new CombatCardSpec("chosen", CardZone.Hand, Purpose: "choose a card to Queue");
+        var chosen = new CombatCardSpec("chosen", CardZone.Hand, Purpose: "choose a card to Queue", ExcludeTag: UnplayableTag);
         return Seq(
             SetCounter(QueuePrice, CombatAmountSpec.Binary("max",
                 CombatAmountSpec.Binary("sub", new CombatAmountSpec("cardCost", ReadId: Energy.value, ReadCard: chosen), C(discount)),
@@ -118,7 +119,7 @@ public static partial class BuCards
     }
 
     private static CombatNodeModel QueueFree(string purpose = "choose a card to Queue") =>
-        new("queueCard", You, Card: new CombatCardSpec("chosen", CardZone.Hand, Purpose: purpose),
+        new("queueCard", You, Card: new CombatCardSpec("chosen", CardZone.Hand, Purpose: purpose, ExcludeTag: UnplayableTag),
             HasCardTarget: true, ToSelectorKey: Target);
 
     // ── Rites ──────────────────────────────────────────────────────────────────────────────────────────────
