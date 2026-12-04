@@ -2,7 +2,7 @@
 
 Generated: `dotnet run --project Converter -- --art-slots ART_SLOTS.md`. **Do not edit by hand.**
 
-**972 pictures**: 556 cards, 270 relics, 142 bodies
+**992 pictures**: 576 cards, 270 relics, 142 bodies
 (every enemy, elite and boss) and 4 the player can be. Every one of them is filled today by a PLACEHOLDER — a plate with the file's own
 name and the word placeholder on it, written by `bnb-godot/tools/make-card-art.py`,
 `make-relic-art.py` and `make-enemy-art.py`. A painted picture replaces one by being saved over it, so
@@ -67,46 +67,34 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | 3 | `conservators_thread` | Conservator's Thread | common | A small wooden spool of fine conservation thread with a blunt binding needle laid diagonally across it. The thread loops around a tiny torn-paper patch as if repairing it. |
 | 4 | `sun_warmed_waystone` | Sun-Warmed Waystone | common | A simple standing boundary stone with a shallow sun disk carved near the top and a single horizontal tally cut near the base. The upper edge is softened by age, not neatly geometric. |
 | 5 | `five_notch_bead` | Five-Notch Bead | common | One large oval bone or hardwood bead threaded on a short cord. Exactly five deep notches are cut around the outer rim and must be clearly countable at icon size. |
-| 6 | `formkeepers_signet` | Formkeeper's Signet | common | A heavy old signet ring with a broad octagonal face. The face shows a folded parchment form with three short handwritten lines and a tiny wax dot, not a modern file/document icon. |
 | 7 | `rootbound_walking_staff` | Rootbound Walking Staff | uncommon | A crooked wooden walking staff with a simple hooked top. Its lower end has grown into three exposed roots that curl outward rather than ending in a ferrule. |
 | 8 | `counterfeit_toll_writ` | Counterfeit Toll Writ | uncommon | A rolled roadside toll writ partly unfurled, with a rough border and a stamped seal that is visibly misaligned with the written authority line. The paper looks copied and suspiciously patched. |
 | 9 | `emergency_inkwell` | Emergency Inkwell | uncommon | A squat ceramic or thick-glass inkwell with a simple painted cross on the front and a large goose quill standing in it. The form should resemble a portable 18th–19th-century writing bottle. |
 | 10 | `ashen_wax_knife` | Ashen Wax Knife | uncommon | A short wax-and-paper knife with a rounded wooden handle and a broad, slightly asymmetrical blade appropriate for scraping and cutting sealing wax. The blade tip is darkened by soot. |
 | 11 | `quiet_readers_cord` | Quiet Reader's Cord | uncommon | A looped reading cord with two modest tassels, tied in a low central knot. It should resemble a cord used to mark or hold pages in a large bound volume. |
-| 12 | `archive_key` | Archive Key | uncommon | A large iron archive key with a quatrefoil bow and a long plain shaft. The bit is shaped like two staggered shelf teeth rather than a domestic door key. |
 | 14 | `withheld_hourglass` | Withheld Hourglass | rare | A narrow wooden-framed hourglass with a small cord tied tightly around its waist, visually 'holding' the sand in the upper bulb. The glass itself is plain and period-appropriate. |
 | 15 | `road_claim_token` | Road-Claim Token | rare | A thick old travel token with an irregular round edge. Its face shows a winding road ending at a small boundary stake and two tiny milestone marks. |
-| 16 | `concordance_medallion` | Concordance Medallion | rare | A hanging medallion containing two mirrored parchment leaves that touch at the center, joined by one small linking bar. The outer ring is plain and bureaucratic rather than jeweled. |
-| 17 | `chancery_ribbon` | Chancery Ribbon | rare | A broad old chancery ribbon folded into a formal rosette with two long tails. Tiny lines of script are visible only on the tails, as if the ribbon itself carries authority. |
 | 19 | `lead_counterweight` | Lead Counterweight | common | A compact bell-shaped lead weight with a thick iron loop. The surface is pitted and carries one old tally line rather than a printed mass label. |
 | 20 | `hollow_wax_bead` | Hollow Wax Bead | common | A thick ring-shaped wax bead with a very large central hole and one softened drip at the lower edge. It should look hand-formed, slightly lopsided, and tactile. |
 | 21 | `binders_awl` | Binder's Awl | common | A short wooden-handled binder's awl with a narrow steel spike. Beside the spike is a tiny strip of parchment pierced by two stitch holes, grounding it in bookbinding rather than weaponry. |
 | 22 | `carved_bone_buckle` | Carved Bone Buckle | common | A rectangular-to-oval belt buckle carved from bone, with softened corners, a central bar, and simple leaf scoring around the rim. It should look handmade and worn. |
-| 23 | `petitioners_token` | Petitioner's Token | common | A modest round petition token, slightly thinner than a coin, with a raised open hand holding a tiny rolled petition. Avoid crowns or generic heraldry. |
 | 24 | `redaction_knife` | Redaction Knife | uncommon | A broad scraping knife used to lift ink from parchment: short blade, rounded back, plain horn handle. One portion of the blade edge is stained dark from scraped ink. |
 | 25 | `alms_basin` | Alms Basin | uncommon | A shallow pewter alms basin with a rolled lip and small foot ring. Three old coins rest inside, but the vessel remains dominant. |
 | 26 | `index_bone` | Index Bone | rare | A slender carved bone index pointer shaped like an elongated finger bone, with three incised reference ticks along one side. It should resemble an old scholarly pointer, not an anatomical specimen display. |
-| 28 | `archive_censer` | Archive Censer | uncommon | A small hanging censer on three chains with a rounded perforated body. The smoke rises in a squared, shelf-like curl rather than a normal spiral. |
-| 29 | `seal_makers_die` | Seal-Maker's Die | uncommon | A stout cylindrical metal die with a wide flat striking head and a reversed floral seal pattern cut into the lower face. It should look like a craftsman's hand tool, not a rubber stamp. |
 | 30 | `iron_astrolabe` | Iron Astrolabe | rare | A compact iron astrolabe with a thick outer ring, one pierced star plate, and a single movable rule. Keep the geometry simple enough to draw repeatedly. |
 | 31 | `twin_ember_brazier` | Twin-Ember Brazier | rare | A squat portable brazier with two distinct fire bowls sharing one base. Each flame is small and simple; the metal body has only a few punched air holes. |
 | 33 | `rebinding_spindle` | Rebinding Spindle | rare | A broad wooden binding spindle tightly wound with book thread, crossed by two slim binding needles. A short loose end curls outward. |
-| 34 | `deferred_signet` | Deferred Signet | rare | A heavy signet ring whose oval face contains a tiny suspended hourglass held inside a raised frame. The ring itself is plain and old-fashioned. |
 | 35 | `iron_prayer_bead` | Iron Prayer Bead | common | One dense iron prayer bead on a very short cord, oversized compared with ordinary rosary beads. A simple vertical groove and a tiny punched dot decorate it. |
 | 37 | `tarnished_bell` | Tarnished Bell | common | A small old hand bell with a thick lip, visible clapper, and uneven patina. One hairline crack runs upward from the rim. |
 | 38 | `grave_coin` | Grave Coin | common | A worn burial coin with a chipped rim and a simple closed-eye or skull relief at the center. It should feel ancient and handled rather than decorative. |
 | 39 | `bruise_cup` | Bruise Cup | common | A small dented pewter cup with a low stem. A dark violet stain pools along one side of the interior, as if the metal itself bruised. |
-| 40 | `votive_candle` | Votive Candle | common | A short thick candle on a plain metal saucer, heavily dripped with wax. The flame is calm and upright, not dramatic. |
 | 41 | `blood_price_token` | Blood-Price Token | uncommon | A flat iron or bone token pierced by a single teardrop-shaped cutout. One edge is lightly stained dark red, but the object remains mostly austere. |
 | 42 | `blackthorn_brooch` | Blackthorn Brooch | uncommon | A circular thorn wreath used as a brooch, closed by a long straight pin that crosses the center. The thorn points are uneven and natural. |
 | 43 | `executioners_measure` | Executioner's Measure | uncommon | A rigid measuring rod with fifteen clearly grouped notches and a broad, slightly blade-like end cap. It should read first as a measure, second as something ominous. |
 | 44 | `sootglass_lens` | Sootglass Lens | uncommon | A single round smoked-glass lens in a thick old brass rim with a tiny finger loop. The glass should be almost black but still reflective. |
-| 45 | `rubric_tablet` | Rubric Tablet | uncommon | A palm-sized wood or clay tablet with three short rubric lines picked out in faded red and a small heading mark at the top. No printed typography. |
-| 46 | `refuse_docket` | Refuse Docket | uncommon | A crumpled docket with one torn corner, folded once as if rejected and shoved aside. A broad diagonal hand-drawn refusal slash crosses the page. |
 | 47 | `blood_stamped_bond` | Blood-Stamped Bond | rare | A formal bond folded vertically and tied with cord, bearing one dark red thumb-like seal near the lower edge. The paper remains clean and legalistic. |
 | 48 | `thorn_crowned_reliquary` | Thorn-Crowned Reliquary | rare | A small domed reliquary surrounded at its roofline by a literal crown of black thorns. The reliquary body is simple enough that the thorn ring dominates. |
 | 49 | `blank_folio` | Blank Folio | rare | A thick closed folio with absolutely no title, crest, clasp, or writing on the cover. One pale page corner protrudes where something was removed. |
-| 50 | `chancery_scale` | Chancery Scale | rare | A narrow two-pan chancery balance with a quill-shaped central pointer and shallow document-sized pans. The beam is elegant but not ornate. |
 | — | `witness_slate` | Witness Slate | common | The first time each turn you apply Liable, apply 1 more. |
 | — | `ash_pan` | Ash Pan | common | The first time each combat your Exhausted pile holds 5 cards, gain 1 Energy and draw 1 card. |
 | — | `remembrance_string` | Remembrance String | uncommon | At the end of your turn, each card you Retain costs 1 less until it is played. |
@@ -148,6 +136,18 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | — | `lt_relic_full_tang` | Full Tang | rare | The first time each turn you spend Strength on a card, deal 6 damage to the weakest enemy for each Strength spent (at most 3). |
 | — | `lt_relic_scarlet_epaulette` | Scarlet Epaulette | rare | The first time each turn you gain Open Guard, your next Deed this turn strikes its target once more for half of its blow. |
 | — | `lt_relic_commission` | Commission | rare | Your Authority cap is 8. After a victory, keep up to 3 Authority you have left for the start of the next combat. |
+| — | `bu_relic_blotting_sand` | Blotting Sand | common | Whenever a form is Approved, gain 4 Block. |
+| — | `bu_relic_inkstand` | Inkstand | common | At the start of each fight, apply 3 Paperwork to ALL enemies. |
+| — | `bu_relic_letter_opener` | Letter Opener | common | Whenever you Archive a Junk card, draw 1. |
+| — | `bu_relic_rubber_stamp` | Rubber Stamp | uncommon | Your first card each turn stamps the next box, whatever it asks for. |
+| — | `bu_relic_carbon_paper` | Carbon Paper | uncommon | When a form is Approved, the next form starts with its first box stamped. |
+| — | `bu_relic_signet_ring` | Signet Ring | uncommon | Whenever you Ratify an enemy, draw 1. |
+| — | `bu_relic_pending_tray` | Pending Tray | uncommon | Whenever a Queued card resolves, gain 3 Block. |
+| — | `bu_relic_ear_trumpet` | Ear Trumpet | uncommon | At the start of your turn, apply 1 Doubt to an enemy that intends to attack. |
+| — | `bu_relic_seal_press` | Seal Press | rare | Enemies are Ratified at 2 Seal instead of 3. |
+| — | `bu_relic_double_entry` | Double Entry | rare | When a form with 4+ boxes is Approved, Paperwork hits twice. |
+| — | `bu_relic_night_porter` | Night Porter | rare | At the end of your turn, your oldest Queued card resolves. |
+| — | `bu_relic_dead_letter_box` | Dead Letter Box | rare | Whenever you Archive a card, deal 3 damage to ALL enemies. |
 
 ### Shop relics — 43
 
@@ -156,15 +156,11 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | 51 | `pawnbrokers_loupe` | Pawnbroker's Loupe | shop | A folding jeweler's loupe with a large circular lens and a smaller protective cover hinged beneath it. Place one tiny old coin under the lens. |
 | 54 | `bounty_hook` | Bounty Hook | shop | A strong curved copper hook with a small waxed bounty tag tied near the eye. The hook is blunt enough to look like gear rather than a weapon. |
 | 56 | `bent_auction_gavel` | Bent Auction Gavel | shop | An old wooden auction gavel whose handle visibly bows sideways, banded once with copper. The head is simple and heavy. |
-| 57 | `wastebrokers_permit` | Wastebroker's Permit | shop | A dirty folded permit with frayed corners, a salvager's hook emblem, and several hand-written tally marks. One edge is reinforced with copper staples or binding tabs. |
-| 58 | `filing_fee_stamp` | Filing-Fee Stamp | shop | A square wooden fee stamp with a copper band around the base and a tiny old coin wedged beneath one corner of the stamping plate. The face bears only a simple fee tally. |
 | 60 | `apprentices_whetstone` | Apprentice's Whetstone | shop | A plain rectangular sharpening stone sitting in a shallow wooden tray, with one deep worn groove where blades have repeatedly passed. No industrial holder. |
 | 61 | `backroom_kettle` | Backroom Kettle | shop | A squat copper kettle with a high swinging handle, short spout, and heavily soot-darkened underside. The lid knob resembles an old coin. |
 | 62 | `crooked_display_case` | Crooked Display Case | shop | A small glass-front cabinet on short feet, built from dark wood with copper corner brackets. One shelf is visibly slanted and the whole case leans slightly. |
 | 63 | `turnover_bell` | Turnover Bell | shop | A small period hand/service bell on a low copper stand, with a circular arrow engraved around the base to suggest changing stock. It should feel like a tavern or shop bell, not a modern reception bell. |
 | 64 | `debtors_signet` | Debtor's Signet | shop | A broad copper signet ring with a split coin motif crossed by a small chain link on the face. One side of the ring is visibly worn thin. |
-| 65 | `notarys_waiver` | Notary's Waiver | shop | A folded notarial parchment with four small removable seal tabs hanging along the lower edge. The handwriting is dense but entirely manual. |
-| 66 | `priority_window_pass` | Priority Window Pass | shop | A stiff hand-lettered pass with an arched service-window cutout punched near the top and a small ribbon hole. The shape should resemble an old permit card, not a modern ticket. |
 | 67 | `twin_lock_chest_key` | Twin-Lock Chest Key | shop | A large copper-and-iron key with a double-loop bow and two distinct sets of teeth on the bit. The shaft is slightly too long, emphasizing its special access function. |
 | 68 | `appraisers_chalk` | Appraiser's Chalk | shop | Two short sticks of white appraisal chalk tied together with thin copper wire. One stick bears a small star cut into its end. |
 | — | `copper_receipt_roll` | Glass Inkwell | shop | Your attacks deal 25% more damage. Attacks against you deal 25% more damage. |
@@ -175,8 +171,6 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | — | `merchant_punchcard` | Stale Loaf | shop | Your first turn each combat has 2 less Energy. Every later turn, gain 1 Energy. |
 | — | `warranty_tag` | Pawned Wedding Ring | shop | When picked up, lose 7 Max HP. Start each combat with 2 Strength. |
 | — | `indemnity_stamp` | Long-Form Ledger | shop | Every card reward shows one more card to choose from. Everything in a Shop costs 10% more. |
-| — | `archive_voucher_roll` | Assent Ribbon | shop | Whenever you Ratify an enemy, apply 1 Doubt and 2 Paperwork to it. |
-| — | `departmental_purchase_order` | Second Opinion | shop | Whenever you apply Doubt, apply 1 more. |
 | — | `cracked_cauldron` | Cracked Cauldron | shop | The pot boils at two. Brews give only those two gifts. |
 | — | `yesterdays_jar` | Yesterday's Jar | shop | After each boil, the last ingredient stays. Your first ingredient each turn isn't free. |
 | — | `apothecarys_scale` | Apothecary's Scale | shop | Ingredients cost no Energy. Brews lose Retain. |
@@ -196,6 +190,12 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | — | `lt_relic_worn_epaulette` | Order of the Day | shop | The first time each turn you keep an Order, your next Working costs 1 less, this turn or the next. |
 | — | `lt_relic_spur_buckle` | Promissory Note | shop | Once each turn, after a card spends your Strength, you may spend 1 more Strength to gain 1 Energy. |
 | — | `lt_relic_regimental_drum` | Regimental Drum | shop | Start each combat with 1 Open Guard, 1 Authority and 1 Strength. |
+| — | `bu_relic_clerks_bonus` | Clerk's Bonus | shop | When a form is Approved, gain 1 Energy. You can't see tomorrow's form. |
+| — | `bu_relic_express_lane` | Express Lane | shop | Forms have one box fewer. Approved forms don't make Paperwork hit. |
+| — | `bu_relic_burn_bag` | Burn Bag | shop | Whenever you Archive a card, draw 1. At the end of your turn, add a Red Tape to your discard pile. |
+| — | `bu_relic_ticket_roll` | Ticket Roll | shop | Queued cards resolve twice. You draw 1 fewer card each turn. |
+| — | `bu_relic_witness_box` | Witness Box | shop | Doubt makes attacks deal 50% less instead of 25%. Enemies lose all Doubt at the end of their turn. |
+| — | `bu_relic_lead_seal` | Lead Seal | shop | Each Ratify gives 2 Ratified, but no longer stamps a box. |
 
 ### Event relics — 39
 
@@ -533,12 +533,12 @@ Drawn like a body and facing RIGHT — the player stands on the left of the aren
 
 | code | title | who they are |
 |---|---|---|
-| `bureaucrat` | Bureaucrat | Armed with forms, stamps, and a fireproof sense of procedure. |
+| `bureaucrat` | The Bureaucrat | Armed with forms, stamps, and a fireproof sense of procedure. |
 | `hedge_witch` | The Hedge Witch | Turns cards into ingredients and hides behind the pot when she is not cooking. |
 | `lieutenant` | The Lieutenant | New stripes on an old uniform, and always first through the door. |
 | `sorcerers_apprentice` | The Sorcerer's Apprentice | Woke the brooms with half a spell, and cannot remember the word that stops them. |
 
-## Cards — 556 pictures
+## Cards — 576 pictures
 
 No visual canon was ever written for the cards, so the row carries the card's own rules
 text instead of a brief. Act = the act that unlocks it; the starters, the Junk and the
@@ -556,106 +556,6 @@ cards a boss or a door hands over are never offered and have no act.
 | `red_tape` | Red Tape | junk | junk | Unplayable. |
 | `strong_binder` | Strong Binder | working | starter | Gain 7 Block. Apply 1 Doubt. |
 | `unsigned_form` | Unsigned Form | junk | junk | Exhaust. Add a fresh Unsigned Form to your discard pile. |
-
-### Bureaucrat — Act I — 46
-
-| code | title | type | rarity | what it does |
-|---|---|---|---|---|
-| `ash_register` | Ash Register | rite | uncommon | The first time each turn you Archive a card, draw 1 card. |
-| `backlog_charge` | Backlog Charge | deed | uncommon | Deal 6 damage, plus 3 damage for each card currently in your Queue. Count at most 3 Queued cards. |
-| `black_ledger` | Black Ledger | rite | uncommon | At the start of your turn, if any enemy has at least 8 Paperwork, draw 1 card. |
-| `blank_warrant` | Blank Warrant | deed | rare | Deal 18 damage. If the target has no Paperwork, Doubt, or Seal, deal 5 additional damage. |
-| `candle_allowance` | Candle Allowance | working | uncommon | Queue: Gain 1 Energy and draw 1 card. Exhaust. |
-| `candle_tribunal` | Candle Tribunal | deed | rare | Deal 6 damage 3 times. If the target is Ratified, repeat this attack. |
-| `cauldron_copy` | Cauldron Copy | deed | common | Deal 10 damage. Add 1 Duplicate Copy to your discard pile. |
-| `certified_kindling` | Certified Kindling | working | common | Archive a card from your hand. Gain 6 Block. If it was Junk, gain 5 additional Block. |
-| `cinder_warrant` | Cinder Warrant | deed | uncommon | Deal 8 damage. Archive a Junk card from your hand; if you do, repeat this attack. |
-| `clerical_discretion` | Clerical Discretion | working | uncommon | Gain 5 Block. Choose one: apply 1 Doubt; or apply 1 Seal. |
-| `clerks_familiar` | Clerk's Familiar | rite | uncommon | The first time each turn you create a Junk card, gain 4 Block. |
-| `conditional_approval` | Proviso | deed | uncommon | Deal 6 damage. If the target does not intend to Attack, apply 2 Seal; otherwise apply 1 Seal. |
-| `continuance` | Continuance | rite | rare | At the end of your turn, retain up to 12 Block. |
-| `counter_ward` | Counter Ward | working | uncommon | Gain 6 Block. Your next card this turn costs 1 less Energy. |
-| `cursed_addendum` | Cursed Addendum | deed | common | Deal 6 damage. Apply 2 Paperwork. |
-| `deferred_hex` | Deferred Hex | deed | common | Queue: Deal 13 damage. |
-| `deskward` | Deskward | working | common | Gain 8 Block. Add 1 Red Tape to your discard pile. |
-| `dubious_authority` | Dubious Authority | rite | uncommon | Whenever Doubt is consumed after an enemy attacks, apply 2 Paperwork to that enemy. |
-| `fine_print_hex` | Fine-Print Hex | deed | common | Deal 7 damage. If the target has Doubt, apply 1 Seal. |
-| `form_of_ill_intent` | Form of Ill Intent | working | common | Apply 6 Paperwork. If the target intends to Attack, also apply 2 Doubt. |
-| `formal_dissent` | Formal Dissent | working | uncommon | Remove 1 Doubt from an enemy. Gain 1 Energy. Exhaust. |
-| `hex_circular` | Hex Circular | deed | uncommon | Deal 9 damage to ALL enemies. Apply 1 Doubt to ALL enemies. |
-| `inkblot_verdict` | Inkblot Verdict | deed | common | Deal 8 damage, plus damage equal to the target's Paperwork, maximum 8. |
-| `licensed_disposal` | Licensed Disposal | rite | rare | The first Junk card you draw each turn is automatically Archived; then draw 1 card. |
-| `night_docket` | Night Docket | working | uncommon | Resolve your oldest Queued card immediately. Add 1 Red Tape to your discard pile. Exhaust. |
-| `notarial_press` | Notarial Press | working | common | Apply 2 Seal. If this Ratifies the target, gain 5 Block. |
-| `notarys_tithe` | Notary's Tithe | working | uncommon | Remove 1 Seal from an enemy. Draw 2 cards. Exhaust. |
-| `occult_precedent` | Occult Precedent | working | common | Gain 8 Block. If any enemy has Paperwork, gain 2 additional Block. |
-| `pending_matters` | Pending Matters | rite | uncommon | The first time each turn a Queued card resolves, gain 4 Block. |
-| `petty_objection` | Petty Objection | working | common | Gain 5 Block. If the target intends to Attack, apply 2 Doubt. |
-| `presumption_of_error` | Presumption | working | uncommon | Apply 1 Doubt. The next time that enemy consumes Doubt by attacking, apply 1 Doubt to it after the Attack resolves. Exhaust. |
-| `privy_seal` | Privy Seal | working | rare | Requires at least 1 Seal. Remove all Seals from an enemy and Ratify it immediately. Draw 1 card. Exhaust. |
-| `protective_adjournment` | Adjournment | working | common | Queue: Gain 11 Block. |
-| `rebuttal` | Rebuttal | deed | rare | Deal 9 damage. Gain 4 Block per Doubt already on the target, maximum 12 Block. Then apply 1 Doubt. |
-| `red_ink_doctrine` | Red Ink Doctrine | rite | rare | After an enemy takes HP loss from its Paperwork, if it survives, apply 2 Paperwork to it. |
-| `seal_dividend` | Seal Dividend | rite | uncommon | The first time each turn you Ratify an enemy, draw 1 card. |
-| `seal_of_concern` | Seal of Concern | working | common | Apply 2 Seal and 1 Doubt. |
-| `secure_misfiling` | Secure Misfiling | working | common | Add 1 Misfiled Paper to your discard pile. Draw 1 card. |
-| `skeleton_staff` | Skeleton Staff | working | rare | Queue a card from your hand for free. Add 1 Red Tape to your discard pile. |
-| `stay_of_execution` | Stay of Execution | working | rare | Choose an enemy with Paperwork. Its Paperwork does not trigger at the end of its next turn. Gain 2 Block per current Paperwork on that enemy, maximum 20 Block. |
-| `summary_judgment` | Verdict | deed | rare | Deal 20 damage. If the target has at least 6 Paperwork, trigger its Paperwork immediately, then remove 3 Paperwork. |
-| `tallow_budget` | Tallow Budget | working | uncommon | Gain 1 Energy. Add 1 Red Tape to your hand. Exhaust. |
-| `threefold_injunction` | In Triplicate | deed | uncommon | Deal 3 damage 3 times. If the target is Ratified, each hit also applies 1 Paperwork. |
-| `violence_allowance` | Use of Force | rite | rare | The first Deed you play each turn costs 1 less Energy. |
-| `wastepaper_bastion` | Paper Bastion | working | uncommon | Gain 5 Block, plus 2 Block for each Junk card in your hand and discard pile. |
-| `waxing_authority` | Waxing Authority | deed | common | Deal 6 damage. Apply 1 Seal. |
-
-### Bureaucrat — Act II — 14
-
-| code | title | type | rarity | what it does |
-|---|---|---|---|---|
-| `archive_pyre` | Archive Pyre | deed | rare | Archive all Junk cards in your hand. Deal 12 damage to ALL enemies, plus 5 damage for each Junk Archived this way. |
-| `binding_fee` | Binding Fee | working | uncommon | Archive a non-Junk card from your hand. Apply Paperwork equal to 3 plus its base Energy cost. |
-| `broom_dispatch` | Broom Dispatch | working | common | Apply 2 Paperwork to ALL enemies. |
-| `clutter_concordance` | Clutter | deed | uncommon | Deal 6 damage, plus 3 damage for each different Junk type currently present across your discard and Exhaust piles. |
-| `cross_filing` | Cross-Filing | working | common | Apply 4 Paperwork to an enemy. If another enemy is present, move 2 of it to them. |
-| `dead_letter_office` | Dead Letter Office | working | uncommon | For each different Junk type in your discard and Exhaust piles, apply 2 Paperwork to ALL enemies. Exhaust. |
-| `errata_furnace` | Errata Furnace | working | common | Archive a Junk card from your hand. Apply 4 Paperwork to a random enemy. |
-| `funeral_index` | Funeral Index | deed | rare | Deal 5 damage for each card you have Archived this combat. Count at most 8 cards. Exhaust. |
-| `ghost_register` | Ghost Register | rite | rare | The first card you Archive each turn is recorded. At the start of your next turn, a Temporary copy of it is added to your hand; it costs 0 and Exhausts when played. |
-| `marginalia` | Marginalia | working | uncommon | Choose a card from your Exhaust pile. Create a Temporary copy in your hand; it Exhausts when played. Marginalia Exhausts. |
-| `null_catalogue` | Null Catalogue | working | rare | Choose up to 2 cards in your discard pile. Archive them. Draw 1 card for each card Archived this way. Exhaust. |
-| `palimpsest_order` | Palimpsest Order | working | uncommon | Archive a card from your hand. Return a non-Junk card from your discard pile to your hand. Exhaust. |
-| `redaction_veil` | Redaction Veil | working | uncommon | Remove up to 4 Paperwork from an enemy. Gain 3 Block for each Paperwork removed. |
-| `smudged_index` | Smudged Index | working | uncommon | Archive a card from your draw pile. Gain 6 Block. |
-
-### Bureaucrat — Act III — 12
-
-| code | title | type | rarity | what it does |
-|---|---|---|---|---|
-| `blood_testimony` | Blood Testimony | deed | rare | Deal 12 damage to ALL enemies. Enemies that attacked during the previous enemy turn take 9 additional damage. |
-| `customary_due` | Customary Due | working | uncommon | Create a Temporary copy of a card in your discard pile and Queue it. The copy Exhausts after resolving. Customary Due Exhausts. |
-| `due_recompense` | Due Recompense | deed | rare | Deal 14 damage, plus 5 damage for each Doubt on the target. Count at most 6 Doubt. Then remove all Doubt from the target. |
-| `grievance_ledger` | Grievance Ledger | deed | rare | Deal 12 damage, plus 7 damage for each time this enemy has attacked during this combat. Count at most 4 attacks. |
-| `guest_right` | Guest Right | rite | rare | Once per turn, when an enemy with at least 3 Doubt would deal unblocked damage, remove 3 Doubt and reduce that remaining damage to 0. |
-| `guestbook_oath` | Guestbook Oath | rite | uncommon | At the end of your turn, if you have any Block, apply 1 Doubt to every enemy that intends to Attack. |
-| `hearth_compact` | Host's Compact | rite | rare | Whenever an enemy with Doubt attacks and deals no unblocked damage, the Doubt stack that would normally be consumed is retained. |
-| `hedge_covenant` | Hedge Covenant | rite | rare | Whenever Doubt reduces Attack damage, after that Attack has fully resolved, gain Block equal to twice the prevented damage. |
-| `hedge_hospitality` | Hedge Hospitality | working | uncommon | Gain 12 Block. Until your next turn, the first enemy that deals unblocked damage to you gains 7 Paperwork. |
-| `priority_docket` | Priority Docket | working | common | Choose another card in your hand and Queue it, paying 1 less Energy (minimum 0). |
-| `restitution_writ` | Restitution Writ | working | uncommon | Apply Paperwork equal to half the unblocked damage you took during the previous enemy turn, rounded down. Maximum 6 Paperwork. Exhaust. |
-| `witness_knot` | Witness Knot | working | uncommon | Apply 2 Doubt to an enemy. If it attacks before your next turn, apply 3 Paperwork to all other enemies. |
-
-### Bureaucrat — Act IV — 8
-
-| code | title | type | rarity | what it does |
-|---|---|---|---|---|
-| `cartouche_reckoning` | Reckoning | deed | rare | Deal 18 damage. Then, up to 3 times: if the target has at least 10 Paperwork, remove 10 Paperwork and repeat this attack. |
-| `final_attestation` | Final Attestation | deed | common | Deal 8 damage. If the target is Ratified, gain 1 Energy. |
-| `fivefold_compliance` | Compliance | deed | rare | Deal 15 damage, then repeat once for each fulfilled clause: the target has at least 10 Paperwork; at least 3 Doubt; is Ratified; you hold 2 different Junk types in your Exhaust pile; you have a Queued card. |
-| `hieratic_measure` | Hieratic Measure | rite | uncommon | Whenever you Ratify an enemy, immediately trigger its current Paperwork once, then remove 3 Paperwork from it. |
-| `monumental_writ` | Monumental Writ | deed | rare | Queue: Deal 24 damage, plus 12 for each other card still in your Queue when this resolves. Count at most 3. |
-| `processional_calendar` | Procession | rite | uncommon | At the end of your turn, if you have at least 2 Queued cards, resolve your oldest Queued card. |
-| `stone_levy` | Stone Levy | deed | rare | Remove up to 20 of your Block. Deal 10 damage plus 2 damage for each Block removed. |
-| `temple_tally` | Temple Tally | rite | uncommon | Whenever an enemy reaches a new multiple of 5 Paperwork for the first time this combat, apply 1 Seal to it for each new multiple crossed. |
 
 ### General — Energy — 10
 
@@ -1119,6 +1019,111 @@ cards a boss or a door hands over are never offered and have no act.
 | `lt_whetstone` | Whetstone | working | common | Gain 2 Strength. If you spent Strength earlier this turn, draw 1 card. |
 | `lt_whistle` | Whistle | working | uncommon | Gain 3 Block. You may spend 1 Authority to draw 2 cards. |
 | `lt_witness` | Witness | working | common | Gain 4 Block. Your next Deed this turn counts toward your Challenge, whichever enemy it hits. |
+
+### Bureaucrat — the desk — 100
+
+| code | title | type | rarity | what it does |
+|---|---|---|---|---|
+| `bu_adjournment` | Adjournment | working | common | Queue: gain 11 Block. |
+| `bu_agenda` | Agenda | working | common | Queue: draw 2. |
+| `bu_arrears` | Arrears | working | uncommon | Apply 2 Paperwork for each box stamped this turn. |
+| `bu_attestation` | Attestation | working | common | Apply 1 Seal. Stamp: draw 1. |
+| `bu_blanket_approval` | Blanket Approval | working | rare | Today's form is Approved. You can't play more cards this turn. |
+| `bu_box_file` | Box File | working | uncommon | Archive a card from your hand. Put a card from your discard pile into your hand. |
+| `bu_burden_of_proof` | Burden of Proof | deed | rare | Deal 14 damage, +5 for each Doubt on it. Remove its Doubt. |
+| `bu_carbon_copy` | Carbon Copy | working | uncommon | Apply 2 Paperwork. Add a Duplicate Copy to your hand. |
+| `bu_carry_forward` | Carry Forward | rite | rare | At the end of your turn, Queue a card from your hand for free. |
+| `bu_case_load` | Case Load | deed | uncommon | Deal 6 damage, +4 for each Queued card. |
+| `bu_caveat` | Caveat | working | common | Gain 6 Block. Apply 1 Doubt to ALL enemies. |
+| `bu_clean_desk` | Clean Desk | working | rare | Archive your hand. Draw that many cards. Exhaust. |
+| `bu_clearance` | Clearance | working | rare | Resolve all your Queued cards now. Draw 1 for each. |
+| `bu_contempt` | Contempt | working | rare | Double the Doubt on ALL enemies. Exhaust. |
+| `bu_cross_examination` | Cross-Examination | deed | uncommon | Deal 8 damage, +4 for each Doubt on it. |
+| `bu_cross_reference` | Cross-Reference | working | uncommon | Every other enemy gains half its Paperwork. |
+| `bu_dead_letter_office` | Dead Letter Office | deed | uncommon | Deal 3 damage to ALL enemies for each Junk in your Exhaust pile (max 8). |
+| `bu_deferred_payment` | Deferred Payment | deed | common | Queue: deal 13 damage. |
+| `bu_demurrer` | Demurrer | rite | uncommon | Whenever an attack uses up Doubt, gain 3 Block. |
+| `bu_diary_entry` | Diary Entry | working | uncommon | Queue: gain 5 Block. Stamp the next box. |
+| `bu_disclaimer` | Disclaimer | working | uncommon | Gain 4 Block. Apply 2 Doubt to each enemy that intends to attack. |
+| `bu_disposal_order` | Disposal Order | working | uncommon | Archive all Junk in your hand. Draw 1 for each. |
+| `bu_dissenting_opinion` | Dissenting Opinion | rite | rare | Whenever an attack uses up Doubt, that enemy gains 1 Seal. |
+| `bu_dossier` | Dossier | working | uncommon | Gain 4 Block, +1 for each Paperwork on it (max +10). |
+| `bu_embossing` | Embossing | deed | uncommon | Deal 5 damage 3 times. Each hit applies 1 Seal. |
+| `bu_endless_suit` | Endless Suit | rite | rare | When a form is Approved, every enemy gains 1 Paperwork. |
+| `bu_endorsement` | Endorsement | working | uncommon | Apply 1 Seal to ALL enemies. |
+| `bu_final_demand` | Final Demand | deed | rare | Deal 12 damage, doubled if it has 10+ Paperwork. |
+| `bu_foolscap` | Foolscap | working | common | Apply 4 Paperwork. Stamp: draw 1. |
+| `bu_form_affidavit` | Affidavit | form | common | Working, Archive, Deed. Approved: draw 2. Gain 1 Energy. |
+| `bu_form_annual_return` | Annual Return | form | rare | Deed, Working, Deed, Working, Deed. Approved: gain 1 Energy. It goes back into the form deck, not filed. |
+| `bu_form_application` | Application | form | starter | Working, Working, Deed. Approved: every enemy gains 1 Seal. |
+| `bu_form_charge_sheet` | Charge Sheet | form | uncommon | Seal, Deed. Approved: gain 2 Energy. |
+| `bu_form_chit` | Chit | form | starter | Working, Deed, Deed. Approved: gain 1 Energy. |
+| `bu_form_circular` | Circular | form | uncommon | Deed, Deed, Deed. Approved: every enemy gains 2 Seal. |
+| `bu_form_day_sheet` | Day Sheet | form | starter | Deed, Deed. Approved: gain 6 Block. |
+| `bu_form_declaration` | Declaration | form | common | Deed, Working, Deed, Working. Approved: apply 2 Doubt to ALL enemies. Gain 8 Block. |
+| `bu_form_deposition` | Deposition | form | uncommon | Deed, Archive, Deed. Approved: Queue a card from your hand for free. |
+| `bu_form_indenture` | Indenture | form | rare | Working, Archive, Seal, Deed. Approved: tomorrow's form becomes today's form now. |
+| `bu_form_letters_patent` | Letters Patent | form | rare | Seal, Any, Seal. Approved: Paperwork hits once more. |
+| `bu_form_licence` | Licence | form | common | Archive, Archive. Approved: gain 2 Energy. |
+| `bu_form_mandate` | Mandate | form | uncommon | Working, Seal, Deed, Deed. Approved: draw 3. Gain 1 Energy. |
+| `bu_form_memorandum` | Memorandum | form | common | Any, Any, Any, Any. Approved: draw 2. |
+| `bu_form_testimonial` | Testimonial | form | uncommon | Working, Working, Working, Working. Approved: gain 14 Block. Apply 2 Doubt to ALL enemies. |
+| `bu_form_voucher` | Voucher | form | starter | Deed, Working, Working. Approved: draw 2. |
+| `bu_fresh_wax` | Fresh Wax | rite | rare | Whenever one of your Deeds hits a Ratified enemy, it gains 1 Seal. |
+| `bu_grand_inquest` | Grand Inquest | deed | rare | Deal 8 damage to ALL enemies, +4 for each Doubt each one has. |
+| `bu_grand_ledger` | Grand Ledger | rite | rare | When a form is Approved, Paperwork hits twice. |
+| `bu_hearsay` | Hearsay | working | common | Apply 1 Doubt. Draw 1. |
+| `bu_impress` | Impress | deed | uncommon | Deal 6 damage, +6 for each Ratified it has. |
+| `bu_incinerator` | Incinerator | deed | rare | Archive all Junk in your hand and discard pile. Deal 6 damage to ALL enemies for each. |
+| `bu_initials` | Initials | deed | common | Deal 3 damage. Apply 1 Seal. |
+| `bu_itemised_bill` | Itemised Bill | deed | uncommon | Deal 6 damage, +1 for each Paperwork on it (max +10). |
+| `bu_late_sitting` | Late Sitting | rite | uncommon | Once a turn, when you Queue a card, gain 1 Energy. |
+| `bu_leading_question` | Leading Question | deed | common | Deal 7 damage. Stamp: apply 2 Doubt. |
+| `bu_misfiling` | Misfiling | working | common | Draw 2. Add a Misfiled Paper to your discard pile. |
+| `bu_muniment_room` | Muniment Room | rite | rare | The first card you Archive each turn comes back next turn as a free copy that Exhausts. |
+| `bu_night_session` | Night Session | working | uncommon | Resolve your oldest Queued card now. |
+| `bu_notarise` | Notarise | working | uncommon | If it has 2+ Seal, remove them and Ratify it. Draw 1. |
+| `bu_objection` | Objection | working | common | Gain 5 Block. If it intends to attack, apply 2 Doubt. |
+| `bu_out_tray` | Out-Tray | rite | uncommon | Whenever a Queued card resolves, deal 4 damage to a random enemy. |
+| `bu_overdue_dispatch` | Overdue Dispatch | deed | rare | Queue: deal 30 damage. |
+| `bu_paper_cut` | Paper Cut | deed | starter | Deal 6 damage. |
+| `bu_paper_mill` | Paper Mill | rite | rare | At the start of your turn, add a Duplicate Copy to your hand. |
+| `bu_paper_spike` | Paper Spike | working | common | Archive a card from your hand. Gain 7 Block. |
+| `bu_paperweight` | Paperweight | rite | rare | Unfinished forms keep their stamps when shuffled back. |
+| `bu_permit_a38` | Permit A38 | working | starter | Apply 4 Paperwork. Stamp: apply 2 more. |
+| `bu_pigeonhole` | Pigeonhole | working | uncommon | Queue a card from your hand. It costs 1 less. |
+| `bu_plea` | Plea | working | uncommon | Gain 4 Block for each Doubt on ALL enemies (max 20). |
+| `bu_point_of_order` | Point of Order | working | uncommon | Apply 3 Doubt. Stamp: gain 6 Block. |
+| `bu_postscript` | Postscript | working | common | Apply 2 Paperwork. |
+| `bu_privy_seal` | Privy Seal | working | rare | Ratify it. Exhaust. |
+| `bu_proclamation` | Proclamation | deed | rare | Deal 10 damage to ALL enemies. Ratify each of them. |
+| `bu_pulp` | Pulp | deed | uncommon | Archive a card from your hand. Deal 10 damage, or 16 if it was Junk. |
+| `bu_ream` | Ream | working | common | Apply 3 Paperwork to ALL enemies. |
+| `bu_reasonable_doubt` | Reasonable Doubt | rite | uncommon | Enemies with 3+ Doubt deal 50% less instead of 25%. |
+| `bu_rebuttal` | Rebuttal | deed | uncommon | Deal 6 damage. Gain 3 Block for each Doubt on it. |
+| `bu_records_room` | Records Room | rite | uncommon | Whenever you Archive a card, gain 3 Block. |
+| `bu_red_ink` | Red Ink | working | uncommon | Double its Paperwork (at most +8). |
+| `bu_register_of_the_dead` | Register of the Dead | deed | rare | Deal 5 damage for each card Archived this fight (max 8). |
+| `bu_reschedule` | Reschedule | working | common | Swap today's form and tomorrow's. Draw 1. |
+| `bu_retention_schedule` | Retention Schedule | working | uncommon | Archive one of the top 3 cards of your draw pile. Draw 1. |
+| `bu_royal_assent` | Royal Assent | working | rare | Ratify every enemy that has Seal; they lose their Seal. |
+| `bu_seal_of_office` | Seal of Office | deed | rare | Deal 10 damage twice. If it is Ratified, it gains 1 Ratified. |
+| `bu_sealing_clerk` | Sealing Clerk | rite | uncommon | Whenever you Ratify an enemy, gain 4 Block. |
+| `bu_sealing_wax` | Sealing Wax | working | common | Apply 2 Seal. Gain 4 Block. |
+| `bu_second_signature` | Second Signature | deed | uncommon | Deal 7 damage. If it is Ratified, stamp the next box. |
+| `bu_small_print` | Small Print | deed | common | Deal 5 damage. Apply 2 Paperwork. |
+| `bu_spot_check` | Spot Check | working | rare | Its Paperwork hits now. Exhaust. |
+| `bu_strong_binder` | Strong Binder | working | starter | Gain 7 Block. Apply 1 Doubt. |
+| `bu_strongroom` | Strongroom | rite | uncommon | Once a turn, when you Archive a Junk card, gain 1 Energy. |
+| `bu_supplement` | Supplement | working | uncommon | Apply 3 Paperwork. Stamp: apply it to ALL enemies instead. |
+| `bu_the_doorkeeper` | The Doorkeeper | rite | rare | Once each enemy turn, an attack from an enemy with 3+ Doubt deals 0. It loses 3 Doubt. |
+| `bu_under_the_desk` | Under the Desk | working | starter | Gain 5 Block. |
+| `bu_waiting_bench` | Waiting Bench | working | rare | Queue up to 3 cards from your hand. They cost 0. Exhaust. |
+| `bu_waiting_list` | Waiting List | deed | uncommon | Queue: deal 8 damage to ALL enemies. |
+| `bu_waste_paper_basket` | Waste-Paper Basket | deed | common | Deal 9 damage. Add a Duplicate Copy to your discard pile. |
+| `bu_wax_jack` | Wax Jack | deed | common | Deal 6 damage. Apply 1 Seal. Stamp: apply 1 more. |
+| `bu_wax_wafer` | Wax Wafer | working | uncommon | Retain. Apply 2 Seal. |
+| `bu_weeding` | Weeding | working | common | Archive a card from your hand. Draw 1. |
 
 ### Given in play — 55
 

@@ -11,29 +11,28 @@
   "health": 62,
   "energy": 3,
 
-  // Nineteen CANONICAL cards: file the paperwork, then cash it. They were ported v2 cards until 2026-09-10,
-  // when the 25 demo leftovers left the game — the same regression this file caught for the relics below,
-  // one arc later and one entity kind over.
+  // The rebuilt Bureaucrat's paperwork deck (bureaucrat_master.md v2, 2026-12-04): file the Paperwork, then let the
+  // forms cash it — eighteen cards and five forms. It was the shelved pool's deck until his rebuild, and before that
+  // ported v2 cards until 2026-09-10: a snapshot next to the content is a regression test, and renames are what it catches.
   "deck": [
-    "form_of_ill_intent", "form_of_ill_intent", "form_of_ill_intent",
-    "cross_filing", "cross_filing",
-    "broom_dispatch", "broom_dispatch",
-    "permit_a38",
-    "errata_furnace", "dead_letter_office",
-    "summary_judgment", "summary_judgment",
-    "inkblot_verdict", "inkblot_verdict",
-    "paper_cut", "paper_cut", "paper_cut",
-    "strong_binder", "strong_binder"
+    "bu_foolscap", "bu_foolscap", "bu_foolscap",
+    "bu_ream", "bu_ream",
+    "bu_supplement", "bu_supplement",
+    "bu_permit_a38",
+    "bu_itemised_bill", "bu_itemised_bill",
+    "bu_final_demand", "bu_final_demand",
+    "bu_paper_cut", "bu_paper_cut", "bu_paper_cut",
+    "bu_under_the_desk", "bu_under_the_desk",
+    "bu_strong_binder",
+    "bu_form_chit", "bu_form_voucher", "bu_form_day_sheet", "bu_form_application", "bu_form_declaration"
   ],
 
-  // Four CANONICAL relics such a deck would want. They were four ported v2 relics until 2026-09-10, when
-  // the 47 demo relics left the game — a snapshot next to the content is a regression test, and this is the
-  // regression it caught.
+  // Four relics such a deck would want: his own three and a general one.
   "relics": [
-    "formkeepers_signet",
+    "bu_relic_inkstand",
     "rootbound_walking_staff",
-    "concordance_medallion",
-    "chancery_ribbon"
+    "bu_relic_double_entry",
+    "bu_relic_blotting_sand"
   ],
 
   "fights": 20,
