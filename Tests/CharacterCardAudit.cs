@@ -1201,6 +1201,11 @@ public class CharacterCardAudit
         _ => "bu_postscript",
     };
 
+    // Five cards for the hand and five Wax Jack+ left in the draw pile, so a draw shows what it drew. FightProbe always
+    // shuffles with seed 1: of ten cards the even places come to the opening hand.
+    private static string[] WithDrawPile(params string[] hand) =>
+        [.. hand.SelectMany(card => new[] { card, "bu_wax_jack+" })];
+
     [Fact]
     public void Bureaucrat_cards()
     {
@@ -1210,11 +1215,11 @@ public class CharacterCardAudit
         foreach (var id in BnbContent.Converter.Bureaucrat.BuCards.All().Where(c => c.Form is null).Select(c => c.Id))
         {
             report.AppendLine($"== {id} · {Name(id)} — {Text(id)}");
-            PlayInSetup(report, "fresh, one quiet enemy, Chit (Working, Deed, Deed) on the desk",
-                () => StartBu(report, [id, "bu_paper_cut", "bu_under_the_desk", "bu_paper_cut", "bu_under_the_desk", "bu_form_chit"], [],
+            PlayInSetup(report, "fresh, one quiet enemy, Chit (Working, Deed, Deed) on the desk; five Wax Jack+ to draw",
+                () => StartBu(report, [.. WithDrawPile(id, "bu_paper_cut", "bu_under_the_desk", "bu_paper_cut", "bu_under_the_desk"), "bu_form_chit"], [],
                     [], Tablet(400)), _ => { }, id);
             PlayInSetup(report, "Paperwork 5, Seal 2, Doubt 2, Ratified 1 on the biter; Memorandum (Any ×4); a Red Tape in hand",
-                () => StartBu(report, [id, "red_tape", "bu_paper_cut", "bu_under_the_desk", "bu_adjournment", "bu_form_memorandum"], [],
+                () => StartBu(report, [.. WithDrawPile(id, "red_tape", "bu_paper_cut", "bu_under_the_desk", "bu_adjournment"), "bu_form_memorandum"], [],
                     [], Seal(300, ("paperwork", 5), ("seal", 2), ("doubt", 2), ("ratified", 1))),
                 run => run.PlayCard("bu_adjournment"), id);
             PlayInSetup(report, "two enemies, turn 2 after a bite, Affidavit (Working, Archive, Deed)",

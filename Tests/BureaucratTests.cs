@@ -18,6 +18,9 @@ public class BureaucratTests
         params (string Status, int Stacks)[] hero) =>
         FightProbe.Start(FightProbe.SoloAgainstHero(enemy, intent, 9, hero), [.. deck, .. forms], character: BuCharacter.Id);
 
+    private static int BlockOf(CombatantState who) =>
+        who.DefensivePools.TryGetValue(StandardCombatIds.BlockDefensivePool, out var pool) ? pool.Current : 0;
+
     private static string[] Five(params string[] cards) =>
         [.. cards, .. Enumerable.Repeat("bu_under_the_desk", Math.Max(0, 5 - cards.Length))];
 
@@ -234,5 +237,69 @@ public class BureaucratTests
         EndTurn(play, session);
         Assert.Equal(0, Stacks(Body(play, enemy), "doubt"));
         Assert.Equal(0, Stacks(Body(play, enemy), BuKeywords.DeepDoubt));
+    }
+
+    // Audit 2 (2026-12-04): a Queued card is played when it resolves, so an Unplayable one is never offered.
+    [Fact]
+    public void Pigeonhole_does_not_offer_an_unplayable_card()
+    {
+        var (play, session, enemy) = Fight(Five("bu_pigeonhole", "red_tape", "bu_paper_cut"), ["bu_form_day_sheet"]);
+        using var __ = play;
+        var driver = play.CombatDriver!;
+        driver.PlayCard(Now(play).Hand.First(c => c.DefinitionId.value == "bu_pigeonhole").Id, enemy);
+        Assert.Null(session.Error);
+        Assert.NotNull(driver.PendingCardChoice);
+        Assert.DoesNotContain(driver.PendingCardChoice!, c => c.DefinitionId.value == "red_tape");
+    }
+
+    // Doubt the player carries (many enemies apply it) is not his desk's business: no Deep Doubt on him under
+    // Witness Box, and his own blow spending it pays no Demurrer and Seals nobody under Dissenting Opinion.
+    [Fact]
+    public void Doubt_on_the_player_stays_plain_and_pays_no_rites()
+    {
+        var (play, session, enemy) = Fight(Five("bu_paper_cut"), ["bu_form_chit"], Quiet, QuietIntent,
+            (BuRelics.WitnessBox, 1), (BuRites.DissentingOpinion, 1), (BuRites.Demurrer, 1), ("doubt", 2));
+        using var __ = play;
+        Assert.Equal(0, Stacks(Hero(play), BuKeywords.DeepDoubt));
+        Do(play, session, "bu_paper_cut", enemy);
+        Assert.Equal(1, Stacks(Hero(play), "doubt"));
+        Assert.Equal(0, Stacks(Hero(play), BuKeywords.DeepDoubt));
+        Assert.Equal(0, Stacks(Hero(play), "seal"));
+        Assert.Equal(0, Stacks(Hero(play), BnbContent.Converter.Cards.Keywords.PromisedBlock));
+    }
+
+    // The attack that spent the Doubt has already landed: Demurrer's Block comes at his next turn.
+    [Fact]
+    public void Demurrer_pays_its_block_at_the_next_turn()
+    {
+        var (play, session, enemy) = Fight(Five("bu_hearsay"), ["bu_form_day_sheet"], Biter, BiteIntent, (BuRites.Demurrer, 1));
+        using var __ = play;
+        Do(play, session, "bu_hearsay", enemy);
+        EndTurn(play, session);
+        Assert.Equal(3, BlockOf(Hero(play)));
+    }
+
+    // "Double its Paperwork" on an enemy with none leaves nothing behind (the engine ignores an empty application).
+    [Fact]
+    public void Red_ink_on_no_paperwork_leaves_no_status()
+    {
+        var (play, session, enemy) = Fight(Five("bu_red_ink"), ["bu_form_day_sheet"]);
+        using var __ = play;
+        Do(play, session, "bu_red_ink", enemy);
+        Assert.DoesNotContain(Body(play, enemy).Statuses, s => s.DefinitionId.value == BnbContent.Converter.Cards.Keywords.Paperwork);
+    }
+
+    // Two Doorkeepers: two attacks a round come to nothing (each needs its 3 Doubt).
+    [Fact]
+    public void Two_doorkeepers_stop_two_blows()
+    {
+        var (play, session, enemy) = Fight(Five("bu_point_of_order", "bu_point_of_order"), ["bu_form_day_sheet"], Twice, TwiceIntent,
+            (BuRites.Doorkeeper, 2));
+        using var __ = play;
+        Do(play, session, "bu_point_of_order", enemy);
+        Do(play, session, "bu_point_of_order", enemy);
+        var before = Hero(play).Health.Current;
+        EndTurn(play, session);
+        Assert.Equal(before, Hero(play).Health.Current);
     }
 }

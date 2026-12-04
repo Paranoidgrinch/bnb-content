@@ -194,7 +194,7 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | — | `bu_relic_express_lane` | Express Lane | shop | Forms have one box fewer. Approved forms don't make Paperwork hit. |
 | — | `bu_relic_burn_bag` | Burn Bag | shop | Whenever you Archive a card, draw 1. At the end of your turn, add a Red Tape to your discard pile. |
 | — | `bu_relic_ticket_roll` | Ticket Roll | shop | Queued cards resolve twice. You draw 1 fewer card each turn. |
-| — | `bu_relic_witness_box` | Witness Box | shop | Doubt makes attacks deal 50% less instead of 25%. Enemies lose all Doubt at the end of their turn. |
+| — | `bu_relic_witness_box` | Witness Box | shop | Enemies' Doubt makes their attacks deal 50% less instead of 25%. Enemies lose all Doubt at the end of their turn. |
 | — | `bu_relic_lead_seal` | Lead Seal | shop | Each Ratify gives 2 Ratified, but no longer stamps a box. |
 
 ### Event relics — 39
@@ -1042,7 +1042,7 @@ cards a boss or a door hands over are never offered and have no act.
 | `bu_cross_reference` | Cross-Reference | working | uncommon | Every other enemy gains half its Paperwork. |
 | `bu_dead_letter_office` | Dead Letter Office | deed | uncommon | Deal 3 damage to ALL enemies for each Junk in your Exhaust pile (max 8). |
 | `bu_deferred_payment` | Deferred Payment | deed | common | Queue: deal 13 damage. |
-| `bu_demurrer` | Demurrer | rite | uncommon | Whenever an attack uses up Doubt, gain 3 Block. |
+| `bu_demurrer` | Demurrer | rite | uncommon | Whenever an attack uses up Doubt, gain 3 Block next turn. |
 | `bu_diary_entry` | Diary Entry | working | uncommon | Queue: gain 5 Block. Stamp the next box. |
 | `bu_disclaimer` | Disclaimer | working | uncommon | Gain 4 Block. Apply 2 Doubt to each enemy that intends to attack. |
 | `bu_disposal_order` | Disposal Order | working | uncommon | Archive all Junk in your hand. Draw 1 for each. |
