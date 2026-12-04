@@ -22,8 +22,8 @@ public class BrassBookmarkTests
     private const string QuietIntent = "stone_precedent";
 
     private const string Copy = "moonlit_counterfeit+";   // create a copy of a card in hand; no second prompt
-    private const string TakeBack = "palimpsest_order";   // Archive one, return a non-Junk card from the discard
-    private const string AddJunk = "tallow_budget";       // add 1 Red Tape (Junk) to your hand
+    private const string TakeBack = "bu_box_file";        // Archive one, return a card from the discard
+    private const string AddJunk = "bu_carbon_copy";      // add 1 Duplicate Copy (Junk) to your hand
 
     [Fact]
     public void A_copy_made_in_your_hand_is_the_card_that_is_kept()

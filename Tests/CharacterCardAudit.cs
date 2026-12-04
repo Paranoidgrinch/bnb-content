@@ -224,6 +224,14 @@ public class CharacterCardAudit
                 + (f.Restless ? "r" : "") + (f.Soaked ? "s" : "")));
             s["puddles"] = $"{line.Puddles} (overflows {line.Overflows}, lost {line.BroomsLost})";
         }
+        if (now.State.GetDesk(now.HeroId) is { } desk)
+        {
+            string Form(CardInstanceId? id) => id is { } f && zones.ContainsCard(f) ? zones.GetCard(f).DefinitionId.value : "-";
+            s["desk"] = $"today {Form(desk.TodayId)} stamps {desk.Stamps}{(desk.PendingApproval ? " pending" : "")} · tomorrow "
+                + $"{Form(desk.TomorrowId)} · approved {desk.Approved} · stamped this turn {desk.StampedThisTurn}";
+            s["forms"] = $"pile {zones.FormPile.Count} filed {zones.FiledForms.Count}";
+            s["queue"] = string.Join(",", zones.Queue.Select(c => c.DefinitionId.value));
+        }
         return s;
     }
 
@@ -1170,6 +1178,160 @@ public class CharacterCardAudit
                 [(LtAuthority, 2)], Seal(), Tablet()),
             run => run.PlayCard("lt_new_stripes"));
         GeneralRelicsFor("lt-general-relics.txt", Lt, [.. BnbContent.Converter.Lieutenant.LieutenantCards.StarterDeck], 80, cook: false);
+    }
+
+    // ── the Bureaucrat (bureaucrat_master.md v2) ───────────────────────────────────────────────────────────
+
+    private const string Bu = BnbContent.Converter.Bureaucrat.BuCharacter.Id;
+
+    private static Run StartBu(StringBuilder report, string[] deck, string[] relics, (string, int)[] hero, params Member[] members)
+    {
+        var (play, session, _) = FightProbe.Start(Probe(9, hero, members), deck, 70, character: Bu, relics: relics);
+        var run = new Run(play, session, report);
+        run.Answer();
+        return run;
+    }
+
+    private static string BuBoxCard(FormBox box) => box.Kind switch
+    {
+        FormBoxKind.Played when box.Tag?.value == CardAuthoring.DeedTag => "bu_paper_cut",
+        FormBoxKind.Played => "bu_under_the_desk",
+        FormBoxKind.Exhausted => "bu_weeding",
+        FormBoxKind.OpponentStatus => "bu_privy_seal",
+        _ => "bu_postscript",
+    };
+
+    [Fact]
+    public void Bureaucrat_cards()
+    {
+        if (OutDir is null)
+            return;
+        var report = new StringBuilder();
+        foreach (var id in BnbContent.Converter.Bureaucrat.BuCards.All().Where(c => c.Form is null).Select(c => c.Id))
+        {
+            report.AppendLine($"== {id} · {Name(id)} — {Text(id)}");
+            PlayInSetup(report, "fresh, one quiet enemy, Chit (Working, Deed, Deed) on the desk",
+                () => StartBu(report, [id, "bu_paper_cut", "bu_under_the_desk", "bu_paper_cut", "bu_under_the_desk", "bu_form_chit"], [],
+                    [], Tablet(400)), _ => { }, id);
+            PlayInSetup(report, "Paperwork 5, Seal 2, Doubt 2, Ratified 1 on the biter; Memorandum (Any ×4); a Red Tape in hand",
+                () => StartBu(report, [id, "red_tape", "bu_paper_cut", "bu_under_the_desk", "bu_adjournment", "bu_form_memorandum"], [],
+                    [], Seal(300, ("paperwork", 5), ("seal", 2), ("doubt", 2), ("ratified", 1))),
+                run => run.PlayCard("bu_adjournment"), id);
+            PlayInSetup(report, "two enemies, turn 2 after a bite, Affidavit (Working, Archive, Deed)",
+                () => StartBu(report, [id, "bu_paper_spike", "bu_paper_cut", "bu_under_the_desk", "red_tape", "bu_form_affidavit"], [],
+                    [], Seal(300), Tablet(300)),
+                run => run.EndTurn(), id);
+            report.AppendLine();
+        }
+        Write("bu-cards.txt", report);
+    }
+
+    // Every form, base and improved, filled in box by box with the card each box asks for.
+    [Fact]
+    public void Bureaucrat_forms()
+    {
+        if (OutDir is null)
+            return;
+        var report = new StringBuilder();
+        foreach (var form in BnbContent.Converter.Bureaucrat.BuCards.All().Where(c => c.Form is not null))
+        {
+            var boxes = form.Form!.Boxes;
+            var cards = boxes.Select(BuBoxCard).ToList();
+            var deck = cards.Concat(Enumerable.Repeat("red_tape", 1)).Concat(Enumerable.Repeat("bu_under_the_desk", Math.Max(0, 4 - cards.Count)))
+                .Append(form.Id).ToArray();
+            var steps = new List<string>();
+            foreach (var card in cards)
+            {
+                if (card == "bu_weeding")
+                    steps.Add("pick:red_tape");
+                steps.Add($"play:{card}");
+            }
+            RunScenario(report, Bu, new Scenario($"{form.Id}: {form.RulesText}", deck, [], [Seal(300, ("paperwork", 4))], [.. steps]));
+        }
+        Write("bu-forms.txt", report);
+    }
+
+    [Fact]
+    public void Bureaucrat_relics()
+    {
+        if (OutDir is null)
+            return;
+        var report = new StringBuilder();
+        string[] D(params string[] cards) => [.. cards, .. Enumerable.Repeat("bu_under_the_desk", Math.Max(0, 5 - cards.Length))];
+        Scenario[] all =
+        [
+            new("Blotting Sand: an Approval gives 4 Block", D("bu_paper_cut", "bu_paper_cut", "bu_form_day_sheet"), ["bu_relic_blotting_sand"], [Tablet()], ["play:bu_paper_cut", "play:bu_paper_cut"]),
+            new("Inkstand: 3 Paperwork on every enemy at the start", D("bu_paper_cut", "bu_form_day_sheet"), ["bu_relic_inkstand"], [Tablet(), Seal()], ["end"]),
+            new("Letter Opener: Archiving a Junk draws 1", [.. D("bu_weeding", "red_tape", "bu_form_day_sheet"), "bu_paper_cut", "bu_paper_cut", "bu_paper_cut"], ["bu_relic_letter_opener"], [Tablet()], ["pick:red_tape", "play:bu_weeding"]),
+            new("Rubber Stamp: the first card stamps any box", D("bu_under_the_desk", "bu_paper_cut", "bu_form_day_sheet"), ["bu_relic_rubber_stamp"], [Tablet()], ["play:bu_under_the_desk", "play:bu_paper_cut"]),
+            new("Carbon Paper: the next form starts stamped", D("bu_paper_cut", "bu_paper_cut", "bu_form_day_sheet", "bu_form_day_sheet"), ["bu_relic_carbon_paper"], [Tablet()], ["play:bu_paper_cut", "play:bu_paper_cut", "end"]),
+            new("Signet Ring: a Ratify draws 1", ["bu_privy_seal", "bu_paper_cut", "bu_under_the_desk", "bu_under_the_desk", "bu_under_the_desk", "bu_paper_cut", "bu_form_charge_sheet"], ["bu_relic_signet_ring"], [Tablet()], ["play:bu_privy_seal"]),
+            new("Pending Tray: a Queued card resolving gives 3 Block", D("bu_adjournment", "bu_form_chit"), ["bu_relic_pending_tray"], [Tablet()], ["play:bu_adjournment", "end"]),
+            new("Ear Trumpet: 1 Doubt on an enemy that intends to attack", D("bu_paper_cut", "bu_form_day_sheet"), ["bu_relic_ear_trumpet"], [Tablet(), Seal()], ["end"]),
+            new("Seal Press: Ratified at 2 Seal", D("bu_sealing_wax", "bu_paper_cut", "bu_form_chit"), ["bu_relic_seal_press"], [Tablet()], ["play:bu_sealing_wax", "play:bu_paper_cut"]),
+            new("Double Entry: a 4-box form makes Paperwork hit twice", D("bu_postscript", "bu_paper_cut", "bu_under_the_desk", "bu_paper_cut", "bu_form_declaration"), ["bu_relic_double_entry"], [Tablet()], ["play:bu_paper_cut", "play:bu_postscript", "play:bu_paper_cut", "play:bu_under_the_desk"], Hero: []),
+            new("Night Porter: the oldest Queued card resolves at turn end (its Block takes the bite)", D("bu_adjournment", "bu_form_chit"), ["bu_relic_night_porter"], [Seal()], ["play:bu_adjournment", "end"]),
+            new("Dead Letter Box: an Archive deals 3 to every enemy", D("bu_weeding", "red_tape", "bu_form_day_sheet"), ["bu_relic_dead_letter_box"], [Tablet(), Seal()], ["pick:red_tape", "play:bu_weeding"]),
+            new("Clerk's Bonus: an Approval gives 1 Energy", D("bu_paper_cut", "bu_paper_cut", "bu_form_day_sheet", "bu_form_chit"), ["bu_relic_clerks_bonus"], [Tablet()], ["play:bu_under_the_desk", "play:bu_paper_cut", "play:bu_paper_cut"], Energy: 3),
+            new("Express Lane: one box fewer, and no Paperwork hit", D("bu_postscript", "bu_paper_cut", "bu_form_day_sheet"), ["bu_relic_express_lane"], [Tablet()], ["play:bu_postscript", "play:bu_paper_cut"]),
+            new("Burn Bag: an Archive draws 1; Red Tape at turn end", D("bu_weeding", "red_tape", "bu_form_day_sheet"), ["bu_relic_burn_bag"], [Tablet()], ["pick:red_tape", "play:bu_weeding", "end"]),
+            new("Ticket Roll: a Queued card resolves twice; 4 cards drawn", D("bu_deferred_payment", "bu_form_day_sheet"), ["bu_relic_ticket_roll"], [Tablet()], ["play:bu_deferred_payment", "end"]),
+            new("Witness Box: Doubt halves attacks; enemies lose Doubt at their turn end", D("bu_caveat", "bu_form_day_sheet"), ["bu_relic_witness_box"], [Seal()], ["play:bu_caveat", "end"]),
+            new("Lead Seal: 2 Ratified, no stamp", D("bu_privy_seal", "bu_form_charge_sheet"), ["bu_relic_lead_seal"], [Tablet()], ["play:bu_privy_seal"]),
+        ];
+        foreach (var sc in all)
+            RunScenario(report, Bu, sc);
+        Write("bu-relics.txt", report);
+    }
+
+    [Fact]
+    public void Bureaucrat_combinations()
+    {
+        if (OutDir is null)
+            return;
+        var report = new StringBuilder();
+        string[] D(params string[] cards) => [.. cards, .. Enumerable.Repeat("bu_under_the_desk", Math.Max(0, 5 - cards.Length))];
+        Scenario[] all =
+        [
+            new("Embossing: three Seals in one card Ratify on the third hit and stamp a box", D("bu_embossing", "bu_form_chit"), [], [Tablet()], ["play:bu_embossing"]),
+            new("Grand Ledger + Testimonial: Paperwork hits twice", D("bu_grand_ledger", "bu_ream", "bu_under_the_desk", "bu_under_the_desk", "bu_under_the_desk", "bu_form_testimonial"), [], [Tablet()], ["play:bu_grand_ledger", "play:bu_ream", "play:bu_under_the_desk", "play:bu_under_the_desk", "play:bu_under_the_desk"]),
+            new("Endless Suit: every Approval adds Paperwork", D("bu_endless_suit", "bu_paper_cut", "bu_paper_cut", "bu_form_day_sheet"), [], [Tablet(), Seal()], ["play:bu_endless_suit", "play:bu_paper_cut", "play:bu_paper_cut"]),
+            new("Blanket Approval stops the turn", D("bu_blanket_approval", "bu_paper_cut", "bu_form_memorandum"), [], [Tablet()], ["play:bu_blanket_approval", "play:bu_paper_cut", "end"]),
+            new("Paperweight + Reschedule twice: the first form comes back with its stamp", D("bu_paperweight", "bu_under_the_desk", "bu_reschedule", "bu_reschedule", "bu_form_testimonial", "bu_form_testimonial"), [], [Tablet()], ["play:bu_paperweight", "play:bu_under_the_desk", "play:bu_reschedule", "play:bu_reschedule"]),
+            new("Diary Entry: Queued, stamps twice next turn", D("bu_diary_entry", "bu_form_testimonial", "bu_form_testimonial"), [], [Tablet()], ["play:bu_diary_entry", "end"]),
+            new("Pigeonhole: Queue a Paper Cut for 0", D("bu_pigeonhole", "bu_paper_cut", "bu_form_day_sheet", "bu_form_day_sheet"), [], [Tablet()], ["play:bu_pigeonhole", "end"]),
+            new("Waiting Bench + Late Sitting: three cards Queued, one refunded", D("bu_late_sitting", "bu_waiting_bench", "bu_paper_cut", "bu_paper_cut", "bu_under_the_desk", "bu_form_day_sheet"), [], [Tablet()], ["play:bu_late_sitting", "play:bu_waiting_bench", "end"]),
+            new("Carry Forward: a card Queued at turn end", D("bu_carry_forward", "bu_paper_cut", "bu_form_day_sheet", "bu_form_day_sheet"), [], [Tablet()], ["play:bu_carry_forward", "end"]),
+            new("Clearance: every Queued card now", D("bu_adjournment", "bu_deferred_payment", "bu_clearance", "bu_form_memorandum"), [], [Tablet()], ["play:bu_adjournment", "play:bu_deferred_payment", "play:bu_clearance"]),
+            new("Out-Tray: a resolution hits a random enemy", D("bu_out_tray", "bu_agenda", "bu_form_day_sheet"), [], [Tablet(), Seal()], ["play:bu_out_tray", "play:bu_agenda", "end"]),
+            new("Records Room + Clean Desk: every card Archived gives Block", D("bu_records_room", "bu_clean_desk", "red_tape", "bu_paper_cut", "bu_form_affidavit"), [], [Tablet()], ["play:bu_records_room", "play:bu_clean_desk"]),
+            new("Muniment Room: the Archived card comes back", D("bu_muniment_room", "bu_weeding", "bu_paper_cut", "bu_form_day_sheet"), [], [Tablet()], ["play:bu_muniment_room", "pick:bu_paper_cut", "play:bu_weeding", "end"]),
+            new("Strongroom + Disposal Order: Junk Archived for Energy", D("bu_strongroom", "bu_disposal_order", "red_tape", "red_tape", "bu_form_licence"), [], [Tablet()], ["play:bu_strongroom", "play:bu_disposal_order"], Energy: 3),
+            new("Incinerator: Junk burned for damage", D("bu_incinerator", "red_tape", "red_tape", "bu_form_licence"), [], [Tablet(), Seal()], ["play:bu_incinerator"]),
+            new("Paper Mill: Duplicate Copies stamp Any boxes", D("bu_paper_mill", "bu_form_memorandum", "bu_form_memorandum"), [], [Tablet()], ["play:bu_paper_mill", "end"]),
+            new("Demurrer + Dissenting Opinion against a biter with Doubt", D("bu_demurrer", "bu_dissenting_opinion", "bu_hearsay", "bu_form_day_sheet"), [], [Seal()], ["play:bu_demurrer", "play:bu_dissenting_opinion", "play:bu_hearsay", "end"]),
+            new("Reasonable Doubt: Deep Doubt at 3", D("bu_reasonable_doubt", "bu_point_of_order", "bu_form_day_sheet"), [], [Seal()], ["play:bu_reasonable_doubt", "play:bu_point_of_order", "end"]),
+            new("The Doorkeeper: a 3-Doubt attack deals 0", D("bu_the_doorkeeper", "bu_point_of_order", "bu_form_day_sheet"), [], [Seal()], ["play:bu_the_doorkeeper", "play:bu_point_of_order", "end"]),
+            new("Fresh Wax: Deeds on a Ratified enemy add Seal", D("bu_fresh_wax", "bu_privy_seal", "bu_paper_cut", "bu_paper_cut", "bu_form_chit"), [], [Tablet()], ["play:bu_fresh_wax", "play:bu_privy_seal", "play:bu_paper_cut", "play:bu_paper_cut"]),
+            new("Royal Assent and Proclamation over two enemies", D("bu_endorsement", "bu_royal_assent", "bu_proclamation", "bu_form_mandate"), [], [Tablet(), Tablet()], ["play:bu_endorsement", "play:bu_royal_assent", "play:bu_proclamation"]),
+            new("Indenture: tomorrow's form comes up at once", ["bu_under_the_desk", "bu_weeding", "red_tape", "bu_privy_seal", "bu_paper_cut", "bu_form_indenture", "bu_form_day_sheet"], [], [Tablet()], ["play:bu_under_the_desk", "pick:red_tape", "play:bu_weeding", "play:bu_privy_seal", "play:bu_paper_cut"]),
+            new("Annual Return goes back into the form deck", D("bu_paper_cut", "bu_under_the_desk", "bu_paper_cut", "bu_under_the_desk", "bu_paper_cut", "bu_form_annual_return"), [], [Tablet()], ["play:bu_paper_cut", "play:bu_under_the_desk", "play:bu_paper_cut", "play:bu_under_the_desk", "play:bu_paper_cut"]),
+        ];
+        foreach (var sc in all)
+            RunScenario(report, Bu, sc);
+        Write("bu-combos.txt", report);
+    }
+
+    [Fact]
+    public void Bureaucrat_general()
+    {
+        if (OutDir is null)
+            return;
+        GeneralCardsFor("bu-general-cards.txt",
+            (report, id) => StartBu(report, [id, "bu_paper_cut", "bu_under_the_desk", "bu_permit_a38", "bu_paper_cut", "bu_form_memorandum"],
+                [], [], Seal(), Tablet()),
+            run => run.PlayCard("bu_permit_a38"));
+        GeneralRelicsFor("bu-general-relics.txt", Bu, [.. BnbContent.Converter.Bureaucrat.BuCards.StarterDeck], 70, cook: false);
     }
 
     // What every character can reach beyond its own pool: the general cards and the general relics, listed.

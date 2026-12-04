@@ -26,6 +26,7 @@
        `dotnet build Tests -p:WithShelved=true` checks that they still compile. -->
   <ItemGroup Condition="'$(WithShelved)' != 'true'">
     <Compile Remove="Archived/Apprentice/**" />
+    <Compile Remove="Archived/Bureaucrat/**" />
   </ItemGroup>
 
   <ItemGroup>

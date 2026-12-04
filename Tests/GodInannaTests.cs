@@ -23,7 +23,7 @@ public class GodInannaTests
         Inanna.Regalia.Count(r => FightProbe.StacksOf(Her(play), Inanna.RegaliumId(r.Key)) > 0);
 
     private const string Deed = "paper_cut";              // 1 Energy, 6 damage
-    private const string Rite = "ash_register";           // 1 Energy, no damage
+    private const string Rite = "bu_records_room";        // 1 Energy, no damage
 
     private static (RunPlayback Play, InteractiveRunSession Session) Start(string intent, int strength = 0, string card = Deed, int health = 2000)
     {

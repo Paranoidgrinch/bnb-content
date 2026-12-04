@@ -38,14 +38,14 @@ public class GeneralCardTests
     public void Tallow_reserve_only_trades_when_there_is_block_to_trade()
     {
         var (play, session, enemyId) = Fight(
-            "tallow_reserve", "tallow_reserve", "deskward", "paper_cut", "paper_cut");
+            "tallow_reserve", "tallow_reserve", "bu_under_the_desk+", "paper_cut", "paper_cut");
 
         // Nothing guarded yet: the trade does not happen and nothing is lost.
         Play(play, session, "tallow_reserve", enemyId);
         Assert.Equal(0, Block(Hero(play)));
         Assert.Equal(0, FightProbe.StacksOf(Hero(play), Keywords.WardWax));
 
-        Play(play, session, "deskward", enemyId); // 8 Block
+        Play(play, session, "bu_under_the_desk+", enemyId); // 8 Block
         Play(play, session, "tallow_reserve", enemyId);
         Assert.Equal(2, Block(Hero(play)));
         Assert.Equal(6, FightProbe.StacksOf(Hero(play), Keywords.WardWax));

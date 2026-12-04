@@ -233,7 +233,7 @@ public class GodNisabaTests
         // One sentence written on the first round still stands when she reads on the second.
         var (play, _, _) = FightProbe.Start(
             FightProbe.SoloCycle(Nisaba.EnemyId, "inscribe", "read_aloud"),
-            [.. Enumerable.Repeat("ash_register", 12)], health: 9000);
+            [.. Enumerable.Repeat("bu_records_room", 12)], health: 9000);
         play.CombatDriver!.EndTurn();
         var standing = Sentences(play).Count;
         Assert.Equal(1, standing);

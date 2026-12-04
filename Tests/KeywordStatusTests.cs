@@ -34,31 +34,30 @@ public class KeywordStatusTests
         Assert.Null(session.Error);
     }
 
-    // "At the end of the affected enemy's turn, it loses HP equal to its current Paperwork. Ignores Block,
-    // does not decay." Filed during the player's turn, it tolls when the ENEMY's turn ends — not at its start,
-    // which is where this port used to put it.
+    // Paperwork split by side (the Bureaucrat v2, bureaucrat_master.md §2.5): on an ENEMY it never tolls by itself
+    // (it hits when his form is Approved); on YOU it tolls at the end of your turn, ignores Block and never decays.
     [Fact]
-    public void Paperwork_tolls_at_the_end_of_its_bearers_turn_and_never_decays()
+    public void Paperwork_never_tolls_on_an_enemy_but_tolls_on_you_every_turn()
     {
-        var probe = FightProbe.Solo(Quiet, QuietIntent, energy: 9);
+        var probe = FightProbe.SoloAgainstHero(Quiet, QuietIntent, 9, (Keywords.Paperwork, 4));
         var (play, session, enemyId) = FightProbe.Start(probe, deck: Enumerable.Repeat("permit_a38", 12).ToList());
+        var hero = play.CombatDriver!.Current!.HeroId;
+        int HeroHp() => play.CombatDriver!.Current!.State.GetCombatant(hero).Health.Current;
 
         var full = Enemy(play, enemyId).Health.Current;
+        var heroFull = HeroHp();
         Play(play, session, "permit_a38", enemyId);
         Assert.Equal(5, FightProbe.StacksOf(Enemy(play, enemyId), Keywords.Paperwork));
-        Assert.Equal(full, Enemy(play, enemyId).Health.Current); // the filing is not the toll
 
         play.CombatDriver!.EndTurn();
         Assert.Null(session.Error);
-
-        // The Tablet's turn came and went: 5 HP through 10 Block, and the Paperwork is still 5 deep.
-        Assert.Equal(10, Block(Enemy(play, enemyId)));
-        Assert.Equal(full - 5, Enemy(play, enemyId).Health.Current);
+        Assert.Equal(full, Enemy(play, enemyId).Health.Current);
         Assert.Equal(5, FightProbe.StacksOf(Enemy(play, enemyId), Keywords.Paperwork));
+        Assert.Equal(heroFull - 4, HeroHp());
 
-        // …and again the next turn, unabated.
         play.CombatDriver.EndTurn();
-        Assert.Equal(full - 10, Enemy(play, enemyId).Health.Current);
+        Assert.Equal(full, Enemy(play, enemyId).Health.Current);
+        Assert.Equal(heroFull - 8, HeroHp());
         play.Dispose();
     }
 
@@ -66,16 +65,15 @@ public class KeywordStatusTests
     [Fact]
     public void Paperwork_is_hp_loss_that_doubt_cannot_touch()
     {
-        var probe = FightProbe.Solo(Quiet, QuietIntent, energy: 9, (Keywords.Doubt, 3));
-        var (play, session, enemyId) = FightProbe.Start(probe, deck: Enumerable.Repeat("permit_a38", 12).ToList());
-
-        var full = Enemy(play, enemyId).Health.Current;
-        Play(play, session, "permit_a38", enemyId);
-        play.CombatDriver!.EndTurn();
+        var probe = FightProbe.SoloAgainstHero(Quiet, QuietIntent, 9, (Keywords.Paperwork, 5), (Keywords.Doubt, 3));
+        var (play, session, _) = FightProbe.Start(probe, deck: Enumerable.Repeat("paper_cut", 12).ToList());
+        var hero = play.CombatDriver!.Current!.HeroId;
+        var full = play.CombatDriver.Current.State.GetCombatant(hero).Health.Current;
+        play.CombatDriver.EndTurn();
         Assert.Null(session.Error);
 
         // 5, not 3 — a Direct-restricted modifier never sees a tick.
-        Assert.Equal(full - 5, Enemy(play, enemyId).Health.Current);
+        Assert.Equal(full - 5, play.CombatDriver.Current!.State.GetCombatant(hero).Health.Current);
         play.Dispose();
     }
 
@@ -247,10 +245,10 @@ public class KeywordStatusTests
     public void A_mixed_action_that_includes_damage_is_a_damaging_action()
     {
         var probe = FightProbe.SoloAgainstHero(Quiet, QuietIntent, energy: 9, (Keywords.Citation, 2));
-        var (play, session, enemyId) = FightProbe.Start(probe, deck: ["cursed_addendum", "paper_cut"]);
+        var (play, session, enemyId) = FightProbe.Start(probe, deck: ["bu_small_print", "paper_cut"]);
 
         var full = Hero(play).Health.Current;
-        Play(play, session, "cursed_addendum", enemyId);
+        Play(play, session, "bu_small_print", enemyId);
 
         Assert.Equal(full, Hero(play).Health.Current);
         Assert.Equal(2, FightProbe.StacksOf(Hero(play), Keywords.Citation));

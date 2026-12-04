@@ -11,7 +11,7 @@ namespace BnbContent.Tests;
 //
 // The relic combat audit (Playtest/RelicCombatAudit.cs) fights twelve fights across Acts I-IV with and without each
 // relic and writes down who every one of the relic's effects reached. These assertions read that page.
-public class RelicAuditRegressionTests
+public partial class RelicAuditRegressionTests
 {
     private static readonly Lazy<Dictionary<string, string>> Pages = new(() =>
     {
@@ -41,14 +41,6 @@ public class RelicAuditRegressionTests
         var did = Did("contempt_ledger_nail");
         Assert.True(Times(did, "enemy status doubt") > 0, did);
         Assert.Equal(0, Times(did, "hero status doubt"));
-    }
-
-    [Fact]
-    public void The_concordance_medallion_copies_your_filing_to_the_other_enemies_and_never_to_you()
-    {
-        var did = Did("concordance_medallion");
-        Assert.True(Times(did, "enemy status paperwork") + Times(did, "enemy status doubt") > 0, did);
-        Assert.Equal(0, Times(did, "hero status"));
     }
 
     [Fact]

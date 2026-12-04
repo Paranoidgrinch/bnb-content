@@ -19,7 +19,7 @@ public class GodNansheTests
     private static int Debt(RunPlayback play) => FightProbe.StacksOf(Hero(play), Nanshe.DebtId);
 
     private const string Deed = "paper_cut";
-    private const string Rite = "ash_register";
+    private const string Rite = "bu_records_room";
     private const string Charm = "sanctioned_charm"; // 0: gain 1 Energy, draw 1 card, Exhaust
 
     private static (RunPlayback Play, InteractiveRunSession Session) Start(

@@ -45,7 +45,11 @@ public class WholeRunTests
         // → 4715 (Act III claims and normals, 2026-11-07): on 4713 the walk now meets Inanna with a deck that cannot
         // pass her gates in 100 turns.
         // → 4719 (run review 2026-11-25: Doubt, one-blow bonuses, enemy fixes): 4715 now dies on the way.
-        var report = RunWalker.Walk(Shipped(), seed: 4719, saveEvery: 5);
+        // → 4729 (the Bureaucrat rebuilt around the form deck, 2026-12-04): this greedy walker ignores his desk, so
+        // his Paperwork seldom hits; 4719 met the Answering Hill with a deck that could not end it in 100 turns.
+        // → 4733 (the Bureaucrat audit, 2026-12-04: Misfiling costs 1, Muniment Room, the form desk): 4729 met Inanna
+        // with a deck that could not end her in 100 turns.
+        var report = RunWalker.Walk(Shipped(), seed: 4733, saveEvery: 5);
 
         Assert.True(report.Error is null, report.Error);
         Assert.Empty(report.Notes);

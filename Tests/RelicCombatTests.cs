@@ -10,7 +10,7 @@ namespace BnbContent.Tests;
 // A relic that changes a FIGHT does it by handing the player a hidden status when the fight opens. These
 // tests prove the whole chain — a relic in the inventory really does put its rule into the combat, and the
 // rule really fires — because a relic that quietly does nothing breaks no test on its own.
-public class RelicCombatTests
+public partial class RelicCombatTests
 {
     private const string Quiet = "ordinance_tablet";
     private const string QuietIntent = "stone_precedent";
@@ -90,30 +90,14 @@ public class RelicCombatTests
     [Fact]
     public void Tarnished_bell_answers_the_first_filing_of_a_turn_only()
     {
-        var (play, session, enemyId) = WithRelic("tarnished_bell", Enumerable.Repeat("cursed_addendum", 12).ToArray());
+        var (play, session, enemyId) = WithRelic("tarnished_bell", Enumerable.Repeat("bu_small_print", 12).ToArray());
 
         var health = play.CombatDriver!.Current!.State.GetCombatant(enemyId).Health.Current;
-        Play(play, session, "cursed_addendum", enemyId);   // 6 damage + 2 Paperwork → the bell adds 4
-        Assert.Equal(health - 10, play.CombatDriver.Current!.State.GetCombatant(enemyId).Health.Current);
+        Play(play, session, "bu_small_print", enemyId);   // 5 damage + 2 Paperwork → the bell adds 4
+        Assert.Equal(health - 9, play.CombatDriver.Current!.State.GetCombatant(enemyId).Health.Current);
 
-        Play(play, session, "cursed_addendum", enemyId);   // the same turn: no bell
-        Assert.Equal(health - 16, play.CombatDriver.Current!.State.GetCombatant(enemyId).Health.Current);
-        play.Dispose();
-    }
-
-    // "The first time each turn you Archive a card, gain 5 Block and draw 1." The Archive keyword announces
-    // itself with a status on the player, so this also proves the relic hears the player's own filings — and
-    // that the once-a-turn latch holds when the second Archive follows in the same turn.
-    [Fact]
-    public void Archive_key_pays_for_the_first_archive_of_a_turn_only()
-    {
-        var (play, session, enemyId) = WithRelic("archive_key", Enumerable.Repeat("smudged_index", 12).ToArray());
-
-        ArchiveOne(play, session, enemyId);          // 6 Block from the card + 5 from the relic
-        Assert.Equal(11, Block(Hero(play)));
-
-        ArchiveOne(play, session, enemyId);          // the same turn: the card's 6 Block alone
-        Assert.Equal(17, Block(Hero(play)));
+        Play(play, session, "bu_small_print", enemyId);   // the same turn: no bell
+        Assert.Equal(health - 14, play.CombatDriver.Current!.State.GetCombatant(enemyId).Health.Current);
         play.Dispose();
     }
 

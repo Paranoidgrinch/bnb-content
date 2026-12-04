@@ -22,8 +22,8 @@ public class ActFourEventRelicTests
     private const string Deed = "paper_cut";                // Deed, 1 Energy, 6 damage
     private const string Marking = "etched_subsection";     // 7 damage and a Doubt: an action that MARKS you
     private const string Wax = "waxen_surety";              // Working, 1 Energy, "gain 5 Ward Wax"
-    private const string Index = "smudged_index";           // Working, 1 Energy, archives off the draw pile
-    private const string Docket = "night_docket";           // Working, 0 Energy, exhausts itself on play
+    private const string Index = "bu_retention_schedule";   // Working, 1 Energy, archives off the draw pile
+    private const string Docket = "bu_contempt";            // Working, 1 Energy, exhausts itself on play
     private const int WaxStacks = 7;
     private const string Surveyor = "reed_cord_surveyor";
     private const string Measure = "set_the_measure";      // 12 damage and a Burdened

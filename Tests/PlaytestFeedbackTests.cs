@@ -8,7 +8,7 @@ namespace BnbContent.Tests;
 
 // What the first alpha's players asked for (bnb-godot PLAYTEST_FEEDBACK_PLAN.md, phase P0), each pinned where
 // it lands: the compiled card, the shop's till, the waiting room as the exported document carries it.
-public class PlaytestFeedbackTests
+public partial class PlaytestFeedbackTests
 {
     private static readonly RunBlueprint Game = FightProbe.Game;
 
@@ -109,9 +109,15 @@ public class PlaytestFeedbackTests
             // The act curve holds on his own side; the general Commons are all Act-I cards (GENERAL_POOL_PLAN.md),
             // so the general side leans older by design.
             var generalIds = pools.GeneralCards.Select(c => c.Id).ToHashSet();
-            double Own(Func<CardAuthoring.BnbCard, bool> which) =>
-                Share(c => !generalIds.Contains(c.Id) && which(c)) / Share(c => !generalIds.Contains(c.Id));
-            Assert.Equal(ConversionPools.CurrentActShare[act] / 100.0, Own(c => c.Act == act), 2);
+            // Per rarity, where that rarity has cards of this act at all (the rebuilt Bureaucrat's Commons are all
+            // Act I cards, as the Witch's are; the class then has no current act to give a share to).
+            foreach (var rarity in new[] { "common", "uncommon", "rare" })
+            {
+                bool Mine(CardAuthoring.BnbCard c) => !generalIds.Contains(c.Id) && c.Rarity == rarity;
+                if (!pools.RewardCards.Any(c => Mine(c) && c.Act == act))
+                    continue;
+                Assert.Equal(ConversionPools.CurrentActShare[act] / 100.0, Share(c => Mine(c) && c.Act == act) / Share(Mine), 2);
+            }
             var actOne = Share(c => c.Act == 1);
             if (lastActOneShare is { } before)
                 Assert.True(actOne < before, $"Act I cards take {actOne:P1} in act {act}, not less than {before:P1}");
@@ -128,25 +134,6 @@ public class PlaytestFeedbackTests
                 Share(c => c.Rarity == "common" || c.Rarity is not ("uncommon" or "rare")), 2);
             _ = uncommon;
         }
-    }
-
-    // P5-1 — an upgrade improves what the card is about, not only its damage.
-    [Fact]
-    public void Upgrades_grow_the_thing_the_card_is_about()
-    {
-        var text = FinalCards.All().ToDictionary(c => c.Id, c => c.RulesText);
-        Assert.Equal("Deal 8 damage. Apply 3 Paperwork. If the target is Ratified, apply 2 more.", text["cursed_addendum+"]);
-        Assert.Equal("Deal 5 damage twice. Each hit applies 1 Seal.", text["waxing_authority+"]);
-        Assert.Equal("Gain 7 Block. If the target intends to Attack, apply 3 Doubt and gain 3 more Block.", text["petty_objection+"]);
-        // The "+" of Skeleton Staff used to be the base card word for word.
-        var staff = FinalCards.All().Single(c => c.Id == "skeleton_staff");
-        var staffPlus = FinalCards.All().Single(c => c.Id == "skeleton_staff+");
-        Assert.True(staffPlus.Cost < staff.Cost);
-        // No card's "+" is its base card again.
-        foreach (var card in FinalCards.All().Where(c => !c.Id.EndsWith('+')))
-            if (FinalCards.All().FirstOrDefault(c => c.Id == card.Id + "+") is { } plus)
-                Assert.False(plus.RulesText == card.RulesText && plus.Cost == card.Cost,
-                    $"{card.Id}+ is {card.Id} again");
     }
 
     // The tutorial: six city rooms in a fixed order on the real content, through the exported document, walked

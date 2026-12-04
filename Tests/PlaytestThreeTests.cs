@@ -203,7 +203,9 @@ public class PlaytestThreeTests
         // (A shelved character's texts stay in the file for his return: Archived.)
         var his = Converter.Apprentice.ApprenticeCards.All().Select(c => c.Id)
             .Concat(Converter.Apprentice.ApprenticeWand.Actions).ToHashSet(StringComparer.Ordinal);
-        foreach (var (id, text) in data.CardTexts.Where(t => !(Archived.Apprentice && his.Contains(t.Key))))
+        var old = Converter.Cards.FinalCards.ShelvedBureaucrat().SelectMany(c => new[] { c.Id, c.Id + "+" }).ToHashSet(StringComparer.Ordinal);
+        foreach (var (id, text) in data.CardTexts.Where(t => !(Archived.Apprentice && his.Contains(t.Key))
+                     && !(Archived.Bureaucrat && old.Contains(t.Key))))
         {
             Assert.True(cards.ContainsKey(id), $"{id} is not a card");
             Assert.Equal(text, cards[id].DescriptionKey);

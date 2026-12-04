@@ -35,7 +35,7 @@ public class ActFourBossesTests
 
     private const string Deed = "paper_cut";              // 1 Energy, Deed, 6 damage
     private const string Working = "cower_behind_a_desk"; // 1 Energy, Working, 5 Block
-    private const string Rite = "ash_register";           // 1 Energy, Rite
+    private const string Rite = "bu_records_room";        // 1 Energy, Rite
 
     private static string[] Many(string card, int count = 10) => [.. Enumerable.Repeat(card, count)];
 

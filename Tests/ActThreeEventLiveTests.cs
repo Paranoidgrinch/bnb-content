@@ -399,11 +399,13 @@ public class ActThreeEventLiveTests
     }
 
     [Fact]
+    // Liable since the Bureaucrat's rebuild (2026-12-04): Paperwork on an enemy only hits on his Approvals, so it
+    // would have done nothing for anybody else.
     public void Your_own_complaint_buries_the_next_road_in_paperwork()
     {
         using var story = OnTheRoad("the_ombudsmans_warning", "complain", Bigger);
 
-        Assert.Equal(1, EnemyStacks(story, "paperwork"));
+        Assert.Equal(1, EnemyStacks(story, "liable"));
         Assert.Equal(1, EnemyStacks(story, "doubt"));
         Assert.Equal(1, EnemyStacks(story, ActThree.ClaimId));
 

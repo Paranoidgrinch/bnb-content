@@ -9,7 +9,7 @@ namespace BnbContent.Tests;
 
 // What the Lieutenant run of 2026-11-23 (fights 14–26, replayed answer for answer) showed doing something other than
 // its text says — the second half of the review. One test per finding, each held to the TEXT.
-public class RunReviewTwoFixTestsB
+public partial class RunReviewTwoFixTestsB
 {
     private const string Cut = "lt_watch_cut";   // 1 Energy, 6 damage, no Block of its own
 
@@ -82,13 +82,6 @@ public class RunReviewTwoFixTestsB
     {
         Assert.Equal(4 + 4 + 3, Dealt("poppet_pin", [Cut, Cut], 3));
         Assert.Equal(4 + 3, Dealt("poppet_pin", [Cut], 3));
-    }
-
-    // "Deal 18 damage. If the target has no Paperwork… deal 5 additional damage."
-    [Fact]
-    public void Blank_warrants_additional_damage_is_part_of_the_one_blow()
-    {
-        Assert.Equal(18 + 5 + 3, Dealt("blank_warrant", [], 3));
     }
 
     // ── a card a fight lays in your hand is gone when an effect throws it ────────────────────────────────

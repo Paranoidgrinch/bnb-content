@@ -197,7 +197,7 @@ public class EndToEndSmokeTests
             Assert.Equal(3, session.PendingEntities!.Displays.Count);
             session.PickEntities([0]);
             Assert.Null(session.Error);
-            Assert.Equal(11, session.Run.Deck.Count); // 10 starters + the reward pick
+            Assert.Equal(15, session.Run.Deck.Count); // 10 starters, the Bureaucrat's 4 forms, the reward pick
         }
     }
 

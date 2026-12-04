@@ -40,7 +40,7 @@ public class ActFourNormalsTests
     private const string Deed = "paper_cut";              // 1 Energy, Deed, 6 damage
     private const string Working = "cower_behind_a_desk"; // 1 Energy, Working, 5 Block
     private const string Permit = "permit_a38";           // 2 Energy, Working, 5 Paperwork on the target
-    private const string MultiHit = "threefold_injunction"; // 1 Energy, Deed, 3 damage 3 times
+    private const string MultiHit = "paper_cut+";          // 1 Energy, Deed, 5 damage twice
 
     private static (RunPlayback Play, InteractiveRunSession Session, CombatantId Id) Solo(
         string enemy, string intent, IReadOnlyList<string> deck, int hp = 200, int energy = 9) =>
@@ -299,8 +299,8 @@ public class ActFourNormalsTests
     {
         var (play, session, mummy) = Solo("unfinished_mummy", "hook_drag", [.. Enumerable.Repeat(MultiHit, 5)], hp: 200);
         Play(play, session, MultiHit, mummy);
-        Assert.Equal(ActFour.LinenLayers - 3, Stacks(Body(play, mummy), ActFour.LinenLayerId));
-        Assert.Equal(3, Stacks(Body(play, mummy), ActFour.UnwindingId));
+        Assert.Equal(ActFour.LinenLayers - 2, Stacks(Body(play, mummy), ActFour.LinenLayerId));
+        Assert.Equal(2, Stacks(Body(play, mummy), ActFour.UnwindingId));
         Assert.Equal(200, Body(play, mummy).Health.Current);
         play.Dispose();
     }

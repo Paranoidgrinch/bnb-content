@@ -12,7 +12,7 @@ public class ActOneReworkTests
 {
     private const string Cut = "paper_cut";              // 1 Energy Deed, 6 damage
     private const string Desk = "cower_behind_a_desk";   // 1 Energy Working, 5 Block
-    private const string Judgment = "summary_judgment";  // 2 Energy Deed
+    private const string Judgment = "bu_final_demand";   // 2 Energy Deed
 
     private static InteractiveCombat Fight(RunPlayback play) => play.CombatDriver!.Current!;
     private static CombatantState Hero(RunPlayback play) => Fight(play).State.GetCombatant(Fight(play).HeroId);

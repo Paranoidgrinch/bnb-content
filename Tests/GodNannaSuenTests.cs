@@ -20,7 +20,7 @@ public class GodNannaSuenTests
         who.DefensivePools.TryGetValue(StandardCombatIds.BlockDefensivePool, out var pool) ? pool.Current : 0;
 
     private const string Deed = "paper_cut";
-    private const string Rite = "ash_register";
+    private const string Rite = "bu_records_room";
 
     private static (RunPlayback Play, InteractiveRunSession Session) Ring(string card = Rite)
     {

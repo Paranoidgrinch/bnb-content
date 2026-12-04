@@ -273,21 +273,20 @@ public class EnemySignatureCombatTests
     [Fact]
     public void The_record_corrects_against_the_card_type_that_hurt_it()
     {
-        // Verdict: a 20-damage Deed, so the 10-damage study threshold is crossed and the type is
-        // unambiguous. It was a 12-damage ported Working until the leftovers left; the Record reads the canon
-        // taxonomy either way, which is why only the numbers and the type here moved.
+        // Final Demand: a 12-damage Deed (the shelved Verdict dealt 20), so the 10-damage study threshold is crossed
+        // and the type is unambiguous; the Record reads the canon taxonomy, which is why only the numbers moved.
         var probe = FightProbe.Solo("self_correcting_record", "correct_against_you", energy: 9);
         var (play, session, recordId) = FightProbe.Start(probe,
             Enumerable.Repeat(Judgment, 10).ToList());
 
         Disposal(play, session, recordId);
-        Assert.Equal(53 - 20, Enemy(play, recordId).Health.Current); // studied, but this one lands in full
+        Assert.Equal(53 - 12, Enemy(play, recordId).Health.Current); // studied, but this one lands in full
         Assert.Equal(1, FightProbe.StacksOf(Enemy(play, recordId), "correction_deed"));
 
         Disposal(play, session, recordId);
-        Assert.Equal(53 - 20 - 16, Enemy(play, recordId).Health.Current); // corrected: 4 less
+        Assert.Equal(53 - 12 - 8, Enemy(play, recordId).Health.Current); // corrected: 4 less
         Assert.Equal(0, FightProbe.StacksOf(Enemy(play, recordId), "correction_deed")); // and spent
-        // (Verdict deals 20 since playtest feedback 2: a third one would end the fight.)
+        // (A third one would end the fight.)
     }
 
     private static void Disposal(RunPlayback play, InteractiveRunSession session, CombatantId enemyId)
@@ -326,12 +325,12 @@ public class EnemySignatureCombatTests
         Assert.Null(session.Error);
     }
 
-    // The three cards these fights are conducted with, all canon: a 1-Energy Working that files 3 Paperwork,
-    // a Working that is printed at 0, and a 2-Energy Deed that lands 16 — enough to cross the Record's
+    // The three cards these fights are conducted with, all canon: a Working that files 3 Paperwork, a Working
+    // that does nothing to the enemy (Misfiling draws), and a 2-Energy Deed that lands 16 — enough to cross the Record's
     // 10-damage study threshold. They replaced ported v2 cards when the leftovers left on 2026-09-10.
-    private const string Filing = "broom_dispatch+";    // files 3 Paperwork and nothing else (Form of Ill Intent now files 6)
-    private const string FreeForm = "secure_misfiling";
-    private const string Judgment = "summary_judgment";
+    private const string Filing = "bu_postscript+";     // files 3 Paperwork and nothing else, for 0
+    private const string FreeForm = "bu_misfiling";
+    private const string Judgment = "bu_final_demand";
 
     private static void File(RunPlayback play, InteractiveRunSession session, CombatantId enemyId)
     {

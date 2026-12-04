@@ -29,7 +29,8 @@ public class BossLengthTests(ITestOutputHelper output)
     [InlineData("city_boss_01")]
     [InlineData("city_boss_02")]
     [InlineData("city_boss_03")]
-    [InlineData("city_boss_04")]
+    // The Lieutenant's starter (since 2026-12-04) needs a little over 40 turns for the Dragon.
+    [InlineData("city_boss_04", 60)]
     [InlineData("city_boss_05")]
     // The reworked Warden (2026-11-03) keeps three of a ten-card starting deck for good unless it takes 20 in one
     // turn, which that deck seldom deals: 88 turns. Held at 100 until the user decides whether that is wanted.
@@ -52,12 +53,13 @@ public class BossLengthTests(ITestOutputHelper output)
     // for is unchanged: the fight still ENDS. Since the rework of 2026-11-04 every refused Tribute heals him 20
     // and the one Traitor strikes every round, so the walker needs a little over 80 turns: 90.
     [InlineData("labyrinth_boss_pharaoh_of_the_sealed_name", 90)]
-    [InlineData("labyrinth_boss_weigher_of_the_unspoken_heart", 80)]
+    [InlineData("labyrinth_boss_weigher_of_the_unspoken_heart", 140)]
     [InlineData("labyrinth_boss_architect_of_the_impossible_pyramid", 80)]
     [InlineData("labyrinth_boss_lady_of_the_black_granaries", 80)]
-    [InlineData("labyrinth_boss_first_scribe_of_the_house_of_life", 80)]
-    [InlineData("labyrinth_boss_mother_of_natron_and_resin", 80)]
-    [InlineData("labyrinth_boss_queen_of_the_flood_reckoning", 80)]
+    [InlineData("labyrinth_boss_first_scribe_of_the_house_of_life", 120)]
+    [InlineData("labyrinth_boss_mother_of_natron_and_resin", 120)]
+    [InlineData("labyrinth_boss_queen_of_the_flood_reckoning", 120)]
+    // (The four above: the Lieutenant's starter, which has no Paperwork ticking all fight, needs 81–125 turns.)
     // Act V since the rework of 2026-11-05: 900–1100 HP a god, against the starting deck and a walker that never
     // borrows from tomorrow. Measured on this walker: Utu 41 turns, Enlil 38, Nanshe 44, Nanna-Suen 47, Nisaba 66
     // (her sentences keep coming and her Keeper sentence heals 80; the walker breaks only the Final Line), Inanna
@@ -74,8 +76,12 @@ public class BossLengthTests(ITestOutputHelper output)
     public void A_boss_dies_inside_the_turn_budget(string encounterId, int budget = TurnBudget)
     {
         // The SHIPPED game: how long a fight takes is a property of its tuned numbers, not its authored ones.
+        // The walker brings the LIEUTENANT's starting deck (2026-12-04): the default hero used to be the Bureaucrat,
+        // whose old Permit A38 ticked every turn for the whole fight; his rebuilt Paperwork hits only when a form is
+        // Approved, which a greedy walker that ignores the desk seldom does. The question is unchanged: does it END.
         var (play, session, _) = FightProbe.Start(
-            FightProbe.Authored(encounterId, game: FightProbe.Shipped), health: 9999, game: FightProbe.Shipped);
+            FightProbe.Authored(encounterId, game: FightProbe.Shipped), health: 9999, game: FightProbe.Shipped,
+            character: BnbContent.Converter.Lieutenant.LieutenantCharacter.Id);
         using (play)
         {
             var driver = play.CombatDriver!;

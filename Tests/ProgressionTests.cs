@@ -84,4 +84,26 @@ public class ProgressionTests
         Assert.Contains(Progression.All, d => d.Character == ZlCharacter.Id);
         Assert.Contains(Progression.All, d => d.Character == "lieutenant");
     }
+    // The rebuilt Bureaucrat on the same pattern: 30 cards and his 4 Common forms to start, every form and card once.
+    private static readonly Progression.Definition Bu = Progression.Bureaucrat;
+
+    [Fact]
+    public void The_bureaucrats_start_and_boosters_hold_every_card_form_and_relic_of_his_exactly_once()
+    {
+        var pool = BnbContent.Converter.Bureaucrat.BuCards.RewardPool(5).Select(c => c.Id).Order().ToList();
+        var listed = Bu.StartCards.Concat(Bu.Boosters.SelectMany(b => b.Cards)).ToList();
+        Assert.Equal(listed.Count, listed.Distinct().Count());
+        Assert.Equal(pool, listed.Order().ToList());
+        Assert.Equal(34, Bu.StartCards.Count);
+
+        var relics = BnbContent.Converter.Bureaucrat.BuRelics.All().Select(r => r.Id).Order().ToList();
+        var listedRelics = Bu.StartRelics.Concat(Bu.Boosters.SelectMany(b => b.Relics)).ToList();
+        Assert.Equal(listedRelics.Count, listedRelics.Distinct().Count());
+        Assert.Equal(relics, listedRelics.Order().ToList());
+        Assert.Equal(9, Bu.StartRelics.Count);
+        Assert.Equal(Enumerable.Range(2, 12), Bu.Boosters.Select(b => b.Level));
+        var actOne = BnbContent.Converter.Bureaucrat.BuCards.RewardPool(1).Select(c => c.Id).ToHashSet();
+        Assert.All(Bu.StartCards, id => Assert.Contains(id, actOne));
+        Assert.Contains(Progression.All, d => d.Character == "bureaucrat");
+    }
 }

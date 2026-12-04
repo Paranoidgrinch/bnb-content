@@ -8,15 +8,16 @@ namespace BnbContent.Tests;
 // regression fails here.
 public class BookwormStatusTests
 {
-    // 5 Paperwork + 2 Bookworm → 3 Paperwork + 0 Bookworm, and the tick that follows deals 3, not 5.
+    // 5 Paperwork + 2 Bookworm → 3 Paperwork + 0 Bookworm. Paperwork on an enemy no longer tolls by itself (the
+    // Bureaucrat v2: it hits when his form is Approved), so the beetle keeps its 40 HP.
     [Fact]
-    public void Bookworm_erases_paperwork_before_it_ticks()
+    public void Bookworm_erases_paperwork_at_the_end_of_its_turn()
     {
         var beetle = AfterItsFirstTurn(paperwork: 5, bookworm: 2);
 
         Assert.Equal(3, FightProbe.StacksOf(beetle, "paperwork"));
         Assert.Equal(0, FightProbe.StacksOf(beetle, "bookworm"));
-        Assert.Equal(37, beetle.Health.Current); // 40 − 3 ticked, not − 5
+        Assert.Equal(40, beetle.Health.Current);
     }
 
     // More Bookworm than Paperwork: only as much is spent as there was Paperwork, the rest remains.

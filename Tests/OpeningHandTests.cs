@@ -21,7 +21,7 @@ public class OpeningHandTests
 {
     private const string Quiet = "ordinance_tablet";       // an Act-III enemy that does nothing much
     private const string QuietIntent = "stone_precedent";
-    private const string DrawsACard = "secure_misfiling";  // Working, 0: add a Misfiled Paper, draw 1
+    private const string DrawsACard = "bu_misfiling";      // Working, 1: draw 2, add a Misfiled Paper to the discard pile
 
     private static CounterId BellTurn => new("brass_bell_turn");
 

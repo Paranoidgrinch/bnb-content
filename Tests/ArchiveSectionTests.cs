@@ -24,8 +24,10 @@ public partial class ArchiveSectionTests
     [Fact]
     public void Owned_cards_are_shelved_by_whose_they_are_and_forced_ones_by_who_forces_them()
     {
-        Assert.Equal(ArchiveSections.Bureaucrat, CardShelf("paper_cut"));          // a starter
-        Assert.Equal(ArchiveSections.Bureaucrat, CardShelf("inkblot_verdict+"));   // an upgrade sits with its card
+        Assert.Equal(ArchiveSections.Bureaucrat, CardShelf("bu_paper_cut"));       // a starter
+        Assert.Equal(ArchiveSections.Bureaucrat, CardShelf("bu_itemised_bill+"));  // an upgrade sits with its card
+        Assert.Equal(ArchiveSections.Bureaucrat, CardShelf("bu_form_affidavit"));  // a form
+        Assert.Equal(ArchiveSections.Shelved, CardShelf("paper_cut"));             // the shelved one's old starter
         Assert.Equal(ArchiveSections.GeneralPool, CardShelf("dawn_summons"));
         Assert.Equal(ArchiveSections.Junk, CardShelf("red_tape"));
         Assert.Equal(ArchiveSections.Junk, CardShelf("missing_signature"));        // only an event leaves it
@@ -41,7 +43,7 @@ public partial class ArchiveSectionTests
         var shelves = Game.Presentation.Relics.Values.Select(r => r.Extra[ArchiveSections.SectionKey]).ToHashSet();
         Assert.Superset(new HashSet<string> { "Bureaucrat", "Normal", "Shop", "Event", "Elite", "Mimic", "Boss" }, shelves);
         Assert.Equal("Normal", Game.Presentation.Relics["levy_stamp"].Extra[ArchiveSections.SectionKey]);
-        Assert.Equal("Bureaucrat", Game.Presentation.Relics["formkeepers_signet"].Extra[ArchiveSections.SectionKey]);
+        Assert.Equal("Bureaucrat", Game.Presentation.Relics["bu_relic_blotting_sand"].Extra[ArchiveSections.SectionKey]);
     }
 
     // Her cards and relics on a shelf of their own, and her words in the Compendium.
