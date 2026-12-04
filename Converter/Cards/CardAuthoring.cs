@@ -73,7 +73,12 @@ public static class CardAuthoring
         bool Queued = false,
         // What the card does when it is inscribed into a wand (the Sorcerer's Apprentice) instead of played. Null:
         // it cannot be inscribed.
-        WandImprint? Wand = null)
+        WandImprint? Wand = null,
+        // A FORM (the Bureaucrat v2): filled in at his desk, never played; Program is its reward. Null for a card.
+        FormSheet? Form = null,
+        // A Queue card's program ends in the QueueResolved pulse. The Bureaucrat v2 counts every resolution off the
+        // card leaving the Queue (his desk rule), so his own cards leave it out.
+        bool QueuePulse = true)
     {
         // A Rite exhausts (playtest 2026-09-26): its effect stays for the whole fight, so a second copy played
         // from the same deck — or the same copy drawn again — stacked the rule, which is not what a persistent
@@ -107,8 +112,9 @@ public static class CardAuthoring
             // appended here means exactly "a queued card has just resolved", which is what the Rites and
             // relics that wait for that are listening to.
             Program = CombatProgramModel.Build<CardPlayContext>(
-                Queued ? Seq(Program, Apply(Keywords.QueueResolved, 1, You)) : Program),
+                Queued && QueuePulse ? Seq(Program, Apply(Keywords.QueueResolved, 1, You)) : Program),
             Wand = Wand,
+            Form = Form,
         };
     }
 
@@ -117,10 +123,11 @@ public static class CardAuthoring
     public static BnbCard Upgraded(
         this BnbCard card, string text, CombatNodeModel? program = null, int? cost = null,
         IReadOnlyList<string>? tags = null, CardZone? destination = null, bool? retainInHand = null,
-        bool? queued = null, WandImprint? wand = null) =>
+        bool? queued = null, WandImprint? wand = null, FormSheet? form = null) =>
         card with
         {
             Wand = wand ?? card.Wand,
+            Form = form ?? card.Form,
             Id = card.Id + "+",
             Name = card.Name + "+",
             Text = text,

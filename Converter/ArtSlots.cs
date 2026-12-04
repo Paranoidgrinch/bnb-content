@@ -259,12 +259,15 @@ public static partial class ArtSlots
             ("Sorcerer's Apprentice", [.. Apprentice.ApprenticeCards.All()]),
             ("Sorcerer's Apprentice — the brooms", [.. Zauberlehrling.ZlCards.All()]),
             ("Lieutenant", [.. Lieutenant.LieutenantCards.All()]),
+            ("Bureaucrat — the desk", [.. Bureaucrat.BuCards.All()]),
         };
 
         // A shelved character's cards need no pictures (Archived); the rebuilt one's only while he holds the place.
         foreach (var (heading, cards) in groups.Where(g =>
             !(Archived.Apprentice && g.Heading == "Sorcerer's Apprentice")
-            && !(!Archived.Apprentice && g.Heading == "Sorcerer's Apprentice — the brooms")))
+            && !(!Archived.Apprentice && g.Heading == "Sorcerer's Apprentice — the brooms")
+            && !(Archived.Bureaucrat && g.Heading.StartsWith("Bureaucrat — Act", StringComparison.Ordinal))
+            && !(!Archived.Bureaucrat && g.Heading == "Bureaucrat — the desk")))
         {
             var members = cards.Where(c => slots.Contains(c.Id)).ToList();
             if (members.Count == 0)

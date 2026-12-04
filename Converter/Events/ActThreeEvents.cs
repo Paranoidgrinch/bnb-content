@@ -331,7 +331,7 @@ public static class ActThreeEvents
             + "the largest of them has standing to be annoyed about it.",
             [
                 Openings.ForFights(Openings.EventFights, 
-                    EveryEnemyGains("paperwork"), EveryEnemyGains("doubt"), BiggestEnemyGainsAClaim()),
+                    EveryEnemyGains(Cards.Keywords.Liable), EveryEnemyGains("doubt"), BiggestEnemyGainsAClaim()),
                 Install(ActThreeEventPrograms.VictoryPurse60),
             ]),
         Branch("keep", "Keep the leaf.",

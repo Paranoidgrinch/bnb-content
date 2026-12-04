@@ -24,4 +24,14 @@ public static class Archived
     // What the rebuilt Apprentice (Zauberlehrling/, zauberlehrling_master.md) adds to a list. He has the shelved one's
     // id and takes his place, so exactly one of the two is ever in the game: the new one while the old one is shelved.
     public static IEnumerable<T> WithZauberlehrling<T>(Func<IEnumerable<T>> his) => Apprentice ? his() : [];
+
+    // The Bureaucrat went on the shelf on 2026-12-04 (user: "redesign him", the form deck, bureaucrat_master.md v2). His
+    // old reward cards (Cards/Bureaucrat*.cs, ActIVCards.Bureaucrat) and his 18 old relics leave the game; the old starters
+    // and the Junk stay, because events and enemies still name them. The rebuilt one (Bureaucrat/) holds his id. To bring
+    // the old one back, set Bureaucrat to false and put his tests back into Tests/BnbContent.Tests.csproj.
+    public static bool Bureaucrat => true;
+
+    public static IEnumerable<T> WithBureaucrat<T>(Func<IEnumerable<T>> his) => Bureaucrat ? [] : his();
+
+    public static IEnumerable<T> WithNewBureaucrat<T>(Func<IEnumerable<T>> his) => Bureaucrat ? his() : [];
 }

@@ -49,12 +49,12 @@ public static class Compendium
             "Under the Desk is a Working: it gives you Block and never touches the enemy.",
             Concept: true),
         new("queue", "Queue",
-            "A Queue card does not happen when you play it — it is filed, and resolves later, in the order it was filed.",
-            "Deferred Hex says \"Queue: Deal 13 damage.\" You play it now for 1 Energy; the 13 damage lands when the queue reaches it.",
+            "A Queue card is paid now and played at the start of your next turn, after the forms move up and before you draw, oldest first. It stamps a box then, not when you Queue it.",
+            "Deferred Payment says \"Queue: deal 13 damage.\" You pay 1 Energy now; the 13 damage lands at the start of your next turn.",
             Concept: true),
         new("archive", "Archive",
-            "To Archive a card is to take it out of your hand and put it away for the fight, on purpose. Some cards and relics reward you for it.",
-            "Certified Kindling: Archive a card from your hand and gain 6 Block. Archive a Junk card and you gain 5 more.",
+            "An effect sends a card to your Exhaust pile, on purpose. Playing a card that Exhausts is not Archiving it. Some cards and relics reward you for it.",
+            "Paper Spike Archives a Red Tape from your hand: you gain 7 Block, and an Archive box is stamped.",
             Concept: true),
         new("junk", "Junk",
             "Useless paperwork that clogs your deck. Some enemies and events add it; Archiving it is often the best use.",
@@ -69,8 +69,8 @@ public static class Compendium
             "Form of Ill Intent applies 6 Paperwork; Form of Ill Intent+ applies 9.",
             Concept: true),
         new("form", "Form",
-            "A card marked \"Form.\" is an official paper. It plays like any other card, but some relics reward Forms.",
-            "Permit A38 is a Form: with Formkeeper's Signet, the first Form you play each turn also gives 2 Block.",
+            "The Bureaucrat's forms are cards in a second deck. Each turn today's form lies on his desk and asks for boxes in order; stamping the last one Approves it. A form is Approved once per fight.",
+            "Chit asks for a Working, a Deed and a Deed: play them in that order and you gain 1 Energy.",
             Concept: true),
         new("relic_words", "Words on old relics",
             "Some relics speak in older words. A real card is any card that is not Junk. An affliction is a negative status on you, a blessing a positive one. An enemy's guard is its Block.",
@@ -79,8 +79,8 @@ public static class Compendium
 
         // ── the common statuses ─────────────────────────────────────────────────────────────────────────────
         new("paperwork", "Paperwork",
-            "Damage over time that goes straight past Block and never wears off on its own.",
-            "An enemy with 5 Paperwork loses 5 HP at the end of each of its turns — every turn, until the fight ends.", false),
+            "Never wears off. On you it costs HP at the end of each of your turns. On an enemy it does nothing until the Bureaucrat's form is Approved: then the enemy loses HP equal to it, past Block, and keeps it.",
+            "An enemy with 5 Paperwork loses 5 HP every time one of his forms is Approved — three forms, 15 HP.", false),
         new("doubt", "Doubt",
             "Makes attacks weaker: each attack with Doubt deals a quarter less damage and uses up one Doubt.",
             "An enemy with 2 Doubt attacks for 12: it deals 9, and has 1 Doubt left for its next attack."),
@@ -100,11 +100,11 @@ public static class Compendium
             "You have 1 Energy and 2 Held Energy: a 2-cost card is playable, and 1 Held Energy is left.",
             Concept: true),
         new("seal", "Seal",
-            "Collects towards Ratified: at 3 Seal, 3 are used up and the enemy becomes Ratified.",
-            "An enemy has 2 Seal and you apply 2 more: it is Ratified, and 1 Seal is left over for next time."),
+            "Collects towards Ratified: at 3 Seal, 3 are used up, the enemy gains 1 Ratified and the Bureaucrat's next box is stamped.",
+            "An enemy has 2 Seal and you apply 2 more: it gains Ratified, a box is stamped, and 1 Seal is left over."),
         new("ratified", "Ratified",
-            "Until the end of your turn, every hit of a Deed aimed at a Ratified enemy deals double damage.",
-            "Ratify an enemy, then play three Paper Cuts at it: each deals 12 instead of 6."),
+            "Stacks and stays. Your Deeds deal double damage to a Ratified enemy. The first turn one of your Deeds hits it, it loses 1 Ratified at the end of that turn. A Seal box is stamped while any enemy has Ratified.",
+            "A Ratified enemy takes 12 from each Paper Cut. Hit it this turn and it loses its Ratified when the turn ends."),
         new("citation", "Citation",
             "Punishes an enemy for doing anything that is not an attack: it loses HP equal to its Citation, then one Citation.",
             "An enemy with 3 Citation blocks instead of attacking: it loses 3 HP and drops to 2 Citation."),
@@ -294,6 +294,27 @@ public static class Compendium
             "A Doused enemy takes 20 from the Overflow."),
     ];
 
+    // The rebuilt Bureaucrat's (bureaucrat_master.md §2), while the old pool is shelved (Archived.Bureaucrat).
+    public static readonly IReadOnlyList<Entry> BureaucratEntries =
+    [
+        new("desk", "The desk",
+            "The Bureaucrat's forms wait in their own deck. On his first turn two come to the desk, today's and tomorrow's; every turn after, tomorrow's becomes today's and a new one is drawn. An unfinished form goes back into the form deck at the end of his turn.",
+            "Today: Voucher. Tomorrow: Day Sheet. Next turn Day Sheet is today's form, and a new one shows as tomorrow's.",
+            Concept: true),
+        new("box", "Boxes",
+            "Today's form asks for boxes in order: a Deed, a Working, an Archive (an effect sends a card to the Exhaust pile), a Seal (any enemy has Ratified) or Any card. Only the next box can be stamped.",
+            "Voucher asks Deed, Working, Working. A Working played first stamps nothing; a Deed stamps the first box.",
+            Concept: true),
+        new("approved", "Approved",
+            "When the last box is stamped, after the card that stamped it has finished: every enemy loses HP equal to its Paperwork, then the form gives its reward and is filed for the rest of the fight.",
+            "Day Sheet's second Deed lands: 4 Paperwork on an enemy costs it 4 HP, then you gain 6 Block.",
+            Concept: true),
+        new("stamp", "Stamp",
+            "\"Stamp:\" on a card happens only if that card stamped a box.",
+            "Permit A38 stamps a Working box: it applies 4 Paperwork and 2 more.",
+            Concept: true),
+    ];
+
     public static readonly IReadOnlyList<Entry> LieutenantEntries =
     [
         new("authority", "Authority",
@@ -319,7 +340,7 @@ public static class Compendium
 
     public static IReadOnlyDictionary<string, string> Extra() =>
         Entries.Concat(Archived.WithApprentice(() => ApprenticeEntries)).Concat(Archived.WithZauberlehrling(() => ZauberlehrlingEntries))
-            .Concat(LieutenantEntries).SelectMany(e => new[]
+            .Concat(LieutenantEntries).Concat(Archived.WithNewBureaucrat(() => BureaucratEntries)).SelectMany(e => new[]
             {
                 KeyValuePair.Create($"compendium:{e.Id}", e.Name),
                 KeyValuePair.Create($"compendium.plain:{e.Id}", e.Plain),

@@ -124,7 +124,44 @@ public static class Progression
         Pay,
         LevelCosts);
 
-    public static IReadOnlyList<Definition> All => [Lieutenant, .. Archived.WithZauberlehrling(() => new[] { Apprentice }), Witch];
+    // The Bureaucrat v2 (bureaucrat_master.md §7), the same shape: 30 of his 80 cards to start (12 Common, 12 Uncommon,
+    // the 6 Act I Rares), his 4 Common forms besides the 4 he starts with, and 9 of his 18 relics; the boosters deepen
+    // one axis at a time — Paperwork, Doubt, Seal, Queue, Archive — twice, then cross them. The other forms and relics
+    // ride in the boosters of their axis.
+    private static string[] Bu(string ids) => [.. ids.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(id => "bu_" + id)];
+    private static string[] BuRelic(string ids) => [.. ids.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(id => "bu_relic_" + id)];
+
+    public static Definition Bureaucrat { get; } = new(
+        ConversionPools.BureaucratId,
+        Bu("""
+            small_print foolscap postscript objection hearsay caveat sealing_wax wax_jack adjournment reschedule paper_spike weeding
+            itemised_bill supplement rebuttal point_of_order second_signature embossing case_load diary_entry pigeonhole pulp box_file
+            records_room
+            spot_check the_doorkeeper privy_seal paperweight register_of_the_dead incinerator
+            form_affidavit form_declaration form_licence form_memorandum
+            """),
+        BuRelic("blotting_sand inkstand letter_opener rubber_stamp signet_ring pending_tray clerks_bonus express_lane burn_bag"),
+        [
+            new(2, "Paperwork I", Bu("ream dossier arrears red_ink"), []),
+            new(3, "Doubt I", Bu("leading_question cross_examination demurrer disclaimer form_testimonial"), BuRelic("witness_box")),
+            new(4, "Seal I", Bu("initials attestation endorsement notarise form_charge_sheet"), BuRelic("lead_seal")),
+            new(5, "Queue I", Bu("deferred_payment agenda out_tray night_session form_deposition"), BuRelic("ticket_roll")),
+            new(6, "Archive I", Bu("waste_paper_basket misfiling disposal_order retention_schedule"), []),
+            new(7, "Paperwork II", Bu("cross_reference carbon_copy endless_suit final_demand form_letters_patent"), BuRelic("double_entry")),
+            new(8, "Doubt II", Bu("plea reasonable_doubt burden_of_proof contempt"), BuRelic("ear_trumpet")),
+            new(9, "Seal II", Bu("sealing_clerk wax_wafer impress royal_assent fresh_wax form_circular form_mandate"),
+                BuRelic("seal_press")),
+            new(10, "Queue II", Bu("waiting_list late_sitting overdue_dispatch waiting_bench"), BuRelic("night_porter")),
+            new(11, "Archive II", Bu("dead_letter_office strongroom muniment_room paper_mill"), BuRelic("dead_letter_box")),
+            new(12, "Crossings", Bu("dissenting_opinion seal_of_office carry_forward clean_desk blanket_approval form_indenture"),
+                BuRelic("carbon_paper")),
+            new(13, "The final folder", Bu("grand_ledger grand_inquest proclamation clearance form_annual_return"), []),
+        ],
+        Pay,
+        LevelCosts);
+
+    public static IReadOnlyList<Definition> All =>
+        [Lieutenant, .. Archived.WithZauberlehrling(() => new[] { Apprentice }), Witch, .. Archived.WithNewBureaucrat(() => new[] { Bureaucrat })];
 
     public static IEnumerable<KeyValuePair<string, string>> Extra() =>
         All.Select(d => new KeyValuePair<string, string>(ExtraPrefix + d.Character, JsonSerializer.Serialize(d)));

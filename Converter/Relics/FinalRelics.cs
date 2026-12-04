@@ -15,8 +15,8 @@ public static class FinalRelics
 {
     public static IReadOnlyList<BnbRelic> All() =>
     [
-        .. NormalRelics.All(),
-        .. ShopRelics.All(),
+        .. NormalRelics.All().Where(Kept),
+        .. ShopRelics.All().Where(Kept),
         .. EventRelics.All(),
         .. BossRelics.All(),
         .. EliteRelics.All(),
@@ -24,9 +24,13 @@ public static class FinalRelics
         .. Archived.WithApprentice(() => Apprentice.ApprenticeRelics.All()),
         .. Archived.WithZauberlehrling(() => Zauberlehrling.ZlRelics.All()),
         .. Lieutenant.LieutenantRelics.All(),
+        .. Archived.WithNewBureaucrat(() => Bureaucrat.BuRelics.All()),
         EncounterTrial.Infirmary,
         .. ModifierRelics.All(NormalRelics.All()),
     ];
+
+    // The old Bureaucrat's own relics leave every pool while he is shelved (Archived.Bureaucrat).
+    private static bool Kept(BnbRelic relic) => !(Archived.Bureaucrat && relic.Eligibility == Eligibility.Bureaucrat);
 
     public static IReadOnlyList<RelicData> Compile() => All().Select(r => r.Compile()).ToList();
 
@@ -34,7 +38,8 @@ public static class FinalRelics
     public static IReadOnlyList<StatusData> Statuses() =>
         [.. RelicRules.All(), .. ShopRelicRules.All(), .. EventRelicRules.All(), .. ActTwoEventRelicRules.All(),
          .. BossRelicRules.All(), .. ActThreeEventRelicRules.All(), .. ActFourEventRelicRules.All(),
-         .. EliteRelicRules.All(), .. ModifierRelics.Statuses()];
+         .. EliteRelicRules.All(), .. ModifierRelics.Statuses(),
+         .. Archived.WithNewBureaucrat(() => Bureaucrat.BuRelics.All().Select(r => r.CombatRule!))];
 
     // What a given pool offers a given character. Character-specific relics are only eligible while that
     // character is played; everything else is open to everyone.

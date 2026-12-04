@@ -179,6 +179,27 @@ public static class Tutorial
             "Sweepings pile up on an enemy and never go away. When its HP is at or below its Sweepings, it is swept out."),
     ];
 
+    // THE BUREAUCRAT'S LESSON (v2, bureaucrat_master.md §8): told only while the hero keeps a desk, each the first time the
+    // fight shows it.
+    public static readonly IReadOnlyList<(string Moment, string Title, string Text)> BureaucratSteps =
+    [
+        ("bu.desk", "The desk",
+            "Your forms come to the desk beside you: today's and tomorrow's. Today's form asks for boxes in order: a " +
+            "Deed, a Working, an Archive, a Seal or Any card. Hover a form to read it."),
+        ("bu.stamp", "Stamping",
+            "Play the card the next box asks for and the box is stamped. Other cards still work, but stamp nothing. " +
+            "Cards that fit the next box glow."),
+        ("bu.approved", "Approved",
+            "When the last box is stamped the form is Approved: every enemy loses HP equal to its Paperwork, then you " +
+            "get the form's reward. Each form is Approved once per fight."),
+        ("bu.queue", "The Queue",
+            "A Queue card is paid now and plays at the start of your next turn, before you draw; it stamps that " +
+            "day's form then. The row on the desk shows what waits."),
+        ("bu.ratified", "Seal and Ratified",
+            "At 3 Seal an enemy gains Ratified, and today's next box is stamped. Your Deeds deal double damage to a " +
+            "Ratified enemy; hitting it costs one Ratified at the end of the turn."),
+    ];
+
     public static readonly IReadOnlyList<(string Moment, string Title, string Text)> LieutenantSteps =
     [
         ("lt.authority", "Authority",
@@ -200,7 +221,8 @@ public static class Tutorial
 
     public static IReadOnlyDictionary<string, string> Extra() =>
         Steps.Concat(WitchSteps).Concat(Archived.WithApprentice(() => ApprenticeSteps))
-            .Concat(Archived.WithZauberlehrling(() => ZauberlehrlingSteps)).Concat(LieutenantSteps).SelectMany((step, index) => new[]
+            .Concat(Archived.WithZauberlehrling(() => ZauberlehrlingSteps)).Concat(LieutenantSteps)
+            .Concat(Archived.WithNewBureaucrat(() => BureaucratSteps)).SelectMany((step, index) => new[]
         {
             KeyValuePair.Create($"tutorial:{step.Moment}", step.Title),
             KeyValuePair.Create($"tutorial.text:{step.Moment}", step.Text),

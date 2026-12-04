@@ -25,6 +25,9 @@ public static class ArchiveSections
     public const string Lieutenant = "Lieutenant";
     public const string Actions = "Actions"; // a character's own moves — not cards anybody holds
     public const string Fight = "Fight cards";
+    // The shelved Bureaucrat's old starters (Archived.Bureaucrat): still in the document as plain cards the tests and
+    // the bench tools deal, never offered and owned by nobody, so the archive does not show them.
+    public const string Shelved = "Shelved";
 
     private const string EventPrefix = "event: ";
     private const string RelicPrefix = "relic: ";
@@ -42,9 +45,14 @@ public static class ArchiveSections
         var witch = Witch.WitchCards.All().Select(c => c.Id.TrimEnd('+')).ToHashSet(StringComparer.Ordinal);
         var apprentice = global::BnbContent.Converter.Apprentice.ApprenticeCards.All().Select(c => c.Id.TrimEnd('+')).ToHashSet(StringComparer.Ordinal);
         var lieutenant = global::BnbContent.Converter.Lieutenant.LieutenantCards.All().Select(c => c.Id.TrimEnd('+')).ToHashSet(StringComparer.Ordinal);
+        var shelvedStarters = Archived.Bureaucrat
+            ? Cards.BureaucratStarter.All().Where(c => c.Rarity == "starter").Select(c => c.Id.TrimEnd('+')).ToHashSet(StringComparer.Ordinal)
+            : [];
         string CardSection(string id)
         {
             var key = id.TrimEnd('+');
+            if (shelvedStarters.Contains(key))
+                return Shelved;
             if (witch.Contains(key))
                 return HedgeWitch;
             if (apprentice.Contains(key))

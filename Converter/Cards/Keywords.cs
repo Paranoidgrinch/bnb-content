@@ -122,12 +122,19 @@ public static class Keywords
     // the design's timing back AND keeps it out of the attack pipeline: the hit is DamageOverTime, which no
     // Direct-restricted modifier touches, and it ignores Block outright rather than relying on Block having
     // just been cleared.
+    //
+    // The Bureaucrat v2 (bureaucrat_master.md §2.5, user 2026-12-04) split it by side. On YOU — enemies, curses and
+    // events put it there — it ticks at the end of your turn exactly as before. On an ENEMY it never ticks: it hits
+    // whenever the Bureaucrat's form is Approved (his desk rule, Bureaucrat.BuKeywords), and does not go down.
     private static StatusData PaperworkStatus() => Status(
         Paperwork, "Paperwork", StatusPolarity.Debuff,
-        "At the end of its turn, this character loses HP equal to its Paperwork. Ignores Block. Does not decay.",
+        "Never decays. On you: at the end of your turn, lose HP equal to it. On an enemy: it loses that much HP "
+        + "whenever a form is Approved. Ignores Block.",
         triggers:
         [
             Trigger(TurnEnded(new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(
+              Wears<TurnEndedTriggeredEffectContext>(CombatantTargetSelectors.Source, ApplicantMarker),
+              new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(
                 // A stay spends itself on the tick it holds off, so the reprieve is exactly one turn long.
                 Wears<TurnEndedTriggeredEffectContext>(CombatantTargetSelectors.Source, StayOfExecution),
                 new RemoveStatusNode<TurnEndedTriggeredEffectContext>(
@@ -153,7 +160,7 @@ public static class Keywords
                         new ApplyStatusNode<TurnEndedTriggeredEffectContext>(
                             CombatantTargetSelectors.Source, new StatusDefinitionId(Paperwork),
                             new ConstantExpression<TurnEndedTriggeredEffectContext>(RedInkPaperwork))),
-                ])))),
+                ]))))),
         ]);
 
     // "The next X enemy Attack actions each deal 25% less damage. After one full Attack action resolves,
@@ -266,6 +273,7 @@ public static class Keywords
                                 [
                                     SetOn<DamageDealtTriggeredEffectContext>(DoubtLate, 0),
                                     Spend<DamageDealtTriggeredEffectContext>(Doubt, 1),
+                                    DoubtSpentRites<DamageDealtTriggeredEffectContext>(),
                                 ]),
                                 @else: SetOn<DamageDealtTriggeredEffectContext>(DoubtOwed, 1))),
                     ]))),
@@ -278,6 +286,7 @@ public static class Keywords
                     [
                         SetOn<ActionResolvedTriggeredEffectContext>(DoubtOwed, 0),
                         Spend<ActionResolvedTriggeredEffectContext>(Doubt, 1),
+                        DoubtSpentRites<ActionResolvedTriggeredEffectContext>(),
                     ]),
                     @else: new ConditionalEffectNode<ActionResolvedTriggeredEffectContext>(
                         new ActionDealtDamageExpression<ActionResolvedTriggeredEffectContext>(),
@@ -287,33 +296,70 @@ public static class Keywords
                 nameof(TriggerEvent.ActionResolved)),
         ]);
 
+    // An attack has just used up a Doubt (the bearer, Source, is the enemy that attacked). The Bureaucrat's Doubt rites
+    // answer it (bureaucrat_master.md §5.2): Demurrer's Block, Dissenting Opinion's Seal (his desk turns it into
+    // Ratified) and Block, each once for each of its stacks on him.
+    private static IEffectNode<TContext> DoubtSpentRites<TContext>() where TContext : class
+    {
+        var keeper = Bureaucrat.BuKeywords.Keeper;
+        ICombatExpression<TContext, int> On(string rite) => Bureaucrat.BuKeywords.KeeperStacks<TContext>(rite);
+        IEffectNode<TContext> KeeperBlock(ICombatExpression<TContext, int> amount) =>
+            new GainBlockNode<TContext>(keeper, amount);
+        ICombatExpression<TContext, int> Times(ICombatExpression<TContext, int> a, int n) =>
+            new MultiplyExpression<TContext>(a, new ConstantExpression<TContext>(n));
+        return new CausalSequenceEffectNode<TContext>(
+        [
+            Held<TContext>(Bureaucrat.BuRites.Demurrer, KeeperBlock(Times(On(Bureaucrat.BuRites.Demurrer), 3))),
+            Held<TContext>(Bureaucrat.BuRites.Demurrer + "+", KeeperBlock(Times(On(Bureaucrat.BuRites.Demurrer + "+"), 5))),
+            Held<TContext>(Bureaucrat.BuRites.DissentingOpinion,
+                new ApplyStatusNode<TContext>(CombatantTargetSelectors.Source, new StatusDefinitionId(Seal),
+                    On(Bureaucrat.BuRites.DissentingOpinion))),
+            Held<TContext>(Bureaucrat.BuRites.DissentingOpinion + "+", new CausalSequenceEffectNode<TContext>(
+            [
+                new ApplyStatusNode<TContext>(CombatantTargetSelectors.Source, new StatusDefinitionId(Seal),
+                    On(Bureaucrat.BuRites.DissentingOpinion + "+")),
+                KeeperBlock(Times(On(Bureaucrat.BuRites.DissentingOpinion + "+"), 2)),
+            ])),
+        ]);
+    }
+
     // Guest Right: "once per turn, when an enemy with at least 3 Doubt would deal unblocked damage, remove
     // 3 Doubt and reduce that remaining damage to 0."
     //
     // Nothing can stop a hit that is already landing, so the hit is taken and immediately given back — the
     // player ends the exchange exactly where the card says they should. Recorded in ADAPTATIONS.
-    private static IEffectNode<TContext> GuestRight<TContext>() where TContext : class
+    // The Bureaucrat v2's The Doorkeeper is the same rule (3 Doubt, or 2 with the upgrade).
+    private static IEffectNode<TContext> GuestRight<TContext>() where TContext : class =>
+        new ConditionalEffectNode<TContext>(
+            Present<TContext>(Bureaucrat.BuRites.Doorkeeper + "+"),
+            GuestRight<TContext>(threshold: 2, loss: 2),
+            @else: new ConditionalEffectNode<TContext>(
+                new OrExpression<TContext>(
+                    Present<TContext>(Bureaucrat.BuRites.Doorkeeper),
+                    new OrExpression<TContext>(
+                        Present<TContext>(BureaucratHistory.GuestRight),
+                        Present<TContext>(BureaucratHistory.GuestRight + "+"))),
+                GuestRight<TContext>(threshold: 3, loss: 3)));
+
+    private static IEffectNode<TContext> GuestRight<TContext>(int threshold, int loss)
+        where TContext : class
     {
         var attacker = CombatantTargetSelectors.Source;
         var guest = CombatantTargetSelectors.EventTarget;
 
         return new ConditionalEffectNode<TContext>(
-            new AndExpression<TContext>(
-                new OrExpression<TContext>(
-                    Present<TContext>(BureaucratHistory.GuestRight),
-                    Present<TContext>(BureaucratHistory.GuestRight + "+")),
                 new AndExpression<TContext>(
                     new ComparisonExpression<TContext>(
                         new CombatantStatusStacksExpression<TContext>(attacker, new StatusDefinitionId(Doubt)),
-                        ComparisonOperator.GreaterOrEqual, new ConstantExpression<TContext>(3)),
+                        ComparisonOperator.GreaterOrEqual, new ConstantExpression<TContext>(threshold)),
                     new ComparisonExpression<TContext>(
                         new CombatantCounterExpression<TContext>(guest, BureaucratHistory.GuestRightUsed),
-                        ComparisonOperator.Equal, new ConstantExpression<TContext>(0)))),
+                        ComparisonOperator.Equal, new ConstantExpression<TContext>(0))),
             new CausalSequenceEffectNode<TContext>(
             [
                 new HealNode<TContext>(guest, new EventAmountExpression<TContext>()),
                 new ModifyStatusStacksNode<TContext>(attacker, new StatusDefinitionId(Doubt),
-                    new ConstantExpression<TContext>(-3)),
+                    new ConstantExpression<TContext>(-loss)),
                 new SetCombatantCounterNode<TContext>(guest, BureaucratHistory.GuestRightUsed,
                     new ConstantExpression<TContext>(1), relative: false),
             ]));
@@ -387,7 +433,7 @@ public static class Keywords
     // be invisible on the application that created the status.
     private static StatusData SealStatus() => Status(
         Seal, "Seal", StatusPolarity.Debuff,
-        "At 3 Seal, 3 are spent and this character is Ratified. Excess Seal remains.");
+        "At 3 Seal, 3 are spent and it gains 1 Ratified, which stamps today's next box. Excess Seal remains.");
 
     // "Until the end of the current player turn, each Deed targeting that enemy deals double damage."
     //
@@ -400,9 +446,20 @@ public static class Keywords
     // The trigger is therefore scoped to the whole fight and gated on the ending combatant being the applicant.
     public const int RatifyPercent = 200;
 
+    // v2 (bureaucrat_master.md §2.8): Ratified STACKS and STAYS. While it has any, the Bureaucrat's Deeds deal double
+    // damage to it; the first turn one of his Deeds hits it, it loses 1 at the end of that turn. A Ratified enemy
+    // nobody hits keeps it — and keeps stamping his Seal boxes. The hit is noted on the bearer (a counter holding the
+    // round); the player's turn end, which no bearer-scoped trigger on an enemy could see, takes the stack.
+    public static CounterId RatifiedHitRound => new("ratified_hit_round");
+
+    // The round, one up, so an unset counter (0) never matches.
+    private static ICombatExpression<T, int> RoundStamp<T>() where T : class =>
+        new AddExpression<T>(new RoundNumberExpression<T>(), new ConstantExpression<T>(1));
+
     private static StatusData RatifiedStatus() => Status(
         Ratified, "Ratified", StatusPolarity.Debuff,
-        "Until the end of your turn, each hit of a Deed aimed at this character deals double damage.",
+        "Your Deeds deal double damage to it. The first turn one of your Deeds hits it, it loses 1 Ratified at the "
+        + "end of that turn.",
         passives:
         [
             new PassiveModifierData(PassiveModifierPipeline.DamageReceived,
@@ -411,6 +468,18 @@ public static class Keywords
         ],
         triggers:
         [
+            // A Deed hit it: note the round.
+            new StatusTriggerData(
+                nameof(TriggerEvent.DamageTaken),
+                Serialize(new EffectProgram<DamageReceivedTriggeredEffectContext>(
+                    new ConditionalEffectNode<DamageReceivedTriggeredEffectContext>(
+                        new TriggerEventSourceCardHasTagExpression<DamageReceivedTriggeredEffectContext>(
+                            new TagId(CardAuthoring.DeedTag)),
+                        // In a damage-taken trigger the bearer is the event's target (Source is whoever swung).
+                        new SetCombatantCounterNode<DamageReceivedTriggeredEffectContext>(
+                            CombatantTargetSelectors.EventTarget, RatifiedHitRound,
+                            RoundStamp<DamageReceivedTriggeredEffectContext>(), relative: false))))),
+            // The player's turn ends: every Ratified enemy hit this round loses one.
             new StatusTriggerData(
                 nameof(TriggerEvent.TurnEnded),
                 Serialize(new EffectProgram<TurnEndedTriggeredEffectContext>(
@@ -419,8 +488,21 @@ public static class Keywords
                         new ForEachTargetEffectNode<TurnEndedTriggeredEffectContext>(
                             CombatantTargetSelectors.WithStatus(
                                 CombatantTargetSelectors.AllCombatants, new StatusDefinitionId(Ratified)),
-                            new RemoveStatusNode<TurnEndedTriggeredEffectContext>(
-                                CombatantTargetSelectors.IterationTarget, new StatusDefinitionId(Ratified)))))),
+                            new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(
+                                new ComparisonExpression<TurnEndedTriggeredEffectContext>(
+                                    new CombatantCounterExpression<TurnEndedTriggeredEffectContext>(
+                                        CombatantTargetSelectors.IterationTarget, RatifiedHitRound),
+                                    ComparisonOperator.Equal,
+                                    RoundStamp<TurnEndedTriggeredEffectContext>()),
+                                new CausalSequenceEffectNode<TurnEndedTriggeredEffectContext>(
+                                [
+                                    new SetCombatantCounterNode<TurnEndedTriggeredEffectContext>(
+                                        CombatantTargetSelectors.IterationTarget, RatifiedHitRound,
+                                        new ConstantExpression<TurnEndedTriggeredEffectContext>(0), relative: false),
+                                    new ModifyStatusStacksNode<TurnEndedTriggeredEffectContext>(
+                                        CombatantTargetSelectors.IterationTarget, new StatusDefinitionId(Ratified),
+                                        new ConstantExpression<TurnEndedTriggeredEffectContext>(-1)),
+                                ])))))),
                 StatusTriggerScope.Anywhere),
         ]);
 

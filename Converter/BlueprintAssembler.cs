@@ -47,17 +47,20 @@ public static class BlueprintAssembler
         foreach (var (id, script) in EncounterTrial.Events(data, pools))
             events[id] = script;
 
-        var start = new RunStart
-        {
-            HeroName = data.Bureaucrat.Name,
-            MaxHealth = data.Bureaucrat.MaxHp,
-            StartingHealth = data.Bureaucrat.MaxHp,
-            Resources = new Dictionary<string, int> { [StandardRunIds.Gold.Value] = 0 },
-            Deck = data.Bureaucrat.StartingDeck.Select(id => new CardDefinitionId(id)).ToList(),
-        };
+        // The Bureaucrat's start: the rebuilt one's (his starter, his four forms and his desk) while the old pool is shelved.
+        var start = Archived.Bureaucrat
+            ? Bureaucrat.BuCharacter.Start
+            : new RunStart
+            {
+                HeroName = data.Bureaucrat.Name,
+                MaxHealth = data.Bureaucrat.MaxHp,
+                StartingHealth = data.Bureaucrat.MaxHp,
+                Resources = new Dictionary<string, int> { [StandardRunIds.Gold.Value] = 0 },
+                Deck = data.Bureaucrat.StartingDeck.Select(id => new CardDefinitionId(id)).ToList(),
+            };
 
         var blueprint = new RunBlueprint(
-            data.Bureaucrat.StartingDeck.Select(id => new CardDefinitionId(id)).ToList(),
+            start.Deck.ToList(),
             events,
             data.Encounters.Select(e => EncounterMapper.Map(e, enemiesById, data.Bureaucrat.StartingEnergy)).ToList(),
             // The authored pool and nothing else. The ported v2 cards used to ride along here because the
@@ -182,6 +185,8 @@ public static class BlueprintAssembler
             Wand = Archived.Apprentice ? null : Apprentice.ApprenticeWand.Rules,
             // The rebuilt Apprentice's line of brooms (Zauberlehrling/ZlKeywords): who carries one and its numbers.
             Brooms = Archived.Apprentice ? Zauberlehrling.ZlKeywords.Rules : null,
+            // The rebuilt Bureaucrat's desk (Bureaucrat/BuKeywords): who keeps one, and how his rites and relics bend it.
+            Forms = Archived.Bureaucrat ? Bureaucrat.BuKeywords.Rules : null,
             // ONLY THE AUTHORED POOLS SHIP. Until 2026-09-10 every ported v2 relic whose id did not meet a
             // final one shipped alongside them — 47 of them — because the ported events granted some by
             // name. Nothing does any more: every faucet in the game (elite, boss, mimic, treasure, shop, the
@@ -317,7 +322,7 @@ public static class BlueprintAssembler
 
     // What only the Bureaucrat may be offered: the Bureaucrat's own reward cards (every act, upgrades included) and the
     // relics written for him.
-    private static IReadOnlyList<string> BureaucratExclusive() =>
+    private static IReadOnlyList<string> BureaucratExclusive() => Archived.Bureaucrat ? Bureaucrat.BuCharacter.Exclusive :
     [
         .. Cards.FinalCards.CharacterPool(5).SelectMany(c => new[] { c.Id, c.Id + "+" }),
         .. Relics.FinalRelics.All().Where(r => r.Eligibility == Relics.RelicAuthoring.Eligibility.Bureaucrat)

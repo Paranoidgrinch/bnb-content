@@ -280,6 +280,11 @@ public static class CardRating
                 case "node.randomTargets":
                     into.Flags.Add(kind["node.".Length..]);
                     return;
+                // The Bureaucrat's desk (stamp the next box, Approve today's form, swap or move the forms up):
+                // worth what today's form gives, which this card does not hold.
+                case "node.form":
+                    into.Flags.Add("desk");
+                    return;
                 // Scratch state and nothing: the plumbing of other nodes.
                 case "node.setCombatantCounter":
                 case "node.noOp":

@@ -17,14 +17,25 @@ public static class FinalCards
     // The general pool was rebuilt on 2026-11-08 (GENERAL_POOL_PLAN.md): the old one leaned on Lien, Citation,
     // Blood Ink and Censure, which only the Bureaucrat ever set. Its classes (GeneralActI–III and
     // ActIVCards.General) are kept as a record, but nothing of theirs is in the game any more.
+    //
+    // The Bureaucrat was rebuilt on 2026-12-04 (bureaucrat_master.md v2, Bureaucrat/): while the old pool is shelved
+    // (Archived.Bureaucrat) his new cards and forms stand where the old reward cards stood. The old starters and the
+    // Junk stay either way, for the events and enemies that name them.
     public static IReadOnlyList<BnbCard> All() =>
     [
         .. BureaucratStarter.All(),
+        .. Archived.WithBureaucrat(() => ShelvedBureaucrat()),
+        .. Archived.WithNewBureaucrat(() => Bureaucrat.BuCards.All()),
+        .. General(),
+    ];
+
+    // The old Bureaucrat's reward cards: on the shelf while Archived.Bureaucrat (their texts stay in card_texts.json).
+    public static IReadOnlyList<BnbCard> ShelvedBureaucrat() =>
+    [
         .. BureaucratActI.All(),
         .. BureaucratActII.All(),
         .. BureaucratActIII.All(),
         .. ActIVCards.Bureaucrat(),
-        .. General(),
     ];
 
     // The general pool, axis by axis.
@@ -46,6 +57,8 @@ public static class FinalCards
     public static IReadOnlyList<StatusData> Statuses() =>
     [
         .. Keywords.All(), .. BureaucratRites.All(), .. BureaucratArchive.All(),
+        .. Archived.WithNewBureaucrat(() => Bureaucrat.BuKeywords.All()),
+        .. Archived.WithNewBureaucrat(() => Bureaucrat.BuRites.All()),
         .. BureaucratHistory.All(), .. ActIVRites.All(), .. GeneralWax.All(),
         .. GeneralRites.All(), .. GeneralForgery.All(), .. GeneralPrevention.All(), .. GeneralPoolRules.All(),
     ];
@@ -65,9 +78,9 @@ public static class FinalCards
     // lives in.
     public static IReadOnlyList<BnbCard> GeneralPool(int act) => Offerable(General(), act);
 
-    public static IReadOnlyList<BnbCard> CharacterPool(int act) => Offerable(
-        [.. BureaucratActI.All(), .. BureaucratActII.All(), .. BureaucratActIII.All(),
-         .. ActIVCards.Bureaucrat()], act);
+    public static IReadOnlyList<BnbCard> CharacterPool(int act) => Archived.Bureaucrat
+        ? Bureaucrat.BuCards.RewardPool(act)
+        : Offerable(ShelvedBureaucrat(), act);
 
     // Starters and Junk are never rewards, and neither is an upgraded twin — the "+" version is what an
     // improvement makes, not what a shelf sells.

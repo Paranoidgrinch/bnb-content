@@ -90,6 +90,8 @@ public sealed class ConversionPools
     {
         Act = act,
         RewardCards = Cards.FinalCards.RewardPool(act),
+        // RewardPool reads FinalCards.All, which holds the rebuilt Bureaucrat's cards and forms while the old pool is
+        // shelved (Archived.Bureaucrat).
         GeneralCards = Cards.FinalCards.GeneralPool(act),
         CharacterCards = Cards.FinalCards.CharacterPool(act),
         WitchRewardCards = [.. Witch.WitchCards.RewardPool(act), .. Cards.FinalCards.GeneralPool(act)],

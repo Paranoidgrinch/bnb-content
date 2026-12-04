@@ -200,7 +200,7 @@ automatically). The Upgrade column lists only what changes. Ids are `bu_` + the 
 | Adjournment | C | Working 1 | Queue: gain 11 Block. | 15 |
 | Deferred Payment | C | Deed 1 | Queue: deal 13 damage. | 18 |
 | Agenda | C | Working 0 | Queue: draw 2. | 3 |
-| Reschedule | C | Working 0 | Swap today's form and tomorrow's. Draw 1. | Draw 2 |
+| Reschedule | C | Working 0 | Swap today's form and tomorrow's. Draw 1. | Retain (§10.17) |
 | Case Load | U I | Deed 1 | Deal 6 damage, +4 for each Queued card. | 9 / +5 |
 | Out-Tray | U I | Rite 1 | Whenever a Queued card resolves, deal 4 damage to a random enemy. | 6 |
 | Pigeonhole | U I | Working 0 | Queue a card from your hand. It costs 1 less. | 2 less |
@@ -221,7 +221,7 @@ automatically). The Upgrade column lists only what changes. Ids are `bu_` + the 
 | Paper Spike | C | Working 1 | Archive a card from your hand. Gain 7 Block. | 10 |
 | Weeding | C | Working 0 | Archive a card from your hand. Draw 1. | Draw 2 |
 | Waste-Paper Basket | C | Deed 1 | Deal 9 damage. Add a Duplicate Copy to your discard pile. | 13 |
-| Misfiling | C | Working 0 | Draw 2. Add a Misfiled Paper to your discard pile. | 3 |
+| Misfiling | C | Working 1 (§10.17) | Draw 2. Add a Misfiled Paper to your discard pile. | 3 |
 | Records Room | U I | Rite 1 | Whenever you Archive a card, gain 3 Block. | 4 |
 | Disposal Order | U I | Working 0 | Archive all Junk in your hand. Draw 1 for each. | + Gain 1 Energy if any |
 | Retention Schedule | U I | Working 1 | Look at the top 3 cards of your draw pile. Archive any of them. Draw 1. | Top 5 |
@@ -301,3 +301,41 @@ Same machinery and shape as the other three.
 Unchanged. General cards stamp Deed, Working and Any boxes by their type; general effects that exhaust a card
 stamp Archive boxes and count as Archiving. Doubt stays the shared debuff. Paperwork put on the player by enemies
 and curses keeps its end-of-turn tick.
+
+## 10. Rulings made while building (2026-12-04)
+
+1. **Seal becomes Ratified on his desk status**, whoever applied the Seal (a card, a form, a rite, an enemy's own
+   Doubt being spent under Dissenting Opinion): the status hears every Seal application and converts at 3 (2 under
+   Seal Press).
+2. **Archive tally:** his desk counts every card of his an effect moves to the Exhaust pile one at a time (the Archive
+   box, Records Room, Register of the Dead…). A bulk move ("exhaust your hand") stamps Archive boxes but is not
+   tallied; none of his own cards moves in bulk (Clean Desk Archives card by card, skipping itself).
+3. **Late Sitting** reads "Once a turn, when you Queue a card, gain 1 Energy" (+: and draw 1): a refund of the first
+   Queue, which also covers cards Queued by Pigeonhole and Waiting Bench at their reduced price.
+4. **Retention Schedule** Archives *one* of the top 3 (5) cards; the engine's chooser takes one card.
+5. **Ticket Roll:** the second resolution of a Queued card runs at the enemy with the least HP (its locked target is
+   gone by then).
+6. **Ear Trumpet** gives the Doubt to the first enemy (in order) that intends to attack, not a random one.
+7. **Reasonable Doubt and Witness Box** put a visible *Deep Doubt* status on an enemy while it qualifies (it makes its
+   attacks deal 50% less with its Doubt); his desk keeps it in step with the enemy's Doubt.
+8. **The Doorkeeper** is the old Guest Right's rule: the HP an attack took is given back at once and the enemy loses
+   the Doubt.
+9. **Muniment Room** marks the very card(s) it Archives that turn; at the next turn start each marked card comes back
+   as a Temporary copy, with one free card play each. (First built as a free choice from the whole Exhaust pile, which
+   let it copy played Rites, itself included, every turn; fixed in the audit.)
+10. **Blanket Approval** closes the office with the engine's Stun until the end of that turn.
+11. **Forms in rewards:** offered on his reward curve like his cards (12 forms among 92 entries); no hard cap of one
+    per screen.
+12. **No form waiting as tomorrow's:** today's form is drawn straight from the form pile, so an unfinished form shuffled
+    back at the turn's end is on the desk again the next turn (not a turn late). Indenture's "now" does the same.
+13. **Endless Suit** is paid by the desk after the Approval's Paperwork hits, on every enemy, so no enemy is hit by
+    Paperwork the same Approval just gave it.
+14. **"For each" damage** (Register of the Dead, Dead Letter Office, Incinerator) deals no hit at all when the count
+    is 0: a 0-damage hit would still be the first hit on a Ratified enemy and cost it a stack at the turn's end.
+15. **"At the start of each fight / your turn" relics** (Inkstand, Ear Trumpet) act on the turn's opening hand: a
+    relic's rule arrives after the first turn has started, so a turn-start trigger would miss turn one.
+16. **Deep Doubt** goes when an attack spends the enemy's last Doubt (an expiry, not a removal) as well as when the
+    Doubt is removed.
+17. **No 0-cost card draws more cards than itself** (the whole-run walk found a turn that never ended: Misfiling and
+    Disposal Order feeding each other at 0 Energy). **Misfiling costs 1** (Draw 2 / Draw 3 and a Misfiled Paper);
+    **Reschedule+** is "Retain. Swap today's form and tomorrow's. Draw 1." instead of Draw 2.
