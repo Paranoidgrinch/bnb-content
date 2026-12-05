@@ -16,7 +16,7 @@ and the progression are the draft awaiting the user's review. Steps, as with the
 | W5 | Draw = living bats (min 2) via `TurnStartDraw` `AddFlat` with a live magnitude (living − 5, floored so the result is at least 2). | canon §2.3 |
 | W6 | Surplus is a **hero combatant counter** (`we_surplus`), so it crosses into the run through `CombatResolvedRunEvent.Counters`. Feed = add max(0, N − missing HP) to the counter (capped), then heal N. | mine |
 | W7 | Reclaimed Blood is a **run counter** of drops (`we_blood_drops`, 10 = 1). His run program hears `CombatResolved`, adds the fight's Surplus, then grants the next Aspect relic when a threshold is passed. | mine |
-| W8 | Aspects are hidden relics (`we_aspect_recalled`, `_winged_god`, `_written_back_in`): +1 bat and max HP, or Feed +1. A run counter keeps the reached Aspect so a resume or event can't grant one twice. | mine |
+| W8 | Aspects are hidden relics (`we_aspect_quickened`, `_godblood`, `_we_ila`): +1 bat and max HP, or Feed +1. A run counter keeps the reached Aspect so a resume or event can't grant one twice. | mine |
 | W9 | Take Wing is an action card (`IsAction`, like Into the Pot): cost 0 Energy, play condition Surplus ≥ price, program pays and applies **On the Wing** (a `HealthLoss` `ClampMax 0` for non-Cost kinds, gone at his next turn start). The price rises by a fight counter. | user (earned), mine (how) |
 | W10 | Bat death and return are Core events (`SegmentsChanged` with lost/restored counts) raised where HP changes, so Shades, Night Perch, Restless Dead, Ram's-Horn Drum and Heartbeat hear one thing. | mine |
 | W11 | Death-Mask uses the existing down prevention (`SurvivingHealth`) when Surplus can pay. | mine |
@@ -77,7 +77,7 @@ balance is judged in hand play.
   status tagged `health_segments`; their stacks add up. Cost damage counts as neither damage dealt nor a hit.
 - **W2/W3 as built:** the one-bat limit lives on its own status (`we_bat_limit`), apart from the bats, so Second Heart
   swaps it for `we_bat_limit_two` and Clay Mask removes it. Extra bats are statuses of their own tagged
-  `health_segments` (Hive of Night, the Recalled and Written Back In Aspects, Hollow Bones, Clay Mask).
+  `health_segments` (Nighthive, the Quickened and Wê-ila Aspects, Hollow Bones, Clay Mask).
 - **Turn one:** relic rules arrive after the first draw, so the bats status tops the opening hand up to the living
   bats on round 1 (the hand is all he holds then).
 - **W8 as built:** Aspects are Event-pool relics with Eligibility.We, granted by the run program of his starting
@@ -93,18 +93,18 @@ balance is judged in hand play.
   relics and portrait from the existing generators.
 - **Glossary hygiene:** terms Feed, Surplus, front bat, missing bat, Aspect (`we_term_*`). Internal markers renamed
   or hidden so they do not tint other texts: "Your turn" became a counter (`we_my_turn`), "Next turn" became "Hang
-  Together", the Aspect "Remembered" became **Recalled** ("remembered" appears in three Act texts); Ammit's "feed
+  Together", the Aspect "Remembered" became Recalled ("remembered" appears in three Act texts), then all four Aspects were renamed (user: too dull): Etemmu → Quickened → Godblood → Wê-ila; Ammit's "feed
   her" became "give her".
 - **Step 5 audit (2026-12-05, `CharacterCardAudit.We_*`):** every card in three setups, every relic, 37 combinations,
   every general card and relic. Fixed: (1) DamageTaken triggers read the event's SOURCE, which for an enemy's blow is
-  the enemy — HP lost to enemies was never counted (Clay Remembers dealt 0) and Fired Clay/Heart Drum would have
+  the enemy — HP lost to enemies was never counted (Clay Memory dealt 0) and Fired Clay/Heart Drum would have
   served an enemy; now `WeKeywords.Hurt` (the event target). (2) "If it dies" (Gorge, Burial Gift) asked `downed`
-  on a dead target, which never resolves; now "not alive". (3) Hive of Night at partial HP raised the maximum, then
+  on a dead target, which never resolves; now "not alive". (3) Nighthive at partial HP raised the maximum, then
   healed, and the re-split in between read as a bat dying (a free Shade): Core `raiseMaxHealth` (ModifyMaxHealth
   RaiseCurrent) does it in one step, and a moved maximum raises no segment moment. (4) Blood-Price Token and
   Blood-Stamped Bond (general relics) pay their HP as `DamageKind.Cost`, so his limit does not cut the price.
 - **Bots:** immortal runs as Wê die in Act III by design of the test body: at 9999 HP a bat is ~2000 HP, so every
-  Fall Away (front bat dies) pays ~2000. No errors; the Act I boss stall on seed 3 is the one the others show too.
+  Shedding (front bat dies) pays ~2000. No errors; the Act I boss stall on seed 3 is the one the others show too.
 
 ## 6. Open (for the user)
 

@@ -70,10 +70,10 @@ Max HP 70 as 5 bats of 14 (draft). Energy 3. He draws one card per living bat.
 
    | Reclaimed Blood | Aspect | Change |
    |---|---|---|
-   | 0 | **Written Off** | 5 bats |
-   | 8 | **Recalled** | +1 bat (6 bats, 84 HP, draws 6) |
-   | 20 | **Winged God** | his Feed heals 1 more |
-   | 35 | **Written Back In** | +1 bat (7 bats, 98 HP, draws 7) |
+   | 0 | **Etemmu** (the ghost) | 5 bats |
+   | 8 | **Quickened** | +1 bat (6 bats, 84 HP, draws 6) |
+   | 20 | **Godblood** | his Feed heals 1 more |
+   | 35 | **Wê-ila** (Wê, a god again) | +1 bat (7 bats, 98 HP, draws 7) |
 
    The change happens right after the fight that reached it; a new bat arrives full.
 9. **Shades.** Whenever one of his bats dies, from any cause, he gains 1 Shade (kept for the fight). Cards count
@@ -81,7 +81,7 @@ Max HP 70 as 5 bats of 14 (draft). Energy 3. He draws one card per living bat.
 
 Target pace (fight counts from the 2026-11-23 run: Act I = fights 1–6, II = 7–15, III = 16–26, IV ≈ 27–36):
 
-| Reclaimed Blood per fight | Recalled (8) | Winged God (20) | Written Back In (35) |
+| Reclaimed Blood per fight | Quickened (8) | Godblood (20) | Wê-ila (35) |
 |---|---|---|---|
 | 0.5 (weak) | start of Act III | not before Act V | never |
 | 1 (good) | early Act II | mid Act III | end of Act IV |
@@ -98,7 +98,7 @@ slower over the run.
 |---|---|---|---|---|
 | Bite ×4 | `we_bite` | Deed 1 | Deal 6 damage. Feed 2. | 9 / Feed 3 |
 | Huddle ×4 | `we_huddle` | Working 1 | Gain 5 Block. | 8 |
-| Swarm Out | `we_swarm_out` | Deed 1 | Deal 2 damage once for each bat. | 3 each |
+| Flurry | `we_flurry` | Deed 1 | Deal 2 damage once for each bat. | 3 each |
 | Heartbeat | `we_heartbeat` | Working 1 | Draw 2 cards. If a bat died since your last turn, draw 1 more. | Draw 3 |
 
 ## 4. Cards (80)
@@ -112,56 +112,56 @@ Exhaust when played. The Upgrade column lists only what changes. Ids are `we_` +
 | Card | Rarity | Type, cost | Text | Upgrade |
 |---|---|---|---|---|
 | Nip | C | Deed 0 | Deal 3 damage. Feed 1. | 5 / Feed 2 |
-| Open the Vein | C | Deed 1 | Deal 8 damage. Feed 2. | 11 / Feed 3 |
-| Drink Deep | C | Deed 2 | Deal 13 damage. Feed 4. | 18 / Feed 6 |
+| Lancet | C | Deed 1 | Deal 8 damage. Feed 2. | 11 / Feed 3 |
+| Deep Draught | C | Deed 2 | Deal 13 damage. Feed 4. | 18 / Feed 6 |
 | Twin Fangs | C | Deed 1 | Deal 4 damage twice. Feed 2. | 6 twice |
 | Warm Wings | C | Working 1 | Gain 6 Block. If your HP is full, draw 1 card. | 9 Block |
 | Gorge | U I | Deed 2 | Deal 10 damage. Feed 3. If it dies, Feed 3 more. | 14, Feed 4 and 4 |
 | Thirst | U I | Working 0 | This turn, your Feed heals 1 more. Draw 1 card. | 2 more |
-| Heavy with Blood | U I | Deed 1 | Deal 6 damage, +1 for every 2 Surplus. | 9 |
+| Bloated | U I | Deed 1 | Deal 6 damage, +1 for every 2 Surplus. | 9 |
 | Blood Bulwark | U I | Working 1 | Gain 5 Block, +1 for every 2 Surplus. | 8 |
 | Spilt Blood | U I | Working 0 | Spend 5 Surplus: gain 2 Energy. | + Draw 1 card |
 | Leech | U I | Deed 1 | Retain. Deal 6 damage. Feed 3. | 9 / Feed 4 |
 | Full Belly | U I | Rite 1 | Whenever you Feed at full HP, gain 2 Block. | 3 Block |
-| Taste First | U I | Deed 0 | Deal 3 damage. Your next attack this turn Feeds 2 more. | 5, 3 more |
+| Foretaste | U I | Deed 0 | Deal 3 damage. Your next attack this turn Feeds 2 more. | 5, 3 more |
 | Bloodied Mouths | U II | Deed 2 | Deal 7 damage to ALL enemies. Feed 2 for each enemy that lost HP. | 10 |
 | Banquet | R I | Deed 3 | Deal 20 damage. Feed 8. Exhaust. | 28 / Feed 12 |
 | Red Harvest | R II | Rite 2 | Whenever an enemy dies, Feed 5. | Feed 8 |
 | Insatiable | R II | Rite 1 | Your Feed heals 1 more. | When played, draw 2 cards |
 | Overflowing Cup | R III | Working 0 | Double your Surplus. Exhaust. | Retain |
 | Glut | R III | Deed 2 | Spend all your Surplus. Deal 3 damage for each. | 4 each |
-| Vein of the World | R IV | Rite 2 | Whenever you Feed, deal that much damage to a random enemy. | to ALL enemies |
+| World Vein | R IV | Rite 2 | Whenever you Feed, deal that much damage to a random enemy. | to ALL enemies |
 
 ### 4.2 Swarm (many bats)
 
 | Card | Rarity | Type, cost | Text | Upgrade |
 |---|---|---|---|---|
-| Cloud of Teeth | C | Deed 2 | Deal 2 damage to ALL enemies once for each bat. | 3 each |
-| Hang Together | C | Working 1 | Gain 6 Block. Next turn, draw 1 card. | 9 Block |
+| Toothcloud | C | Deed 2 | Deal 2 damage to ALL enemies once for each bat. | 3 each |
+| Roost | C | Working 1 | Gain 6 Block. Next turn, draw 1 card. | 9 Block |
 | Screech | C | Working 0 | Apply 1 Doubt to ALL enemies. | 2 Doubt |
 | Wingbeat | C | Working 1 | Gain 4 Block. Draw 1 card for each missing bat (max 3). | 6 Block |
-| Hearing in the Dark | C | Working 0 | Look at the top 3 cards of your draw pile. Put 1 into your hand and discard the others. | Top 4 |
+| Echolocation | C | Working 0 | Look at the top 3 cards of your draw pile. Put 1 into your hand and discard the others. | Top 4 |
 | Swarm Strike | U I | Deed 1 | Deal 3 damage, +2 for each bat. | 4, +3 |
-| Wall of Wings | U I | Working 2 | Gain 3 Block for each bat. | 4 each |
-| Call Back | U I | Working 1 | Feed 5. Exhaust. | Feed 7 |
+| Wingwall | U I | Working 2 | Gain 3 Block for each bat. | 4 each |
+| Homing | U I | Working 1 | Feed 5. Exhaust. | Feed 7 |
 | Dense Swarm | U I | Rite 1 | While no bat is missing, your attacks deal 2 more damage. | 3 more |
 | Many Eyes | U I | Rite 1 | At the start of your turn, if no bat is missing, draw 1 card. | + gain 3 Block |
-| Pick at the Bones | U I | Deed 1 | Deal 2 damage three times. Feed 1. | 3 three times |
-| Umbrella of Wings | U I | Working 1 | Gain 5 Block. If two or more enemies intend to attack, gain 5 more. | 7 and 7 |
-| Blot Out the Moon | U II | Working 2 | Apply 1 Doubt to ALL enemies for each bat. Exhaust. | Retain |
+| Gnawing | U I | Deed 1 | Deal 2 damage three times. Feed 1. | 3 three times |
+| Canopy | U I | Working 1 | Gain 5 Block. If two or more enemies intend to attack, gain 5 more. | 7 and 7 |
+| Nightshroud | U II | Working 2 | Apply 1 Doubt to ALL enemies for each bat. Exhaust. | Retain |
 | Mob | U II | Deed 2 | Deal 4 damage to a random enemy once for each bat. | 5 each |
-| Hive of Night | R I | Rite 3 | Gain 1 bat for this fight. It arrives full. | When played, draw 2 cards |
-| Feast of Many | R II | Deed 2 | Deal 3 damage once for each bat. Feed 1 for each hit that got through. | 4 each |
+| Nighthive | R I | Rite 3 | Gain 1 bat for this fight. It arrives full. | When played, draw 2 cards |
+| Frenzy | R II | Deed 2 | Deal 3 damage once for each bat. Feed 1 for each hit that got through. | 4 each |
 | One Cloud | R II | Working 2 | Until your next turn, the first time a bat dies, you Take Wing for free. | Retain |
 | Thousand Wings | R III | Rite 2 | Cards that count your bats count 2 more. | 3 more |
-| Swarm of the Dead God | R III | Rite 3 | At the end of your turn, deal 1 damage to ALL enemies once for each bat. | + gain 1 Block for each bat |
+| Godswarm | R III | Rite 3 | At the end of your turn, deal 1 damage to ALL enemies once for each bat. | + gain 1 Block for each bat |
 | Black Sky | R IV | Deed 3 | Deal 4 damage to ALL enemies once for each bat. Exhaust. | 5 each |
 
 ### 4.3 Clay (the blood price)
 
 | Card | Rarity | Type, cost | Text | Upgrade |
 |---|---|---|---|---|
-| Blood for Clay | C | Working 0 | Lose 3 HP. Gain 1 Energy. | + Draw 1 card |
+| Bloodtithe | C | Working 0 | Lose 3 HP. Gain 1 Energy. | + Draw 1 card |
 | Rend | C | Deed 1 | Lose 2 HP. Deal 11 damage. | 15 |
 | Clay Skin | C | Working 1 | Lose 3 HP. Gain 12 Block. | 16 |
 | Wet Clay | C | Working 1 | Gain 5 Block. If you lost HP this turn, gain 5 more. | 7 and 7 |
@@ -169,43 +169,43 @@ Exhaust when played. The Upgrade column lists only what changes. Ids are `we_` +
 | Vengeful Clay | U I | Deed 1 | Deal 4 damage, +2 for each HP you lost this turn (max +16). | 6, +3 (max +24) |
 | Fired Clay | U I | Rite 1 | Whenever you lose HP on your turn, gain 2 Block. | 3 Block |
 | Bloodletting | U I | Working 1 | Lose 4 HP. Draw 3 cards. | Draw 4 |
-| Mixed with Blood | U I | Working 1 | Lose 5 HP. Your next attack this turn deals double damage. | Lose 3 HP |
-| Shaped from Clay | U I | Working 1 | Lose 4 HP. Add 2 Clay Bites to your hand (Deed 0: Deal 6 damage. Feed 2. Exhaust.). | Clay Bites+ (9 / Feed 3) |
-| Pound the Clay | U I | Deed 2 | Deal 8 damage twice. If you lost HP this turn, three times. | 11 |
+| Bloodclay | U I | Working 1 | Lose 5 HP. Your next attack this turn deals double damage. | Lose 3 HP |
+| Effigies | U I | Working 1 | Lose 4 HP. Add 2 Clay Bites to your hand (Deed 0: Deal 6 damage. Feed 2. Exhaust.). | Clay Bites+ (9 / Feed 3) |
+| Pounding | U I | Deed 2 | Deal 8 damage twice. If you lost HP this turn, three times. | 11 |
 | Martyr's Due | U I | Rite 1 | Whenever you lose HP on your turn, deal 3 damage to a random enemy. | 5 |
-| Breath into Clay | U II | Working 1 | Lose 6 HP. Gain 3 Energy. Exhaust. | Lose 4 HP |
-| Dig the Canals | U II | Working 1 | Lose 3 HP. Your next 2 cards this turn cost 1 less. | Costs 0 |
-| The Slaughtered God | R I | Rite 2 | At the start of your turn, lose 3 HP and gain 1 Energy. | + draw 1 card |
-| Burn the Tools | R I | Deed 1 | Lose 8 HP. Deal 30 damage. | 40 |
-| Clay Remembers | R II | Deed 2 | Deal damage equal to the HP you lost this fight (max 40). Exhaust. | max 60 |
+| First Breath | U II | Working 1 | Lose 6 HP. Gain 3 Energy. Exhaust. | Lose 4 HP |
+| Canal Work | U II | Working 1 | Lose 3 HP. Your next 2 cards this turn cost 1 less. | Costs 0 |
+| Godslain | R I | Rite 2 | At the start of your turn, lose 3 HP and gain 1 Energy. | + draw 1 card |
+| Revolt | R I | Deed 1 | Lose 8 HP. Deal 30 damage. | 40 |
+| Clay Memory | R II | Deed 2 | Deal damage equal to the HP you lost this fight (max 40). Exhaust. | max 60 |
 | Heart Drum | R II | Rite 1 | Whenever you lose HP on your turn, draw 1 card (at most 3 each turn). | at most 4 |
-| Strike Against the Gods | R III | Rite 2 | Cards that make you lose HP cost 1 less. | When played, draw 2 cards |
-| Lent to the Clay | R IV | Rite 3 | At the start of your turn, Feed the HP you lost during your last turn. | + 3 |
+| Uprising | R III | Rite 2 | Cards that make you lose HP cost 1 less. | When played, draw 2 cards |
+| Payback | R IV | Rite 3 | At the start of your turn, Feed the HP you lost during your last turn. | + 3 |
 
 ### 4.4 Shades (dead bats)
 
 | Card | Rarity | Type, cost | Text | Upgrade |
 |---|---|---|---|---|
 | Grave Dirt | C | Deed 1 | Deal 7 damage. If a bat died since your last turn, deal 7 more. | 10 and 10 |
-| Veil of Shades | C | Working 1 | Gain 5 Block, +2 for each Shade. | 7, +3 |
-| Fall Away | C | Working 0 | Your front bat dies (not your last). Gain 1 Energy. | + Draw 1 card |
-| Bite of the Dead | C | Deed 1 | Deal 6 damage, +2 for each Shade. | 8, +3 |
+| Shadeveil | C | Working 1 | Gain 5 Block, +2 for each Shade. | 7, +3 |
+| Shedding | C | Working 0 | Your front bat dies (not your last). Gain 1 Energy. | + Draw 1 card |
+| Deadbite | C | Deed 1 | Deal 6 damage, +2 for each Shade. | 8, +3 |
 | Dust-Bread | C | Working 0 | Spend 2 Shades: Feed 7. | Feed 10 |
 | Restless Dead | U I | Rite 1 | Whenever a bat dies, deal 4 damage to ALL enemies. | 6 |
-| Rise Again | U I | Working 1 | Spend 2 Shades: gain 2 Energy and draw 2 cards. | Draw 3 |
+| Revenant | U I | Working 1 | Spend 2 Shades: gain 2 Energy and draw 2 cards. | Draw 3 |
 | Haunting | U I | Working 1 | Apply 2 Liable. Spend 1 Shade: apply 2 Doubt too. | 3 and 3 |
 | Dirge | U I | Deed 2 | Deal 2 damage to ALL enemies, +2 for each Shade. | 4, +3 |
 | Burial Gift | U I | Deed 1 | Deal 9 damage. If it dies, gain 2 Shades. | 12 |
-| The Ghost in the Clay | U I | Rite 2 | At the end of your turn, spend 1 Shade to gain 8 Block. | 11 |
-| Call Below | U II | Working 0 | Lose 4 HP. Gain 1 Shade. Draw 1 card. | Lose 2 HP |
-| Wings of the Dead | U II | Working 1 | Gain 4 Block. Spend all Shades: gain 4 more for each. | 5 each |
+| Clay Ghost | U I | Rite 2 | At the end of your turn, spend 1 Shade to gain 8 Block. | 11 |
+| Gravecall | U II | Working 0 | Lose 4 HP. Gain 1 Shade. Draw 1 card. | Lose 2 HP |
+| Deathwings | U II | Working 1 | Gain 4 Block. Spend all Shades: gain 4 more for each. | 5 each |
 | Sevenfold Dark | R I | Deed 2 | Deal 5 damage. Repeat once for each Shade (max 6). | 7 |
-| House of Dust | R I | Rite 2 | Whenever a bat dies, gain 1 more Shade and draw 1 card. | + gain 3 Block |
-| Clothed Like Birds | R II | Rite 2 | At the end of your turn, deal 3 damage to a random enemy for each missing bat. | 4 |
-| Dust Their Food | R II | Working 2 | Spend all Shades. Feed 5 for each. Exhaust. | 7 each |
-| Through the Seven Gates | R III | Working 1 | Your bats die until one is left. For each, gain 1 Energy and draw 1 card. Exhaust. | + gain 5 Block for each |
-| Return from Below | R III | Working 2 | Spend all Shades. For every 2, a dead bat comes back full. | Costs 1 |
-| The Ghost Remains | R IV | Rite 3 | Dead bats still count for your draw. | When played, gain 2 Shades |
+| Irkalla | R I | Rite 2 | Whenever a bat dies, gain 1 more Shade and draw 1 card. | + gain 3 Block |
+| Feathered Dead | R II | Rite 2 | At the end of your turn, deal 3 damage to a random enemy for each missing bat. | 4 |
+| Grave Supper | R II | Working 2 | Spend all Shades. Feed 5 for each. Exhaust. | 7 each |
+| Unmaking | R III | Working 1 | Your bats die until one is left. For each, gain 1 Energy and draw 1 card. Exhaust. | + gain 5 Block for each |
+| Exhumation | R III | Working 2 | Spend all Shades. For every 2, a dead bat comes back full. | Costs 1 |
+| Phantom Wings | R IV | Rite 3 | Dead bats still count for your draw. | When played, gain 2 Shades |
 
 ## 5. Relics (18)
 
@@ -214,7 +214,7 @@ Exhaust when played. The Upgrade column lists only what changes. Ids are `we_` +
 | Relic | Rarity | Text |
 |---|---|---|
 | Night Perch | Common | Whenever a bat dies, gain 5 Block. |
-| Copper Fang | Common | Bite and Swarm Out deal 3 more damage. |
+| Copper Fang | Common | Bite and Flurry deal 3 more damage. |
 | Bone Whistle | Common | At the start of your turn, if no bat is missing, gain 3 Block. |
 | **Cracked Bowl** | Uncommon | Surplus holds 30 instead of 20. |
 | Mourning Veil | Uncommon | Whenever a bat dies, gain 1 more Shade. |
@@ -253,7 +253,7 @@ Same machinery and shape as the other four.
 | 10 | Wings | Great Wings |
 | 11 | Crossings | Tablet Shard |
 | 12 | The Ledger | – |
-| 13 | Written Back In | – |
+| 13 | The Return | – |
 
 ## 7. Presentation (Godot)
 
@@ -280,7 +280,7 @@ wand parts); general cards meet his rules through general quantities:
   build a full block. Stay of Proceedings is a one-enemy Take Wing.
 - **Debuffs:** Doubt is his best general defence against many small hits, his real danger. Liable adds damage.
 - **Damage:** general attacks don't Feed. Multi-hits (Hailstones, Volley of Quills) are just damage.
-- **Discard, Exhaust and the Exhausted pile:** neutral; Fall Away and Through the Seven Gates kill bats, not cards.
+- **Discard, Exhaust and the Exhausted pile:** neutral; Shedding and Unmaking kill bats, not cards.
 - **Healing** from general cards, relics, events and rest sites stops at max HP and never makes Surplus.
 
 ## 9. Rulings made while writing this doc
@@ -295,17 +295,17 @@ wand parts); general cards meet his rules through general quantities:
 4. **Feed on multi-target cards** counts each enemy that lost HP only where the card says so ("for each enemy");
    otherwise one enemy losing HP is enough.
 5. **"Lost HP this turn / this fight"** counts every HP loss, his own costs included.
-6. **Cards that kill a bat by name** (Fall Away, Through the Seven Gates) never kill the last bat; Fall Away can't
+6. **Cards that kill a bat by name** (Shedding, Unmaking) never kill the last bat; Shedding can't
    be played with one bat left.
-7. **"A bat comes back"** whenever healing raises the number of living bats; Return from Below fills the bat it
+7. **"A bat comes back"** whenever healing raises the number of living bats; Exhumation fills the bat it
    brings back.
-8. **Gaining a bat** (Hive of Night, an Aspect, Hollow Bones, Clay Mask) adds one bat's worth of max HP, except
+8. **Gaining a bat** (Nighthive, an Aspect, Hollow Bones, Clay Mask) adds one bat's worth of max HP, except
    Hollow Bones, which keeps max HP and makes the bats smaller.
 9. **Reclaimed Blood** counts after every fight he survives, before the reward screen; the Aspect notice follows.
-10. **Built (2026-12-05):** Vein of the World answers a Feed (not any heal); Umbrella of Wings counts enemies that
+10. **Built (2026-12-05):** World Vein answers a Feed (not any heal); Canopy counts enemies that
     intend to attack (intents carry no hit count); One Cloud gives a free Take Wing on the first bat lost; Shaped from
     Clay makes Clay Bite tokens; Death-Mask fires when an enemy leaves him one bat; Blood Ledger reads the fight's net
-    HP loss. Gaining a bat (Hive of Night, Aspects) raises max HP first, then fills it, then adds the bat, so nothing
+    HP loss. Gaining a bat (Nighthive, Aspects) raises max HP first, then fills it, then adds the bat, so nothing
     counts as dying or coming back.
 11. **Act V:** god effects that deal damage in one instance (Enlil's flood, Nisaba's sentences) meet the bat limit
     like any hit; effects that set HP or end the fight are not damage. To check fight by fight while building.

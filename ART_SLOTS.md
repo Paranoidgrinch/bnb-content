@@ -137,7 +137,7 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | — | `lt_relic_scarlet_epaulette` | Scarlet Epaulette | rare | The first time each turn you gain Open Guard, your next Deed this turn strikes its target once more for half of its blow. |
 | — | `lt_relic_commission` | Commission | rare | Your Authority cap is 8. After a victory, keep up to 3 Authority you have left for the start of the next combat. |
 | — | `we_relic_night_perch` | Night Perch | common | Whenever a bat dies, gain 5 Block. |
-| — | `we_relic_copper_fang` | Copper Fang | common | Bite and Swarm Out deal 3 more damage. |
+| — | `we_relic_copper_fang` | Copper Fang | common | Bite and Flurry deal 3 more damage. |
 | — | `we_relic_bone_whistle` | Bone Whistle | common | At the start of your turn, if no bat is missing, gain 3 Block. |
 | — | `we_relic_cracked_bowl` | Cracked Bowl | uncommon | Surplus holds 30 instead of 20. |
 | — | `we_relic_mourning_veil` | Mourning Veil | uncommon | Whenever a bat dies, gain 1 more Shade. |
@@ -244,9 +244,9 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | 97 | `tablet_of_the_missing_name` | Tablet of the Missing Name | event | A thick stone tablet with a broad rectangular name panel deliberately scraped away, leaving rough borders around a smooth blank center. |
 | 98 | `funerary_linen_coil` | Funerary Linen Coil | event | A compact roll of funerary linen with one long frayed strip unwinding downward. Faint violet funerary marks appear only on the outer wrap. |
 | 99 | `mercy_counterweight` | Mercy Counterweight | event | A small hanging counterweight engraved with a feather on one face and a single shallow crack on the other. A tiny loop allows it to hang from a scale. |
-| — | `we_aspect_recalled` | Recalled | event | Aspect. You have 1 more bat. |
-| — | `we_aspect_winged_god` | Winged God | event | Aspect. Your Feed heals 1 more. |
-| — | `we_aspect_written_back_in` | Written Back In | event | Aspect. You have 1 more bat. |
+| — | `we_aspect_quickened` | Quickened | event | Aspect. You have 1 more bat. |
+| — | `we_aspect_godblood` | Godblood | event | Aspect. Your Feed heals 1 more. |
+| — | `we_aspect_we_ila` | Wê-ila | event | Aspect. You have 1 more bat. |
 | — | `we_relic_reclaimed_blood` | Reclaimed Blood | event | Surplus left at the end of a fight becomes Reclaimed Blood (10 Surplus each). At 8, 20 and 35 you take a new Aspect. |
 | — | `trial_infirmary` | The Infirmary | event | Encounter Trial only: after every fight you win, heal to full. |
 | — | `mod_overtime` | Overtime | event | Run modifier. Enemies start every fight with 1 Strength per act. |
@@ -1154,89 +1154,89 @@ cards a boss or a door hands over are never offered and have no act.
 |---|---|---|---|---|
 | `we_banquet` | Banquet | deed | rare | Deal 20 damage. Feed 8. Exhaust. |
 | `we_bite` | Bite | deed | starter | Deal 6 damage. Feed 2. |
-| `we_bite_of_the_dead` | Bite of the Dead | deed | common | Deal 6 damage, +2 for each Shade. |
 | `we_black_sky` | Black Sky | deed | rare | Deal 4 damage to ALL enemies once for each bat. Exhaust. |
+| `we_bloated` | Bloated | deed | uncommon | Deal 6 damage, +1 for every 2 Surplus. |
 | `we_blood_bulwark` | Blood Bulwark | working | uncommon | Gain 5 Block, +1 for every 2 Surplus. |
-| `we_blood_for_clay` | Blood for Clay | working | common | Lose 3 HP. Gain 1 Energy. |
+| `we_bloodclay` | Bloodclay | working | uncommon | Lose 5 HP. Your next attack this turn deals double damage. |
 | `we_bloodied_mouths` | Bloodied Mouths | deed | uncommon | Deal 7 damage to ALL enemies. Feed 2 for each enemy that lost HP. |
 | `we_bloodletting` | Bloodletting | working | uncommon | Lose 4 HP. Draw 3 cards. |
-| `we_blot_out_the_moon` | Blot Out the Moon | working | uncommon | Apply 1 Doubt to ALL enemies for each bat. Exhaust. |
-| `we_breath_into_clay` | Breath into Clay | working | uncommon | Lose 6 HP. Gain 3 Energy. Exhaust. |
+| `we_bloodtithe` | Bloodtithe | working | common | Lose 3 HP. Gain 1 Energy. |
 | `we_burial_gift` | Burial Gift | deed | uncommon | Deal 9 damage. If it dies, gain 2 Shades. |
-| `we_burn_the_tools` | Burn the Tools | deed | rare | Lose 8 HP. Deal 30 damage. |
-| `we_call_back` | Call Back | working | uncommon | Feed 5. Exhaust. |
-| `we_call_below` | Call Below | working | uncommon | Lose 4 HP. Gain 1 Shade. Draw 1 card. |
+| `we_canal_work` | Canal Work | working | uncommon | Lose 3 HP. Your next 2 cards this turn cost 1 less. |
+| `we_canopy` | Canopy | working | uncommon | Gain 5 Block. If two or more enemies intend to attack, gain 5 more. |
 | `we_clay_bite` | Clay Bite | deed | token | Deal 6 damage. Feed 2. Exhaust. |
-| `we_clay_remembers` | Clay Remembers | deed | rare | Deal damage equal to the HP you lost this fight (max 40). Exhaust. |
+| `we_clay_ghost` | Clay Ghost | rite | uncommon | At the end of your turn, spend 1 Shade to gain 8 Block. |
+| `we_clay_memory` | Clay Memory | deed | rare | Deal damage equal to the HP you lost this fight (max 40). Exhaust. |
 | `we_clay_skin` | Clay Skin | working | common | Lose 3 HP. Gain 12 Block. |
-| `we_clothed_like_birds` | Clothed Like Birds | rite | rare | At the end of your turn, deal 3 damage to a random enemy for each missing bat. |
-| `we_cloud_of_teeth` | Cloud of Teeth | deed | common | Deal 2 damage to ALL enemies once for each bat. |
+| `we_deadbite` | Deadbite | deed | common | Deal 6 damage, +2 for each Shade. |
+| `we_deathwings` | Deathwings | working | uncommon | Gain 4 Block. Spend all Shades: gain 4 more for each. |
+| `we_deep_draught` | Deep Draught | deed | common | Deal 13 damage. Feed 4. |
 | `we_dense_swarm` | Dense Swarm | rite | uncommon | While no bat is missing, your attacks deal 2 more damage. |
-| `we_dig_the_canals` | Dig the Canals | working | uncommon | Lose 3 HP. Your next 2 cards this turn cost 1 less. |
 | `we_dirge` | Dirge | deed | uncommon | Deal 2 damage to ALL enemies, +2 for each Shade. |
-| `we_drink_deep` | Drink Deep | deed | common | Deal 13 damage. Feed 4. |
 | `we_dust_bread` | Dust-Bread | working | common | Spend 2 Shades: Feed 7. |
-| `we_dust_their_food` | Dust Their Food | working | rare | Spend all Shades. Feed 5 for each. Exhaust. |
-| `we_fall_away` | Fall Away | working | common | Your front bat dies (not your last). Gain 1 Energy. |
-| `we_feast_of_many` | Feast of Many | deed | rare | Deal 3 damage once for each bat. Feed 1 for each hit that got through. |
+| `we_echolocation` | Echolocation | working | common | Look at the top 3 cards of your draw pile. Put 1 into your hand and discard the others. |
+| `we_effigies` | Effigies | working | uncommon | Lose 4 HP. Add 2 Clay Bites to your hand. |
+| `we_exhumation` | Exhumation | working | rare | Spend all Shades. For every 2, a dead bat comes back full. |
+| `we_feathered_dead` | Feathered Dead | rite | rare | At the end of your turn, deal 3 damage to a random enemy for each missing bat. |
 | `we_fired_clay` | Fired Clay | rite | uncommon | Whenever you lose HP on your turn, gain 2 Block. |
+| `we_first_breath` | First Breath | working | uncommon | Lose 6 HP. Gain 3 Energy. Exhaust. |
+| `we_flurry` | Flurry | deed | starter | Deal 2 damage once for each bat. |
+| `we_foretaste` | Foretaste | deed | uncommon | Deal 3 damage. Your next attack this turn Feeds 2 more. |
+| `we_frenzy` | Frenzy | deed | rare | Deal 3 damage once for each bat. Feed 1 for each hit that got through. |
 | `we_full_belly` | Full Belly | rite | uncommon | Whenever you Feed at full HP, gain 2 Block. |
 | `we_glut` | Glut | deed | rare | Spend all your Surplus. Deal 3 damage for each. |
+| `we_gnawing` | Gnawing | deed | uncommon | Deal 2 damage three times. Feed 1. |
+| `we_godslain` | Godslain | rite | rare | At the start of your turn, lose 3 HP and gain 1 Energy. |
+| `we_godswarm` | Godswarm | rite | rare | At the end of your turn, deal 1 damage to ALL enemies once for each bat. |
 | `we_gorge` | Gorge | deed | uncommon | Deal 10 damage. Feed 3. If it dies, Feed 3 more. |
 | `we_grave_dirt` | Grave Dirt | deed | common | Deal 7 damage. If a bat died since your last turn, deal 7 more. |
-| `we_hang_together` | Hang Together | working | common | Gain 6 Block. Next turn, draw 1 card. |
+| `we_grave_supper` | Grave Supper | working | rare | Spend all Shades. Feed 5 for each. Exhaust. |
+| `we_gravecall` | Gravecall | working | uncommon | Lose 4 HP. Gain 1 Shade. Draw 1 card. |
 | `we_haunting` | Haunting | working | uncommon | Apply 2 Liable. Spend 1 Shade: apply 2 Doubt too. |
-| `we_hearing_in_the_dark` | Hearing in the Dark | working | common | Look at the top 3 cards of your draw pile. Put 1 into your hand and discard the others. |
 | `we_heart_drum` | Heart Drum | rite | rare | Whenever you lose HP on your turn, draw 1 card (at most 3 each turn). |
 | `we_heartbeat` | Heartbeat | working | starter | Draw 2 cards. If a bat died since your last turn, draw 1 more. |
-| `we_heavy_with_blood` | Heavy with Blood | deed | uncommon | Deal 6 damage, +1 for every 2 Surplus. |
-| `we_hive_of_night` | Hive of Night | rite | rare | Gain 1 bat for this fight. It arrives full. |
-| `we_house_of_dust` | House of Dust | rite | rare | Whenever a bat dies, gain 1 more Shade and draw 1 card. |
+| `we_homing` | Homing | working | uncommon | Feed 5. Exhaust. |
 | `we_huddle` | Huddle | working | starter | Gain 5 Block. |
 | `we_insatiable` | Insatiable | rite | rare | Your Feed heals 1 more. |
+| `we_irkalla` | Irkalla | rite | rare | Whenever a bat dies, gain 1 more Shade and draw 1 card. |
+| `we_lancet` | Lancet | deed | common | Deal 8 damage. Feed 2. |
 | `we_leech` | Leech | deed | uncommon | Retain. Deal 6 damage. Feed 3. |
-| `we_lent_to_the_clay` | Lent to the Clay | rite | rare | At the start of your turn, Feed the HP you lost during your last turn. |
 | `we_many_eyes` | Many Eyes | rite | uncommon | At the start of your turn, if no bat is missing, draw 1 card. |
 | `we_martyrs_due` | Martyr's Due | rite | uncommon | Whenever you lose HP on your turn, deal 3 damage to a random enemy. |
-| `we_mixed_with_blood` | Mixed with Blood | working | uncommon | Lose 5 HP. Your next attack this turn deals double damage. |
 | `we_mob` | Mob | deed | uncommon | Deal 4 damage to a random enemy once for each bat. |
+| `we_nighthive` | Nighthive | rite | rare | Gain 1 bat for this fight. It arrives full. |
+| `we_nightshroud` | Nightshroud | working | uncommon | Apply 1 Doubt to ALL enemies for each bat. Exhaust. |
 | `we_nip` | Nip | deed | common | Deal 3 damage. Feed 1. |
 | `we_one_cloud` | One Cloud | working | rare | Until your next turn, the first time a bat dies, you Take Wing for free. |
-| `we_open_the_vein` | Open the Vein | deed | common | Deal 8 damage. Feed 2. |
 | `we_overflowing_cup` | Overflowing Cup | working | rare | Double your Surplus. Exhaust. |
-| `we_pick_at_the_bones` | Pick at the Bones | deed | uncommon | Deal 2 damage three times. Feed 1. |
-| `we_pound_the_clay` | Pound the Clay | deed | uncommon | Deal 8 damage twice. If you lost HP this turn, three times. |
+| `we_payback` | Payback | rite | rare | At the start of your turn, Feed the HP you lost during your last turn. |
+| `we_phantom_wings` | Phantom Wings | rite | rare | Dead bats still count for your draw. |
+| `we_pounding` | Pounding | deed | uncommon | Deal 8 damage twice. If you lost HP this turn, three times. |
 | `we_red_harvest` | Red Harvest | rite | rare | Whenever an enemy dies, Feed 5. |
 | `we_rend` | Rend | deed | common | Lose 2 HP. Deal 11 damage. |
 | `we_restless_dead` | Restless Dead | rite | uncommon | Whenever a bat dies, deal 4 damage to ALL enemies. |
-| `we_return_from_below` | Return from Below | working | rare | Spend all Shades. For every 2, a dead bat comes back full. |
-| `we_rise_again` | Rise Again | working | uncommon | Spend 2 Shades: gain 2 Energy and draw 2 cards. |
+| `we_revenant` | Revenant | working | uncommon | Spend 2 Shades: gain 2 Energy and draw 2 cards. |
+| `we_revolt` | Revolt | deed | rare | Lose 8 HP. Deal 30 damage. |
+| `we_roost` | Roost | working | common | Gain 6 Block. Next turn, draw 1 card. |
 | `we_screech` | Screech | working | common | Apply 1 Doubt to ALL enemies. |
 | `we_sevenfold_dark` | Sevenfold Dark | deed | rare | Deal 5 damage. Repeat once for each Shade (max 6). |
-| `we_shaped_from_clay` | Shaped from Clay | working | uncommon | Lose 4 HP. Add 2 Clay Bites to your hand. |
+| `we_shadeveil` | Shadeveil | working | common | Gain 5 Block, +2 for each Shade. |
+| `we_shedding` | Shedding | working | common | Your front bat dies (not your last). Gain 1 Energy. |
 | `we_spilt_blood` | Spilt Blood | working | uncommon | Spend 5 Surplus: gain 2 Energy. |
 | `we_spit_blood` | Spit Blood | deed | common | Lose 1 HP. Deal 6 damage. |
-| `we_strike_against_the_gods` | Strike Against the Gods | rite | rare | Cards that make you lose HP cost 1 less. |
-| `we_swarm_of_the_dead_god` | Swarm of the Dead God | rite | rare | At the end of your turn, deal 1 damage to ALL enemies once for each bat. |
-| `we_swarm_out` | Swarm Out | deed | starter | Deal 2 damage once for each bat. |
 | `we_swarm_strike` | Swarm Strike | deed | uncommon | Deal 3 damage, +2 for each bat. |
-| `we_taste_first` | Taste First | deed | uncommon | Deal 3 damage. Your next attack this turn Feeds 2 more. |
-| `we_the_ghost_in_the_clay` | The Ghost in the Clay | rite | uncommon | At the end of your turn, spend 1 Shade to gain 8 Block. |
-| `we_the_ghost_remains` | The Ghost Remains | rite | rare | Dead bats still count for your draw. |
-| `we_the_slaughtered_god` | The Slaughtered God | rite | rare | At the start of your turn, lose 3 HP and gain 1 Energy. |
 | `we_thirst` | Thirst | working | uncommon | This turn, your Feed heals 1 more. Draw 1 card. |
 | `we_thousand_wings` | Thousand Wings | rite | rare | Cards that count your bats count 2 more. |
-| `we_through_the_seven_gates` | Through the Seven Gates | working | rare | Your bats die until one is left. For each, gain 1 Energy and draw 1 card. Exhaust. |
+| `we_toothcloud` | Toothcloud | deed | common | Deal 2 damage to ALL enemies once for each bat. |
 | `we_twin_fangs` | Twin Fangs | deed | common | Deal 4 damage twice. Feed 2. |
-| `we_umbrella_of_wings` | Umbrella of Wings | working | uncommon | Gain 5 Block. If two or more enemies intend to attack, gain 5 more. |
-| `we_veil_of_shades` | Veil of Shades | working | common | Gain 5 Block, +2 for each Shade. |
-| `we_vein_of_the_world` | Vein of the World | rite | rare | Whenever you Feed, deal that much damage to a random enemy. |
+| `we_unmaking` | Unmaking | working | rare | Your bats die until one is left. For each, gain 1 Energy and draw 1 card. Exhaust. |
+| `we_uprising` | Uprising | rite | rare | Cards that make you lose HP cost 1 less. |
 | `we_vengeful_clay` | Vengeful Clay | deed | uncommon | Deal 4 damage, +2 for each HP you lost this turn (max +16). |
-| `we_wall_of_wings` | Wall of Wings | working | uncommon | Gain 3 Block for each bat. |
 | `we_warm_wings` | Warm Wings | working | common | Gain 6 Block. If your HP is full, draw 1 card. |
 | `we_wet_clay` | Wet Clay | working | common | Gain 5 Block. If you lost HP this turn, gain 5 more. |
 | `we_wingbeat` | Wingbeat | working | common | Gain 4 Block. Draw 1 card for each missing bat (max 3). |
-| `we_wings_of_the_dead` | Wings of the Dead | working | uncommon | Gain 4 Block. Spend all Shades: gain 4 more for each. |
+| `we_wingwall` | Wingwall | working | uncommon | Gain 3 Block for each bat. |
+| `we_world_vein` | World Vein | rite | rare | Whenever you Feed, deal that much damage to a random enemy. |
 
 ### Given in play — 56
 

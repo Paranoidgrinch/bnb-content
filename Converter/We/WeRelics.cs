@@ -37,9 +37,9 @@ public static class WeRelics
     public const string TabletShard = "we_relic_tablet_shard";
 
     // The Aspects (§2.8) and the relic that grants them.
-    public const string AspectRecalled = "we_aspect_recalled";
-    public const string AspectWingedGod = "we_aspect_winged_god";
-    public const string AspectWrittenBackIn = "we_aspect_written_back_in";
+    public const string AspectQuickened = "we_aspect_quickened";
+    public const string AspectGodblood = "we_aspect_godblood";
+    public const string AspectWeIla = "we_aspect_we_ila";
     public const string ReclaimedBlood = "we_relic_reclaimed_blood";
 
     // The run's side: Surplus banked as drops (10 = 1 Reclaimed Blood), the Aspect reached, Tablet Shard owned.
@@ -111,8 +111,8 @@ public static class WeRelics
         Own(NightPerch, "Night Perch", Rarity.Common, "Whenever a bat dies, gain 5 Block.",
             Rules(NightPerch, "Night Perch", "Whenever a bat dies, gain 5 Block.",
                 OnBatDies(() => SL.Block(Self, 5)))),
-        Own(CopperFang, "Copper Fang", Rarity.Common, "Bite and Swarm Out deal 3 more damage.",
-            Plain(CopperFang, "Copper Fang", "Bite and Swarm Out deal 3 more damage.",
+        Own(CopperFang, "Copper Fang", Rarity.Common, "Bite and Flurry deal 3 more damage.",
+            Plain(CopperFang, "Copper Fang", "Bite and Flurry deal 3 more damage.",
             [
                 new PassiveModifierData(PassiveModifierPipeline.DamageDealt, PassiveModifierOperation.AddFlat, 3,
                     RestrictSourceCardTag: StarterAttackTag, OncePerAction: true),
@@ -197,13 +197,13 @@ public static class WeRelics
 
     private static IEnumerable<BnbRelic> Aspects() =>
     [
-        Aspect(AspectRecalled, "Recalled", "Aspect. You have 1 more bat.",
-            Plain(AspectRecalled, "Recalled", "Aspect. You have 1 more bat.",
+        Aspect(AspectQuickened, "Quickened", "Aspect. You have 1 more bat.",
+            Plain(AspectQuickened, "Quickened", "Aspect. You have 1 more bat.",
                 tags: [StandardCombatIds.HealthSegmentsTag.value])),
-        Aspect(AspectWingedGod, "Winged God", "Aspect. Your Feed heals 1 more.",
-            Plain(AspectWingedGod, "Winged God", "Aspect. Your Feed heals 1 more.")),
-        Aspect(AspectWrittenBackIn, "Written Back In", "Aspect. You have 1 more bat.",
-            Plain(AspectWrittenBackIn, "Written Back In", "Aspect. You have 1 more bat.",
+        Aspect(AspectGodblood, "Godblood", "Aspect. Your Feed heals 1 more.",
+            Plain(AspectGodblood, "Godblood", "Aspect. Your Feed heals 1 more.")),
+        Aspect(AspectWeIla, "Wê-ila", "Aspect. You have 1 more bat.",
+            Plain(AspectWeIla, "Wê-ila", "Aspect. You have 1 more bat.",
                 tags: [StandardCombatIds.HealthSegmentsTag.value])),
         new(ReclaimedBlood, "Reclaimed Blood",
             "Surplus left at the end of a fight becomes Reclaimed Blood (10 Surplus each). At 8, 20 and 35 you take a new Aspect.",
@@ -248,9 +248,9 @@ public static class WeRelics
 
         return RunPrograms.On<CombatResolvedRunEvent>(
             RunEffectTemplates.ChangeCounter(BloodDrops, RunEventValues.CombatCounter(WeKeywords.Surplus)),
-            Step(0, AspectThresholds[0], AspectRecalled, bat: true),
-            Step(1, AspectThresholds[1], AspectWingedGod, bat: false),
-            Step(2, AspectThresholds[2], AspectWrittenBackIn, bat: true),
+            Step(0, AspectThresholds[0], AspectQuickened, bat: true),
+            Step(1, AspectThresholds[1], AspectGodblood, bat: false),
+            Step(2, AspectThresholds[2], AspectWeIla, bat: true),
             SetNextAspectAt());
     }
 

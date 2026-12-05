@@ -12,7 +12,7 @@ namespace BnbContent.Converter.We;
 
 // The statuses his Rites leave on him (we_master.md §4). A Rite's card installs its status; a Rite whose upgrade
 // changes a number installs its "+" status instead, and every rule counts its own stacks, so a second copy works
-// twice. Feed-side rites (Full Belly, Insatiable, Vein of the World) and the bat count (Thousand Wings) are read where
+// twice. Feed-side rites (Full Belly, Insatiable, World Vein) and the bat count (Thousand Wings) are read where
 // a Feed or a count happens (WeKeywords); Dense Swarm is kept in step with his bats by the bats status.
 public static class WeRites
 {
@@ -21,8 +21,8 @@ public static class WeRites
     public const string RedHarvest = "we_rite_red_harvest";
     public const string RedHarvestPlus = "we_rite_red_harvest+";
     public const string Insatiable = "we_rite_insatiable";
-    public const string VeinOfTheWorld = "we_rite_vein_of_the_world";
-    public const string VeinOfTheWorldPlus = "we_rite_vein_of_the_world+";
+    public const string WorldVein = "we_rite_world_vein";
+    public const string WorldVeinPlus = "we_rite_world_vein+";
     public const string DenseSwarm = "we_rite_dense_swarm";
     public const string DenseSwarmPlus = "we_rite_dense_swarm+";
     public const string DenseBonus = "we_dense_bonus";
@@ -30,29 +30,29 @@ public static class WeRites
     public const string ManyEyesPlus = "we_rite_many_eyes+";
     public const string ThousandWings = "we_rite_thousand_wings";
     public const string ThousandWingsPlus = "we_rite_thousand_wings+";
-    public const string SwarmOfTheDeadGod = "we_rite_swarm_of_the_dead_god";
-    public const string SwarmOfTheDeadGodPlus = "we_rite_swarm_of_the_dead_god+";
+    public const string Godswarm = "we_rite_godswarm";
+    public const string GodswarmPlus = "we_rite_godswarm+";
     public const string FiredClay = "we_rite_fired_clay";
     public const string FiredClayPlus = "we_rite_fired_clay+";
     public const string MartyrsDue = "we_rite_martyrs_due";
     public const string MartyrsDuePlus = "we_rite_martyrs_due+";
-    public const string SlaughteredGod = "we_rite_the_slaughtered_god";
-    public const string SlaughteredGodPlus = "we_rite_the_slaughtered_god+";
+    public const string Godslain = "we_rite_godslain";
+    public const string GodslainPlus = "we_rite_godslain+";
     public const string HeartDrum = "we_rite_heart_drum";
     public const string HeartDrumPlus = "we_rite_heart_drum+";
     public const string HeartDrumDrawn = "we_heart_drum_drawn";
-    public const string StrikeAgainstTheGods = "we_rite_strike_against_the_gods";
-    public const string LentToTheClay = "we_rite_lent_to_the_clay";
-    public const string LentToTheClayPlus = "we_rite_lent_to_the_clay+";
+    public const string Uprising = "we_rite_uprising";
+    public const string Payback = "we_rite_payback";
+    public const string PaybackPlus = "we_rite_payback+";
     public const string RestlessDead = "we_rite_restless_dead";
     public const string RestlessDeadPlus = "we_rite_restless_dead+";
-    public const string GhostInTheClay = "we_rite_the_ghost_in_the_clay";
-    public const string GhostInTheClayPlus = "we_rite_the_ghost_in_the_clay+";
-    public const string HouseOfDust = "we_rite_house_of_dust";
-    public const string HouseOfDustPlus = "we_rite_house_of_dust+";
-    public const string ClothedLikeBirds = "we_rite_clothed_like_birds";
-    public const string ClothedLikeBirdsPlus = "we_rite_clothed_like_birds+";
-    public const string GhostRemains = "we_rite_the_ghost_remains";
+    public const string ClayGhost = "we_rite_clay_ghost";
+    public const string ClayGhostPlus = "we_rite_clay_ghost+";
+    public const string Irkalla = "we_rite_irkalla";
+    public const string IrkallaPlus = "we_rite_irkalla+";
+    public const string FeatheredDead = "we_rite_feathered_dead";
+    public const string FeatheredDeadPlus = "we_rite_feathered_dead+";
+    public const string PhantomWings = "we_rite_phantom_wings";
 
     private static ICombatantTargetSelector Self => CombatantTargetSelectors.Source;
     private static ICombatantTargetSelector Hurt => WeKeywords.Hurt;
@@ -143,7 +143,7 @@ public static class WeRites
                 nameof(TriggerEvent.CardsDrawn)),
         ]);
 
-    private static StatusData SwarmOfTheDeadGodRite(string id, bool block) => Rite(id, "Swarm of the Dead God",
+    private static StatusData GodswarmRite(string id, bool block) => Rite(id, "Godswarm",
         block
             ? "At the end of your turn, deal 1 damage to ALL enemies once for each bat, and gain 1 Block for each bat."
             : "At the end of your turn, deal 1 damage to ALL enemies once for each bat.",
@@ -169,7 +169,7 @@ public static class WeRites
                 RandomEnemyHit(DR.C(damage)))),
         ]);
 
-    private static StatusData SlaughteredGodRite(string id, bool draw) => Rite(id, "The Slaughtered God",
+    private static StatusData GodslainRite(string id, bool draw) => Rite(id, "Godslain",
         draw
             ? "At the start of your turn, lose 3 HP, gain 1 Energy and draw 1 card."
             : "At the start of your turn, lose 3 HP and gain 1 Energy.",
@@ -194,7 +194,7 @@ public static class WeRites
             On(TriggerEvent.TurnEnded, TE.Set(Self, HeartDrumDrawn, 0)),
         ]);
 
-    private static StatusData StrikeAgainstTheGodsRite() => Rite(StrikeAgainstTheGods, "Strike Against the Gods",
+    private static StatusData UprisingRite() => Rite(Uprising, "Uprising",
         "Cards that make you lose HP cost 1 less.",
         passives:
         [
@@ -202,7 +202,7 @@ public static class WeRites
                 RestrictDamageKind: null, RestrictSourceCardTag: WeKeywords.BloodPriceTag),
         ]);
 
-    private static StatusData LentToTheClayRite(string id, int extra) => Rite(id, "Lent to the Clay",
+    private static StatusData PaybackRite(string id, int extra) => Rite(id, "Payback",
         extra == 0
             ? "At the start of your turn, Feed the HP you lost during your last turn."
             : $"At the start of your turn, Feed the HP you lost during your last turn, plus {extra}.",
@@ -226,7 +226,7 @@ public static class WeRites
                 SL.Each(Enemies, SL.Hit(It, SL.Times(SL.Amount, damage))))),
         ]);
 
-    private static StatusData GhostInTheClayRite(string id, int block) => Rite(id, "The Ghost in the Clay",
+    private static StatusData ClayGhostRite(string id, int block) => Rite(id, "Clay Ghost",
         $"At the end of your turn, spend 1 Shade to gain {block} Block.",
         triggers:
         [
@@ -235,7 +235,7 @@ public static class WeRites
                     TE.Seq(TE.Adjust(Self, WeKeywords.Shades, TE.C(-1)), TE.Block(Self, block))))),
         ]);
 
-    private static StatusData HouseOfDustRite(string id, int block) => Rite(id, "House of Dust",
+    private static StatusData IrkallaRite(string id, int block) => Rite(id, "Irkalla",
         block == 0
             ? "Whenever a bat dies, gain 1 more Shade and draw 1 card."
             : $"Whenever a bat dies, gain 1 more Shade, draw 1 card and gain {block} Block.",
@@ -249,7 +249,7 @@ public static class WeRites
                     block == 0 ? SL.Nothing : SL.Block(Self, block))))),
         ]);
 
-    private static StatusData ClothedLikeBirdsRite(string id, int damage) => Rite(id, "Clothed Like Birds",
+    private static StatusData FeatheredDeadRite(string id, int damage) => Rite(id, "Feathered Dead",
         $"At the end of your turn, deal {damage} damage to a random enemy for each missing bat.",
         triggers:
         [
@@ -258,7 +258,7 @@ public static class WeRites
                     RandomEnemyHit(TE.C(damage))))),
         ]);
 
-    private static StatusData GhostRemainsRite() => Rite(GhostRemains, "The Ghost Remains",
+    private static StatusData PhantomWingsRite() => Rite(PhantomWings, "Phantom Wings",
         "Dead bats still count for your draw.",
         passives:
         [
@@ -273,8 +273,8 @@ public static class WeRites
         RedHarvestRite(RedHarvest, 5),
         RedHarvestRite(RedHarvestPlus, 8),
         Rite(Insatiable, "Insatiable", "Your Feed heals 1 more."),
-        Rite(VeinOfTheWorld, "Vein of the World", "Whenever you Feed, deal that much damage to a random enemy."),
-        Rite(VeinOfTheWorldPlus, "Vein of the World", "Whenever you Feed, deal that much damage to ALL enemies."),
+        Rite(WorldVein, "World Vein", "Whenever you Feed, deal that much damage to a random enemy."),
+        Rite(WorldVeinPlus, "World Vein", "Whenever you Feed, deal that much damage to ALL enemies."),
         DenseSwarmRite(DenseSwarm, 2),
         DenseSwarmRite(DenseSwarmPlus, 3),
         DenseBonusStatus(),
@@ -282,27 +282,27 @@ public static class WeRites
         ManyEyesRite(ManyEyesPlus, 3),
         Rite(ThousandWings, "Thousand Wings", "Cards that count your bats count 2 more."),
         Rite(ThousandWingsPlus, "Thousand Wings", "Cards that count your bats count 3 more."),
-        SwarmOfTheDeadGodRite(SwarmOfTheDeadGod, block: false),
-        SwarmOfTheDeadGodRite(SwarmOfTheDeadGodPlus, block: true),
+        GodswarmRite(Godswarm, block: false),
+        GodswarmRite(GodswarmPlus, block: true),
         FiredClayRite(FiredClay, 2),
         FiredClayRite(FiredClayPlus, 3),
         MartyrsDueRite(MartyrsDue, 3),
         MartyrsDueRite(MartyrsDuePlus, 5),
-        SlaughteredGodRite(SlaughteredGod, draw: false),
-        SlaughteredGodRite(SlaughteredGodPlus, draw: true),
+        GodslainRite(Godslain, draw: false),
+        GodslainRite(GodslainPlus, draw: true),
         HeartDrumRite(HeartDrum, 3),
         HeartDrumRite(HeartDrumPlus, 4),
-        StrikeAgainstTheGodsRite(),
-        LentToTheClayRite(LentToTheClay, 0),
-        LentToTheClayRite(LentToTheClayPlus, 3),
+        UprisingRite(),
+        PaybackRite(Payback, 0),
+        PaybackRite(PaybackPlus, 3),
         RestlessDeadRite(RestlessDead, 4),
         RestlessDeadRite(RestlessDeadPlus, 6),
-        GhostInTheClayRite(GhostInTheClay, 8),
-        GhostInTheClayRite(GhostInTheClayPlus, 11),
-        HouseOfDustRite(HouseOfDust, 0),
-        HouseOfDustRite(HouseOfDustPlus, 3),
-        ClothedLikeBirdsRite(ClothedLikeBirds, 3),
-        ClothedLikeBirdsRite(ClothedLikeBirdsPlus, 4),
-        GhostRemainsRite(),
+        ClayGhostRite(ClayGhost, 8),
+        ClayGhostRite(ClayGhostPlus, 11),
+        IrkallaRite(Irkalla, 0),
+        IrkallaRite(IrkallaPlus, 3),
+        FeatheredDeadRite(FeatheredDead, 3),
+        FeatheredDeadRite(FeatheredDeadPlus, 4),
+        PhantomWingsRite(),
     ];
 }

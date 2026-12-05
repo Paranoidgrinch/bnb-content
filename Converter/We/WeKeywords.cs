@@ -21,7 +21,7 @@ public static class WeKeywords
     // ── statuses ─────────────────────────────────────────────────────────────────────────────────────────────
 
     // His bats: the stacks are how many (tagged health_segments). His draw follows the living ones, never fewer than
-    // two. Worn every fight; Aspects, Hive of Night and some relics add bats as statuses of their own, tagged alike.
+    // two. Worn every fight; Aspects, Nighthive and some relics add bats as statuses of their own, tagged alike.
     public const string Bats = "we_bats";
 
     // The one-bat limit, apart from the bats so a relic can change it without touching them: Second Heart's two bats a
@@ -29,7 +29,7 @@ public static class WeKeywords
     public const string BatLimit = "we_bat_limit";
     public const string BatLimitTwo = "we_bat_limit_two";
 
-    // Hive of Night's bat for this fight.
+    // Nighthive's bat for this fight.
     public const string HiveBat = "we_hive_bat";
 
     // Shades: one for every bat that dies (§2.9).
@@ -44,15 +44,15 @@ public static class WeKeywords
     // "This turn, your Feed heals 1 more" (Thirst), gone at his turn's end.
     public const string Thirst = "we_thirst_this_turn";
 
-    // "Your next attack this turn Feeds 2 more" (Taste First) and "deals double damage" (Mixed with Blood): spent when
+    // "Your next attack this turn Feeds 2 more" (Foretaste) and "deals double damage" (Bloodclay): spent when
     // the next Deed resolves.
-    public const string TasteFirst = "we_taste_first_next";
-    public const string MixedWithBlood = "we_mixed_next";
+    public const string Foretaste = "we_taste_first_next";
+    public const string Bloodclay = "we_mixed_next";
 
-    // "Your next 2 cards this turn cost 1 less" (Dig the Canals).
-    public const string DigTheCanals = "we_canal_discount";
+    // "Your next 2 cards this turn cost 1 less" (Canal Work).
+    public const string CanalWork = "we_canal_discount";
 
-    // "Next turn, draw 1 card" (Hang Together).
+    // "Next turn, draw 1 card" (Roost).
     public const string NextTurnDraw = "we_next_turn_draw";
 
     // One Cloud: until his next turn, the first bat that dies gives him the wing for nothing.
@@ -70,7 +70,7 @@ public static class WeKeywords
     public const string WingPriceShown = "we_wing_price";
     public const string SurplusCapShown = "we_surplus_cap";
 
-    // HP lost during his own turn (reset at its end), during the fight, and during his last turn (for Lent to the Clay).
+    // HP lost during his own turn (reset at its end), during the fight, and during his last turn (for Payback).
     public const string LostThisTurn = "we_lost_this_turn";
     public const string LostThisFight = "we_lost_this_fight";
     public const string LostLastTurn = "we_lost_last_turn";
@@ -91,7 +91,7 @@ public static class WeKeywords
     public const int SurplusCap = 20;
     public const int WingPrice = 10;
 
-    // The tag on every card that makes him lose HP (Strike Against the Gods prices them, Potter's Wheel shrinks them).
+    // The tag on every card that makes him lose HP (Uprising prices them, Potter's Wheel shrinks them).
     public const string BloodPriceTag = "we_blood_price";
 
     // ── the card side (CombatNodeModel) ──────────────────────────────────────────────────────────────────────
@@ -135,24 +135,24 @@ public static class WeKeywords
     // The Surplus the pool holds: 20, 30 with Cracked Bowl.
     internal static CombatAmountSpec Cap => Plus(C(SurplusCap), Mul(Own(WeRelics.CrackedBowl), 10));
 
-    // How much a "Feed N" heals: N, more under Insatiable, the Winged God and Glutton's Bowl, Thirst this turn and Taste
+    // How much a "Feed N" heals: N, more under Insatiable, Godblood and Glutton's Bowl, Thirst this turn and Taste
     // First for the next attack, one less under Funeral Bell; never below zero.
     internal static CombatAmountSpec FeedOf(int n, bool attack) =>
         MaxOf(C(0), Plus(C(n), Plus(
-            Plus(Own(WeRites.Insatiable), Plus(Own(WeRelics.AspectWingedGod), Mul(Own(WeRelics.GluttonsBowl), 2))),
-            Minus(Plus(Own(Thirst), attack ? Own(TasteFirst) : C(0)), Own(WeRelics.FuneralBell)))));
+            Plus(Own(WeRites.Insatiable), Plus(Own(WeRelics.AspectGodblood), Mul(Own(WeRelics.GluttonsBowl), 2))),
+            Minus(Plus(Own(Thirst), attack ? Own(Foretaste) : C(0)), Own(WeRelics.FuneralBell)))));
 
     // Feed: heal, and what goes past max HP fills the pool (§2.4–§2.5). The overflow is counted before the heal lands.
-    // Full Belly answers a Feed at full HP with Block; Vein of the World answers every Feed with as much damage.
+    // Full Belly answers a Feed at full HP with Block; World Vein answers every Feed with as much damage.
     internal static CombatNodeModel FeedNow(CombatAmountSpec amount) =>
         Seq(SetCounter(FeedAmount, amount),
             If(FullHp, Block(Plus(Mul(Own(WeRites.FullBelly), 2), Mul(Own(WeRites.FullBellyPlus), 3)))),
             SetCounter(Surplus, MinOf(Cap, Plus(Counter(Surplus),
                 MaxOf(C(0), Minus(Counter(FeedAmount), new CombatAmountSpec("missingHealth", SelectorKey: You)))))),
             new CombatNodeModel("heal", You, Counter(FeedAmount)),
-            If(HasStacks(WeRites.VeinOfTheWorld, 1, You), Repeat(Own(WeRites.VeinOfTheWorld),
+            If(HasStacks(WeRites.WorldVein, 1, You), Repeat(Own(WeRites.WorldVein),
                 CombatNodeModel.RandomTargets(AllEnemies, C(1), Damage(Counter(FeedAmount), It)))),
-            If(HasStacks(WeRites.VeinOfTheWorldPlus, 1, You), Repeat(Own(WeRites.VeinOfTheWorldPlus),
+            If(HasStacks(WeRites.WorldVeinPlus, 1, You), Repeat(Own(WeRites.WorldVeinPlus),
                 CombatNodeModel.ForEach(AllEnemies, Damage(Counter(FeedAmount), It)))));
 
     internal const string It = "iterationTarget";
@@ -169,7 +169,7 @@ public static class WeKeywords
         ICombatExpression<T, int> Sub(ICombatExpression<T, int> a, ICombatExpression<T, int> b) => new SubtractExpression<T>(a, b);
         ICombatExpression<T, int> Mul2(ICombatExpression<T, int> a, int k) => new MultiplyExpression<T>(a, K(k));
         var amount = new MaxExpression<T>(K(0), Add(n, Sub(
-            Add(Own<T>(WeRites.Insatiable), Add(Own<T>(WeRelics.AspectWingedGod), Add(Mul2(Own<T>(WeRelics.GluttonsBowl), 2), Own<T>(Thirst)))),
+            Add(Own<T>(WeRites.Insatiable), Add(Own<T>(WeRelics.AspectGodblood), Add(Mul2(Own<T>(WeRelics.GluttonsBowl), 2), Own<T>(Thirst)))),
             Own<T>(WeRelics.FuneralBell))));
         var counter = new CombatantCounterExpression<T>(who, new CounterId(FeedAmount));
         var surplus = new CombatantCounterExpression<T>(who, new CounterId(Surplus));
@@ -183,10 +183,10 @@ public static class WeKeywords
             new SetCombatantCounterNode<T>(who, new CounterId(Surplus), new MinExpression<T>(cap, Add(surplus,
                 new MaxExpression<T>(K(0), Sub(counter, new CombatantMissingHealthExpression<T>(who))))), relative: false),
             new HealNode<T>(who, counter),
-            new RepeatEffectNode<T>(Own<T>(WeRites.VeinOfTheWorld),
+            new RepeatEffectNode<T>(Own<T>(WeRites.WorldVein),
                 new RandomTargetSelectionNode<T>(Opponents, K(1),
                     new DealDamageNode<T>(CombatantTargetSelectors.IterationTarget, counter))),
-            new RepeatEffectNode<T>(Own<T>(WeRites.VeinOfTheWorldPlus),
+            new RepeatEffectNode<T>(Own<T>(WeRites.WorldVeinPlus),
                 new ForEachTargetEffectNode<T>(Opponents,
                     new DealDamageNode<T>(CombatantTargetSelectors.IterationTarget, counter))),
         ]);
@@ -202,12 +202,12 @@ public static class WeKeywords
                 Seq(SetCounter(Scratch, Minus(new CombatAmountSpec("damageDealtThisTurn", SelectorKey: You), Counter(Mark))),
                     If(CounterAtLeast(Scratch, 1), FeedNow(FeedOf(n, attack: true))))));
 
-    // A Deed's damage under Mixed with Blood: doubled while it waits for the next attack.
-    internal static CombatAmountSpec Hit(int n) => Plus(C(n), Mul(Own(MixedWithBlood), n));
+    // A Deed's damage under Bloodclay: doubled while it waits for the next attack.
+    internal static CombatAmountSpec Hit(int n) => Plus(C(n), Mul(Own(Bloodclay), n));
 
-    internal static CombatAmountSpec Hit(CombatAmountSpec n) => Plus(n, CombatAmountSpec.Binary("mul", Own(MixedWithBlood), n));
+    internal static CombatAmountSpec Hit(CombatAmountSpec n) => Plus(n, CombatAmountSpec.Binary("mul", Own(Bloodclay), n));
 
-    // "Deal N damage": the target, shaped by Mixed with Blood.
+    // "Deal N damage": the target, shaped by Bloodclay.
     internal static CombatNodeModel Strike(int n, string to = Target) => Damage(Hit(n), to);
 
     internal static CombatNodeModel Strike(CombatAmountSpec n, string to = Target) => Damage(Hit(n), to);
@@ -289,9 +289,9 @@ public static class WeKeywords
                 TE.Set(Self, DiedSince, 0),
                 TE.Set(Self, MyTurn, 0),
                 TE.Remove(Self, Thirst),
-                TE.Remove(Self, TasteFirst),
-                TE.Remove(Self, MixedWithBlood),
-                TE.Remove(Self, DigTheCanals))),
+                TE.Remove(Self, Foretaste),
+                TE.Remove(Self, Bloodclay),
+                TE.Remove(Self, CanalWork))),
         ],
         passives:
         [
@@ -348,15 +348,15 @@ public static class WeKeywords
         BatsStatus(),
         Limit(BatLimit, 1),
         Limit(BatLimitTwo, 2),
-        ExtraBat(HiveBat, "Hive of Night", "One more bat for this fight."),
+        ExtraBat(HiveBat, "Nighthive", "One more bat for this fight."),
         .. Terms.Select(t => Status(t.Id, t.Name, StatusPolarity.Neutral, t.Text)),
         Marker(Shades, "Shades", "One for each bat of yours that died this fight. Some cards count or spend them."),
         OnTheWingStatus(),
         Marker(Thirst, "Thirst", "This turn, your Feed heals 1 more for each."),
-        .. WithUntilNextDeed(Marker(TasteFirst, "Taste First", "Your next attack this turn Feeds 1 more for each."), TasteFirst),
-        .. WithUntilNextDeed(Marker(MixedWithBlood, "Mixed with Blood", "Your next attack this turn deals double damage."),
-            MixedWithBlood),
-        DigTheCanalsStatus(),
+        .. WithUntilNextDeed(Marker(Foretaste, "Foretaste", "Your next attack this turn Feeds 1 more for each."), Foretaste),
+        .. WithUntilNextDeed(Marker(Bloodclay, "Bloodclay", "Your next attack this turn deals double damage."),
+            Bloodclay),
+        CanalWorkStatus(),
         NextTurnDrawStatus(),
         OneCloudStatus(),
     ];
@@ -373,9 +373,9 @@ public static class WeKeywords
         ]);
 
     // Each card costs 1 less while it stands; every card played spends a stack.
-    private static StatusData DigTheCanalsStatus() => Status(DigTheCanals, "Dig the Canals", StatusPolarity.Buff,
+    private static StatusData CanalWorkStatus() => Status(CanalWork, "Canal Work", StatusPolarity.Buff,
         "Your next cards this turn cost 1 less, one card for each.",
-        triggers: [On(TriggerEvent.CardPlayed, N<CardPlayedTriggeredEffectContext>.Adjust(Self, DigTheCanals,
+        triggers: [On(TriggerEvent.CardPlayed, N<CardPlayedTriggeredEffectContext>.Adjust(Self, CanalWork,
             N<CardPlayedTriggeredEffectContext>.C(-1)))],
         passives:
         [
@@ -383,7 +383,7 @@ public static class WeKeywords
         ]);
 
     // At his next turn's opening hand, the cards are drawn and the status goes.
-    private static StatusData NextTurnDrawStatus() => Status(NextTurnDraw, "Hang Together", StatusPolarity.Buff,
+    private static StatusData NextTurnDrawStatus() => Status(NextTurnDraw, "Roost", StatusPolarity.Buff,
         "Next turn, draw 1 card for each.",
         triggers:
         [
@@ -393,7 +393,7 @@ public static class WeKeywords
                 nameof(TriggerEvent.CardsDrawn)),
         ]);
 
-    // Taste First and Mixed with Blood wait for the next Deed and are spent when it has resolved.
+    // Foretaste and Bloodclay wait for the next Deed and are spent when it has resolved.
     private static IEnumerable<StatusData> WithUntilNextDeed(StatusData status, string id) =>
         [status with { Triggers = [.. status.Triggers, .. UntilNextDeedResolves(id)] }];
 

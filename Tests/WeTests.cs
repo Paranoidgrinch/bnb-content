@@ -107,10 +107,10 @@ public class WeTests
     [Fact]
     public void Take_wing_spends_ten_surplus_and_no_blow_lands()
     {
-        var (play, session, enemy) = Fight(Ten("we_call_back", "we_huddle", "we_call_back"), enemy: Biter, intent: BiteIntent);
+        var (play, session, enemy) = Fight(Ten("we_homing", "we_huddle", "we_homing"), enemy: Biter, intent: BiteIntent);
         using var _ = play;
-        Play(play, session, "we_call_back", Hero(play).Id);
-        Play(play, session, "we_call_back", Hero(play).Id);
+        Play(play, session, "we_homing", Hero(play).Id);
+        Play(play, session, "we_homing", Hero(play).Id);
         Assert.Equal(10, Surplus(play));
         UseTakeWing(play, session);
         Assert.Equal(0, Surplus(play));
@@ -124,13 +124,13 @@ public class WeTests
     [Fact]
     public void The_take_wing_button_reads_the_price_and_cap_his_relics_make()
     {
-        var (play, session, _) = Fight(Ten("we_call_back", "we_huddle", "we_call_back"),
+        var (play, session, _) = Fight(Ten("we_homing", "we_huddle", "we_homing"),
             relics: [WeRelics.OwlFeather, WeRelics.CrackedBowl]);
         using var _p = play;
         // Turn one already knows the relics: 10 − 5 (Owl Feather), cap 20 + 10 (Cracked Bowl).
         Assert.Equal(5, Counter(Hero(play), WeKeywords.WingPriceShown));
         Assert.Equal(30, Counter(Hero(play), WeKeywords.SurplusCapShown));
-        Play(play, session, "we_call_back", Hero(play).Id);
+        Play(play, session, "we_homing", Hero(play).Id);
         UseTakeWing(play, session);
         // The second time this fight costs 10 more.
         Assert.Equal(15, Counter(Hero(play), WeKeywords.WingPriceShown));
@@ -140,10 +140,10 @@ public class WeTests
     public void A_won_fight_banks_its_surplus_and_names_the_next_aspect()
     {
         var (play, session, enemy) = Fight(
-            ["we_call_back", "we_huddle", "we_bite", "we_huddle", "we_bite", "we_huddle", "we_bite", "we_huddle", "we_bite", "we_huddle"],
+            ["we_homing", "we_huddle", "we_bite", "we_huddle", "we_bite", "we_huddle", "we_bite", "we_huddle", "we_bite", "we_huddle"],
             enemy: Biter, intent: BiteIntent);
         using var _ = play;
-        Play(play, session, "we_call_back", Hero(play).Id);
+        Play(play, session, "we_homing", Hero(play).Id);
         var banked = Surplus(play);
         Assert.Equal(5, banked);
         // Bite it down; every Bite at full HP adds its Feed to the pool, which the fight's end banks.
@@ -181,13 +181,13 @@ public class WeTests
         Assert.Equal(0, Counter(Hero(play), WeKeywords.LostThisTurn));
     }
 
-    // Hive of Night while hurt: the new bat arrives full and nothing dies on the way (no Shade).
+    // Nighthive while hurt: the new bat arrives full and nothing dies on the way (no Shade).
     [Fact]
     public void A_bat_gained_while_hurt_arrives_full_and_kills_nothing()
     {
-        var (play, session, _) = Fight(Ten("we_hive_of_night"), health: 64);
+        var (play, session, _) = Fight(Ten("we_nighthive"), health: 64);
         using var _p = play;
-        Play(play, session, "we_hive_of_night", Hero(play).Id);
+        Play(play, session, "we_nighthive", Hero(play).Id);
         Assert.Equal(78, Hero(play).Health.Current);
         Assert.Equal(84, Hero(play).Health.Max);
         Assert.Equal(6, Living(play));
@@ -215,9 +215,9 @@ public class WeTests
     [Fact]
     public void His_own_price_passes_the_limit()
     {
-        var (play, session, enemy) = Fight(Ten("we_burn_the_tools"), health: 57);
+        var (play, session, enemy) = Fight(Ten("we_revolt"), health: 57);
         using var _ = play;
-        Play(play, session, "we_burn_the_tools", enemy);
+        Play(play, session, "we_revolt", enemy);
         // 8 HP paid whole, though the front bat held 1.
         Assert.Equal(49, Hero(play).Health.Current);
         Assert.Equal(8, Counter(Hero(play), WeKeywords.LostThisTurn));
@@ -226,21 +226,21 @@ public class WeTests
     [Fact]
     public void Swarm_out_hits_once_for_each_bat()
     {
-        var (play, session, enemy) = Fight(Ten("we_swarm_out"));
+        var (play, session, enemy) = Fight(Ten("we_flurry"));
         using var _ = play;
         var hp = Body(play, enemy).Health.Current;
-        Play(play, session, "we_swarm_out", enemy);
+        Play(play, session, "we_flurry", enemy);
         Assert.Equal(hp - 10, Body(play, enemy).Health.Current);
     }
 
     [Fact]
     public void Fall_away_kills_the_front_bat_for_a_shade_and_energy()
     {
-        var (play, session, _) = Fight(Ten("we_fall_away"), health: 60);
+        var (play, session, _) = Fight(Ten("we_shedding"), health: 60);
         using var _ = play;
         Play(play, session, "we_huddle", Hero(play).Id);  // below the Energy cap first
         var energy = Hero(play).Resources[StandardCombatIds.EnergyResource].Current;
-        Play(play, session, "we_fall_away", Hero(play).Id);
+        Play(play, session, "we_shedding", Hero(play).Id);
         Assert.Equal(56, Hero(play).Health.Current);
         Assert.Equal(1, Stacks(Hero(play), WeKeywords.Shades));
         Assert.Equal(energy + 1, Hero(play).Resources[StandardCombatIds.EnergyResource].Current);

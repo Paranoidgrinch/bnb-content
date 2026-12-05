@@ -169,26 +169,26 @@ public static class Progression
     public static Definition We { get; } = new(
         Converter.We.WeCharacter.Id,
         We_("""
-            nip open_the_vein twin_fangs cloud_of_teeth screech hearing_in_the_dark rend wet_clay spit_blood grave_dirt
-            veil_of_shades dust_bread
-            gorge leech taste_first swarm_strike call_back pick_at_the_bones bloodletting pound_the_clay
-            vengeful_clay rise_again burial_gift haunting
-            banquet hive_of_night the_slaughtered_god burn_the_tools sevenfold_dark house_of_dust
+            nip lancet twin_fangs toothcloud screech echolocation rend wet_clay spit_blood grave_dirt
+            shadeveil dust_bread
+            gorge leech foretaste swarm_strike homing gnawing bloodletting pounding
+            vengeful_clay revenant burial_gift haunting
+            banquet nighthive godslain revolt sevenfold_dark irkalla
             """),
         WeRelic("night_perch copper_fang bone_whistle cracked_bowl rams_horn_drum owl_feather blood_ledger funeral_bell gluttons_bowl"),
         [
-            new(2, "Feed I", We_("drink_deep warm_wings thirst heavy_with_blood"), []),
-            new(3, "Swarm I", We_("hang_together wingbeat wall_of_wings dense_swarm"), WeRelic("second_heart")),
-            new(4, "Clay I", We_("blood_for_clay clay_skin fired_clay mixed_with_blood"), WeRelic("potters_wheel")),
-            new(5, "Shades I", We_("fall_away bite_of_the_dead restless_dead the_ghost_in_the_clay"), WeRelic("mourning_veil")),
+            new(2, "Feed I", We_("deep_draught warm_wings thirst bloated"), []),
+            new(3, "Swarm I", We_("roost wingbeat wingwall dense_swarm"), WeRelic("second_heart")),
+            new(4, "Clay I", We_("bloodtithe clay_skin fired_clay bloodclay"), WeRelic("potters_wheel")),
+            new(5, "Shades I", We_("shedding deadbite restless_dead clay_ghost"), WeRelic("mourning_veil")),
             new(6, "Feed II", We_("blood_bulwark spilt_blood full_belly bloodied_mouths red_harvest"), WeRelic("iron_teeth")),
-            new(7, "Swarm II", We_("many_eyes umbrella_of_wings blot_out_the_moon mob feast_of_many"), WeRelic("hollow_bones")),
-            new(8, "Clay II", We_("shaped_from_clay martyrs_due breath_into_clay dig_the_canals clay_remembers"), WeRelic("clay_mask")),
-            new(9, "Shades II", We_("dirge call_below wings_of_the_dead clothed_like_birds dust_their_food"), WeRelic("death_mask")),
+            new(7, "Swarm II", We_("many_eyes canopy nightshroud mob frenzy"), WeRelic("hollow_bones")),
+            new(8, "Clay II", We_("effigies martyrs_due first_breath canal_work clay_memory"), WeRelic("clay_mask")),
+            new(9, "Shades II", We_("dirge gravecall deathwings feathered_dead grave_supper"), WeRelic("death_mask")),
             new(10, "Wings", We_("insatiable heart_drum one_cloud overflowing_cup"), WeRelic("great_wings")),
-            new(11, "Crossings", We_("glut thousand_wings strike_against_the_gods through_the_seven_gates"), WeRelic("tablet_shard")),
-            new(12, "The Ledger", We_("swarm_of_the_dead_god return_from_below vein_of_the_world"), []),
-            new(13, "Written Back In", We_("black_sky lent_to_the_clay the_ghost_remains"), []),
+            new(11, "Crossings", We_("glut thousand_wings uprising unmaking"), WeRelic("tablet_shard")),
+            new(12, "The Ledger", We_("godswarm exhumation world_vein"), []),
+            new(13, "The Return", We_("black_sky payback phantom_wings"), []),
         ],
         Pay,
         LevelCosts);

@@ -362,12 +362,12 @@ public static class Compendium
             "A boss winds up a 50: Take Wing for 10 Surplus and it lands on nothing.",
             Concept: true),
         new("reclaimed_blood", "Reclaimed Blood and Aspects",
-            "Every 10 Surplus left at the end of a fight is 1 Reclaimed Blood, kept for the run. At 8 he is Recalled (one more bat), at 20 the Winged God (Feed heals 1 more), at 35 Written Back In (one more bat). A new bat arrives full.",
-            "A run that keeps about 10 Surplus a fight reaches Recalled early in Act II.",
+            "Every 10 Surplus left at the end of a fight is 1 Reclaimed Blood, kept for the run. At 8 he is Quickened (one more bat), at 20 he has Godblood (Feed heals 1 more), at 35 he is Wê-ila, a god again (one more bat). A new bat arrives full.",
+            "A run that keeps about 10 Surplus a fight is Quickened early in Act II.",
             Concept: true),
         new("shades", "Shades",
             "One for every bat of his that dies, from any cause, kept for the fight. Some cards count them, some spend them.",
-            "A hit kills a bat: 1 Shade. Bite of the Dead then deals 8."),
+            "A hit kills a bat: 1 Shade. Deadbite then deals 8."),
     ];
 
     public static IReadOnlyDictionary<string, string> Extra() =>
