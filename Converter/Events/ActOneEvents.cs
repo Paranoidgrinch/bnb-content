@@ -364,6 +364,15 @@ public static class ActOneEvents
                 [new AddCardToDeckRunEffect(new CardDefinitionId(card.Id))],
                 only: RunExpr.CharacterIs(Lieutenant.LieutenantCharacter.Id)));
         }
+        // …and Wê's five, from his pool and his own dice.
+        var weDice = ConversionPools.WeDice("licensed_vendor");
+        foreach (var (card, index) in pools.WeRewardCards.OrderBy(_ => weDice.Next()).Take(5).Select((c, i) => (c, i)))
+        {
+            var price = cardPrices.GetValueOrDefault(card.Rarity, 85);
+            stock.Add(Stall($"we-card-{index}", $"{card.Name} — {price} Gold", price,
+                [new AddCardToDeckRunEffect(new CardDefinitionId(card.Id))],
+                only: RunExpr.CharacterIs(We.WeCharacter.Id)));
+        }
         foreach (var (relic, index) in relics.Select((r, i) => (r, i)))
         {
             var price = ShopTemplate.RelicPrice(relic);

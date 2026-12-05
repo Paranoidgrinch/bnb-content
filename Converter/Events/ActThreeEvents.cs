@@ -563,6 +563,16 @@ public static class ActThreeEvents
                 [new AddCardToDeckRunEffect(new CardDefinitionId(card.Id))],
                 only: RunExpr.CharacterIs(Lieutenant.LieutenantCharacter.Id)));
         }
+        // …and Wê's, from his pool and his own dice.
+        var weDice = ConversionPools.WeDice(id);
+        foreach (var (card, index) in pools.WeRewardCards.OrderBy(_ => weDice.Next()).Take(cards)
+            .Select((c, i) => (c, i)))
+        {
+            var price = Less(cardPrices.GetValueOrDefault(card.Rarity, 85));
+            stock.Add(Stall(id, $"we-card-{index}", $"{card.Name} — {price} Gold", price,
+                [new AddCardToDeckRunEffect(new CardDefinitionId(card.Id))],
+                only: RunExpr.CharacterIs(We.WeCharacter.Id)));
+        }
         foreach (var (relic, index) in pools.MarketRelicStock.OrderBy(_ => rng.Next()).Take(relics)
             .Select((r, i) => (r, i)))
         {

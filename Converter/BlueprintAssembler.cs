@@ -97,6 +97,9 @@ public static class BlueprintAssembler
                 .. Archived.WithZauberlehrling(() => Zauberlehrling.ZlCards.Compile()),
                 // The Lieutenant's cards (Lieutenant/), after his.
                 .. Lieutenant.LieutenantCards.Compile(),
+                // Wê's cards and his action, Take Wing (We/), after hers.
+                .. We.WeCards.Compile(),
+                We.WeKeywords.TakeWing(),
             ],
             EnemyMapper.MapActions(enemies).ToList(),
             // The act's map is GENERATED per run from MapGeneration below; the authored map stays empty.
@@ -179,6 +182,7 @@ public static class BlueprintAssembler
                 .. Archived.WithZauberlehrling(() => Zauberlehrling.ZlKeywords.All()),
                 .. Archived.WithZauberlehrling(() => Zauberlehrling.ZlRelics.Statuses()),
                 .. Lieutenant.LieutenantKeywords.All(),
+                .. We.WeKeywords.All(), .. We.WeRites.All(), .. We.WeRelics.Statuses(),
             ]),
             // The Apprentice's wand: who carries one, and every number it works with (Apprentice/ApprenticeWand).
             // No wand at all while he is shelved: nobody else carries one.
@@ -233,6 +237,11 @@ public static class BlueprintAssembler
                 Lieutenant.LieutenantCharacter.Roster() with
                 {
                     Tutorial = Tutorial.Build(maps[0].Map.Spec, Tutorial.LieutenantLearner(Lieutenant.LieutenantCharacter.Start)),
+                },
+                We.WeCharacter.Roster() with
+                {
+                    UnlockFlag = CharacterUnlocks.FlagOf(We.WeCharacter.Id),
+                    Tutorial = Tutorial.Build(maps[0].Map.Spec, We.WeCharacter.Start),
                 },
             ],
             // The Bureaucrat's tutorial: three city rooms in a fixed order, realised from the city's own rules.
@@ -389,7 +398,7 @@ public static class BlueprintAssembler
         {
             Cards = Cards.FinalCards.All().Concat(Witch.WitchCards.All()).Concat(Archived.WithApprentice(() => Apprentice.ApprenticeCards.All()))
                 .Concat(Archived.WithZauberlehrling(() => Zauberlehrling.ZlCards.All()))
-                .Concat(Lieutenant.LieutenantCards.All()).ToDictionary(
+                .Concat(Lieutenant.LieutenantCards.All()).Concat(We.WeCards.All()).ToDictionary(
                 c => c.Id,
                 c => new EntityPresentation
                 {
@@ -513,6 +522,11 @@ public static class BlueprintAssembler
                 {
                     Art = $"characters/{Lieutenant.LieutenantCharacter.Id}.png",
                     FlavorText = "New stripes on an old uniform, and always first through the door.",
+                },
+                [We.WeCharacter.Id] = new()
+                {
+                    Art = $"characters/{We.WeCharacter.Id}.png",
+                    FlavorText = "The god they spent on clay, come back as a swarm of bats for what was taken.",
                 },
             }),
             Game = new EntityPresentation

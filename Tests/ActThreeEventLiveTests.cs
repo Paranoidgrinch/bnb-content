@@ -243,7 +243,8 @@ public class ActThreeEventLiveTests
         // own character.)
         var his = stock.Where(c => !c.Id.StartsWith("witch-", StringComparison.Ordinal)
             && !c.Id.StartsWith("apprentice-", StringComparison.Ordinal)
-            && !c.Id.StartsWith("lieutenant-", StringComparison.Ordinal)).ToList();
+            && !c.Id.StartsWith("lieutenant-", StringComparison.Ordinal)
+            && !c.Id.StartsWith("we-", StringComparison.Ordinal)).ToList();
         Assert.Equal(9, his.Count);
         Assert.Equal(8, his.Count(c => c.Requirement is not null));
         Assert.Equal(4, stock.Count(c => c.Id.StartsWith("witch-card-", StringComparison.Ordinal)));
@@ -325,7 +326,8 @@ public class ActThreeEventLiveTests
         // Apprentice's and the Lieutenant's
         Assert.Equal(6, stock.Count(c => !c.Id.StartsWith("witch-", StringComparison.Ordinal)
             && !c.Id.StartsWith("apprentice-", StringComparison.Ordinal)
-            && !c.Id.StartsWith("lieutenant-", StringComparison.Ordinal)));
+            && !c.Id.StartsWith("lieutenant-", StringComparison.Ordinal)
+            && !c.Id.StartsWith("we-", StringComparison.Ordinal)));
         Assert.Equal(3, stock.Count(c => c.Id.StartsWith("witch-card-", StringComparison.Ordinal)));
         Assert.Equal(3, stock.Count(c => c.Id.StartsWith("apprentice-card-", StringComparison.Ordinal)));
         Assert.Equal(3, stock.Count(c => c.Id.StartsWith("lieutenant-card-", StringComparison.Ordinal)));

@@ -65,8 +65,9 @@ public class WitchPoolTests
         var hers = shelf.Offers.Where(e => e.Tags!.Contains(ConversionPools.For(WitchCharacter.Id))).ToList();
         var apprentice = shelf.Offers.Count(e => e.Tags?.Contains(ConversionPools.For(Converter.Apprentice.ApprenticeCharacter.Id)) == true);
         var lieutenant = shelf.Offers.Count(e => e.Tags?.Contains(ConversionPools.For(Converter.Lieutenant.LieutenantCharacter.Id)) == true);
+        var we = shelf.Offers.Count(e => e.Tags?.Contains(ConversionPools.For(Converter.We.WeCharacter.Id)) == true);
         Assert.Equal(10, hers.Count);
-        Assert.Equal(10, shelf.Offers.Count - hers.Count - apprentice - lieutenant);
+        Assert.Equal(10, shelf.Offers.Count - hers.Count - apprentice - lieutenant - we);
         Assert.All(hers, e => Assert.StartsWith("buy-", e.Id));
     }
 

@@ -93,7 +93,7 @@ public class FinalRelicPoolTests
         // The characters' relic rules live with their other rules (WitchRules, ApprenticeRules, ZlRelics, LieutenantRules).
         var statuses = FinalRelics.Statuses().Concat(Converter.Witch.WitchRules.All()).Concat(Converter.Witch.WitchRelics.Statuses())
             .Concat(Converter.Apprentice.ApprenticeRules.All()).Concat(Converter.Zauberlehrling.ZlRelics.Statuses())
-            .Concat(Converter.Lieutenant.LieutenantRules.All())
+            .Concat(Converter.Lieutenant.LieutenantRules.All()).Concat(Converter.We.WeRelics.Statuses())
             .Select(s => s.Id).ToHashSet();
 
         foreach (var relic in FinalRelics.All().Where(r => r.CombatRule is not null))

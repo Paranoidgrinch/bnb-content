@@ -24,6 +24,7 @@ public static class FinalRelics
         .. Archived.WithApprentice(() => Apprentice.ApprenticeRelics.All()),
         .. Archived.WithZauberlehrling(() => Zauberlehrling.ZlRelics.All()),
         .. Lieutenant.LieutenantRelics.All(),
+        .. We.WeRelics.All(),
         .. Archived.WithNewBureaucrat(() => Bureaucrat.BuRelics.All()),
         EncounterTrial.Infirmary,
         .. ModifierRelics.All(NormalRelics.All()),

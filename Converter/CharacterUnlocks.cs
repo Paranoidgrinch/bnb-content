@@ -2,7 +2,7 @@ namespace BnbContent.Converter;
 
 // WHO MAY BE PLAYED (user, 2026-10-23): a new profile plays the Lieutenant only. Beating the Act I boss for the first
 // time — as anyone — unlocks the Sorcerer's Apprentice; beating the Act II boss AS HIM unlocks the Hedge Witch;
-// beating the Act III boss AS HER unlocks the Bureaucrat.
+// beating the Act III boss AS HER unlocks the Bureaucrat; beating the Act IV boss AS HIM unlocks Wê (WE_PLAN W12).
 //
 // While the Apprentice is shelved (Archived, 2026-12-01) the Hedge Witch takes his place: beating the Act I boss as
 // anyone unlocks her, and the rest of the chain stays as it was.
@@ -35,6 +35,8 @@ public static class CharacterUnlocks
             "Defeat the Act II boss as the Sorcerer's Apprentice to unlock."),
         (ConversionPools.BureaucratId, "bnb.unlocked.bureaucrat", Witch.WitchCharacter.Id, 3,
             "Defeat the Act III boss as the Hedge Witch to unlock."),
+        (We.WeCharacter.Id, "bnb.unlocked.we", ConversionPools.BureaucratId, 4,
+            "Defeat the Act IV boss as the Bureaucrat to unlock."),
     ];
 
     public static string? FlagOf(string character) => Chain.FirstOrDefault(c => c.Character == character).Flag;

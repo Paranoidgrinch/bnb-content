@@ -260,6 +260,7 @@ public static partial class ArtSlots
             ("Sorcerer's Apprentice — the brooms", [.. Zauberlehrling.ZlCards.All()]),
             ("Lieutenant", [.. Lieutenant.LieutenantCards.All()]),
             ("Bureaucrat — the desk", [.. Bureaucrat.BuCards.All()]),
+            ("Wê — the swarm", [.. We.WeCards.All()]),
         };
 
         // A shelved character's cards need no pictures (Archived); the rebuilt one's only while he holds the place.

@@ -129,6 +129,11 @@ public static class ShopTemplate
         var lieutenant = Cards(pools, pools.LieutenantCharacterCards, lieutenantDice, depth: 10, forCharacter: Lieutenant.LieutenantCharacter.Id);
         var lieutenantShopRelics = Relics(Own(pools.LieutenantShopRelicStock), lieutenantDice, depth: int.MaxValue, Lieutenant.LieutenantCharacter.Id);
         var lieutenantNormalRelics = Relics(Own(pools.LieutenantNormalRelicStock), lieutenantDice, depth: int.MaxValue, Lieutenant.LieutenantCharacter.Id);
+        // …and Wê's.
+        var weDice = ConversionPools.WeDice($"shop:act{pools.Act}");
+        var we = Cards(pools, pools.WeCharacterCards, weDice, depth: 10, forCharacter: We.WeCharacter.Id);
+        var weShopRelics = Relics(Own(pools.WeShopRelicStock), weDice, depth: int.MaxValue, We.WeCharacter.Id);
+        var weNormalRelics = Relics(Own(pools.WeNormalRelicStock), weDice, depth: int.MaxValue, We.WeCharacter.Id);
 
         // FOUR SHELVES rather than one bag, and every entry says what it is. A relic that makes "one Normal
         // Relic" cheaper, or adds a slot to the normal relic shelf, or replaces the unsold cards, finds
@@ -141,11 +146,11 @@ public static class ShopTemplate
             Stock:
             [
                 new ShopStockGroup(ShopRelics.GeneralCardShelf, general, 3),
-                new ShopStockGroup(ShopRelics.CharacterCardShelf, [.. character, .. witch, .. apprentice, .. lieutenant], 4),
+                new ShopStockGroup(ShopRelics.CharacterCardShelf, [.. character, .. witch, .. apprentice, .. lieutenant, .. we], 4),
                 new ShopStockGroup(ShopRelics.ShopRelicShelf,
-                    [.. shopRelics, .. witchShopRelics, .. apprenticeShopRelics, .. lieutenantShopRelics], 2, [ShopRelics.ShopRelic]),
+                    [.. shopRelics, .. witchShopRelics, .. apprenticeShopRelics, .. lieutenantShopRelics, .. weShopRelics], 2, [ShopRelics.ShopRelic]),
                 new ShopStockGroup(ShopRelics.NormalRelicShelf,
-                    [.. normalRelics, .. witchNormalRelics, .. apprenticeNormalRelics, .. lieutenantNormalRelics], 2,
+                    [.. normalRelics, .. witchNormalRelics, .. apprenticeNormalRelics, .. lieutenantNormalRelics, .. weNormalRelics], 2,
                     [ShopRelics.NormalRelic]),
             ]);
     }

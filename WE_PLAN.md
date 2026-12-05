@@ -69,7 +69,24 @@ Aspect line and notice, character select entry, placeholder portraits, `--smoke-
 and relics). Bot immortal runs (`--character we`), then golden re-record. Bots only look for errors and stalls;
 balance is judged in hand play.
 
-## 5. Open (for the user)
+## 5. Build notes (2026-12-05)
+
+- **Step 2 done** (RogueDeck-Core fc7e517): `HealthSegments` (Combat/Segments/), `PassiveModifierPipeline.HealthLoss`,
+  `DamageKind.Cost`, `ClampMin`, `SegmentLimitMagnitude` / `SegmentDrawMagnitude` / `SegmentMissingMagnitude`,
+  `SegmentMomentCombatEvent` + `TriggerEvent.SegmentLost/SegmentRestored`, `segmentsValue`. A segment status is any
+  status tagged `health_segments`; their stacks add up. Cost damage counts as neither damage dealt nor a hit.
+- **W2/W3 as built:** the one-bat limit lives on its own status (`we_bat_limit`), apart from the bats, so Second Heart
+  swaps it for `we_bat_limit_two` and Clay Mask removes it. Extra bats are statuses of their own tagged
+  `health_segments` (Hive of Night, the Remembered and Written Back In Aspects, Hollow Bones, Clay Mask).
+- **Turn one:** relic rules arrive after the first draw, so the bats status tops the opening hand up to the living
+  bats on round 1 (the hand is all he holds then).
+- **W8 as built:** Aspects are Event-pool relics with Eligibility.We, granted by the run program of his starting
+  relic Reclaimed Blood; a bat's max HP comes as `ChangeMaxHealthRunEffect` + `HealRunEffect` (14).
+- **Step 3 (content) built:** `Converter/We/` (WeKeywords, WeRites, WeRelics, WeCards ×3, WeCharacter), pools
+  (rewards, shops, the two market events, transforms), Eligibility.We, blueprint registration, archive sections,
+  unlock (Act IV boss as the Bureaucrat), progression, compendium, ART_SLOTS. `Tests/WeTests.cs` (10 fight tests).
+
+## 6. Open (for the user)
 
 - Card and relic draft (§4–§5 of the doc).
 - Unlock condition (W12).

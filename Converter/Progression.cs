@@ -160,8 +160,41 @@ public static class Progression
         Pay,
         LevelCosts);
 
+    // Wê (we_master.md §6), the same shape: 30 of his 80 cards to start (12 Common, 12 Uncommon, the 6 Act I Rares)
+    // and 9 of his 18 relics; the boosters deepen one axis at a time — Feed, Swarm, Clay, Shades — twice, then cross
+    // them. Reclaimed Blood is his from the start (it is how he works), never a booster's.
+    private static string[] We_(string ids) => [.. ids.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(id => "we_" + id)];
+    private static string[] WeRelic(string ids) => [.. ids.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(id => "we_relic_" + id)];
+
+    public static Definition We { get; } = new(
+        Converter.We.WeCharacter.Id,
+        We_("""
+            nip open_the_vein twin_fangs cloud_of_teeth screech hearing_in_the_dark rend wet_clay spit_blood grave_dirt
+            veil_of_shades dust_bread
+            gorge leech taste_first swarm_strike call_back pick_at_the_bones bloodletting pound_the_clay
+            vengeful_clay rise_again burial_gift haunting
+            banquet hive_of_night the_slaughtered_god burn_the_tools sevenfold_dark house_of_dust
+            """),
+        WeRelic("night_perch copper_fang bone_whistle cracked_bowl rams_horn_drum owl_feather blood_ledger funeral_bell gluttons_bowl"),
+        [
+            new(2, "Feed I", We_("drink_deep warm_wings thirst heavy_with_blood"), []),
+            new(3, "Swarm I", We_("hang_together wingbeat wall_of_wings dense_swarm"), WeRelic("second_heart")),
+            new(4, "Clay I", We_("blood_for_clay clay_skin fired_clay mixed_with_blood"), WeRelic("potters_wheel")),
+            new(5, "Shades I", We_("fall_away bite_of_the_dead restless_dead the_ghost_in_the_clay"), WeRelic("mourning_veil")),
+            new(6, "Feed II", We_("blood_bulwark spilt_blood full_belly bloodied_mouths red_harvest"), WeRelic("iron_teeth")),
+            new(7, "Swarm II", We_("many_eyes umbrella_of_wings blot_out_the_moon mob feast_of_many"), WeRelic("hollow_bones")),
+            new(8, "Clay II", We_("shaped_from_clay martyrs_due breath_into_clay dig_the_canals clay_remembers"), WeRelic("clay_mask")),
+            new(9, "Shades II", We_("dirge call_below wings_of_the_dead clothed_like_birds dust_their_food"), WeRelic("death_mask")),
+            new(10, "Wings", We_("insatiable heart_drum one_cloud overflowing_cup"), WeRelic("great_wings")),
+            new(11, "Crossings", We_("glut thousand_wings strike_against_the_gods through_the_seven_gates"), WeRelic("tablet_shard")),
+            new(12, "The Ledger", We_("swarm_of_the_dead_god return_from_below vein_of_the_world"), []),
+            new(13, "Written Back In", We_("black_sky lent_to_the_clay the_ghost_remains"), []),
+        ],
+        Pay,
+        LevelCosts);
+
     public static IReadOnlyList<Definition> All =>
-        [Lieutenant, .. Archived.WithZauberlehrling(() => new[] { Apprentice }), Witch, .. Archived.WithNewBureaucrat(() => new[] { Bureaucrat })];
+        [Lieutenant, .. Archived.WithZauberlehrling(() => new[] { Apprentice }), Witch, .. Archived.WithNewBureaucrat(() => new[] { Bureaucrat }), We];
 
     public static IEnumerable<KeyValuePair<string, string>> Extra() =>
         All.Select(d => new KeyValuePair<string, string>(ExtraPrefix + d.Character, JsonSerializer.Serialize(d)));

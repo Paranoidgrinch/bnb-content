@@ -43,6 +43,10 @@ public sealed class ConversionPools
     public required IReadOnlyList<Cards.CardAuthoring.BnbCard> LieutenantRewardCards { get; init; }
     public required IReadOnlyList<Cards.CardAuthoring.BnbCard> LieutenantCharacterCards { get; init; }
 
+    // …and WÊ'S, after hers.
+    public required IReadOnlyList<Cards.CardAuthoring.BnbCard> WeRewardCards { get; init; }
+    public required IReadOnlyList<Cards.CardAuthoring.BnbCard> WeCharacterCards { get; init; }
+
     public const string BureaucratId = "bureaucrat";
 
     // A stall's requirement for a relic that is one character's own; null for one everybody may have.
@@ -52,6 +56,7 @@ public sealed class ConversionPools
         Eligibility.HedgeWitch => RunExpr.CharacterIs(Witch.WitchCharacter.Id),
         Eligibility.Apprentice => RunExpr.CharacterIs(Apprentice.ApprenticeCharacter.Id),
         Eligibility.Lieutenant => RunExpr.CharacterIs(Lieutenant.LieutenantCharacter.Id),
+        Eligibility.We => RunExpr.CharacterIs(We.WeCharacter.Id),
         _ => null,
     };
 
@@ -69,6 +74,8 @@ public sealed class ConversionPools
     public static Random ApprenticeDice(string where) => WitchDice("apprentice:" + where);
     // Hers, apart from all three.
     public static Random LieutenantDice(string where) => WitchDice("lieutenant:" + where);
+    // His, apart from all four.
+    public static Random WeDice(string where) => WitchDice("we:" + where);
 
     public static string For(string characterId) => CharacterContent.ForPrefix + characterId;
     public required IReadOnlyList<BnbRelic> ShopRelicStock { get; init; }
@@ -85,6 +92,10 @@ public sealed class ConversionPools
     // Her relic stocks: the general ones and her own (Eligibility.Lieutenant).
     public required IReadOnlyList<BnbRelic> LieutenantShopRelicStock { get; init; }
     public required IReadOnlyList<BnbRelic> LieutenantNormalRelicStock { get; init; }
+
+    // His relic stocks: the general ones and his own (Eligibility.We).
+    public required IReadOnlyList<BnbRelic> WeShopRelicStock { get; init; }
+    public required IReadOnlyList<BnbRelic> WeNormalRelicStock { get; init; }
 
     public static ConversionPools Build(int act) => new()
     {
@@ -104,6 +115,8 @@ public sealed class ConversionPools
             .. Archived.WithZauberlehrling(() => Zauberlehrling.ZlCards.RewardPool(act))],
         LieutenantRewardCards = [.. Lieutenant.LieutenantCards.RewardPool(act), .. Cards.FinalCards.GeneralPool(act)],
         LieutenantCharacterCards = Lieutenant.LieutenantCards.RewardPool(act),
+        WeRewardCards = [.. We.WeCards.RewardPool(act), .. Cards.FinalCards.GeneralPool(act)],
+        WeCharacterCards = We.WeCards.RewardPool(act),
         // The final relic pools, gated by who is being played. Neither can hold an Event or a Boss relic —
         // those are separate pools by construction (RelicAuthoring.Pool), which is how §2.5/§2.6 keeps them
         // out of a shop rather than by a filter that could be forgotten.
@@ -116,6 +129,8 @@ public sealed class ConversionPools
         ApprenticeNormalRelicStock = FinalRelics.Pool(Pool.Normal, Eligibility.Apprentice),
         LieutenantShopRelicStock = FinalRelics.Pool(Pool.Shop, Eligibility.Lieutenant),
         LieutenantNormalRelicStock = FinalRelics.Pool(Pool.Normal, Eligibility.Lieutenant),
+        WeShopRelicStock = FinalRelics.Pool(Pool.Shop, Eligibility.We),
+        WeNormalRelicStock = FinalRelics.Pool(Pool.Normal, Eligibility.We),
     };
 
     // One final relic's grant: the relic, plus whatever it does the moment it is taken. The engine has no
@@ -148,6 +163,7 @@ public sealed class ConversionPools
                 .. CurveEntries(RewardCards, BureaucratId), .. CurveEntries(WitchRewardCards, Witch.WitchCharacter.Id),
                 .. CurveEntries(ApprenticeRewardCards, Apprentice.ApprenticeCharacter.Id),
                 .. CurveEntries(LieutenantRewardCards, Lieutenant.LieutenantCharacter.Id),
+                .. CurveEntries(WeRewardCards, We.WeCharacter.Id),
             ]),
             count) { UpgradeChancePercent = upgradedPercent ?? UpgradedShare };
 
@@ -248,6 +264,7 @@ public sealed class ConversionPools
                 .. Of(RewardCards, BureaucratId), .. Of(WitchRewardCards, Witch.WitchCharacter.Id),
                 .. Of(ApprenticeRewardCards, Apprentice.ApprenticeCharacter.Id),
                 .. Of(LieutenantRewardCards, Lieutenant.LieutenantCharacter.Id),
+                .. Of(WeRewardCards, We.WeCharacter.Id),
             ]),
             count) { UpgradeChancePercent = UpgradedShare };
     }
@@ -371,6 +388,7 @@ public sealed class ConversionPools
             .. RelicEntries(where, mix, WitchNormalRelicStock, Witch.WitchCharacter.Id),
             .. RelicEntries(where, mix, ApprenticeNormalRelicStock, Apprentice.ApprenticeCharacter.Id),
             .. RelicEntries(where, mix, LieutenantNormalRelicStock, Lieutenant.LieutenantCharacter.Id),
+            .. RelicEntries(where, mix, WeNormalRelicStock, We.WeCharacter.Id),
         ]), 1);
     }
 
@@ -403,5 +421,6 @@ public sealed class ConversionPools
     // so each draws from the general cards and its own.
     public RunPool<CardDefinitionId> TransformPool() => new(
         [.. RewardCards.Concat(WitchCharacterCards).Concat(ApprenticeCharacterCards).Concat(LieutenantCharacterCards)
+            .Concat(WeCharacterCards)
             .Select(c => new RunPool<CardDefinitionId>.Entry(new CardDefinitionId(c.Id), 1))]);
 }

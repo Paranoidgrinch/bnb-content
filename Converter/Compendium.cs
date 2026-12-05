@@ -338,9 +338,41 @@ public static class Compendium
             Concept: true),
     ];
 
+    // Wê's (we_master.md §2).
+    public static readonly IReadOnlyList<Entry> WeEntries =
+    [
+        new("bats", "Bats",
+            "Wê's HP is split into bats of equal size (max HP divided by the number of bats); he starts with 5 bats of 14. A bat lives while it has any HP. A hit kills at most one bat: after Block, damage beyond the front bat's HP is lost. HP his own cards make him lose is not limited.",
+            "At 70 HP a hit of 45 kills one bat: 56 HP. With 14 Block it still kills one: the other 31 get through. A hit of 3 then leaves the front bat at 11, and the next 45 takes only those 11.",
+            Concept: true),
+        new("bat_draw", "Bats are the hand",
+            "At the start of his turn Wê draws one card per living bat, never fewer than 2. Every bat lost is a card less next turn; every bat brought back is a card more.",
+            "With 3 living bats he draws 3; Heartbeat draws 3 more if a bat died since his last turn.",
+            Concept: true),
+        new("feed", "Feed",
+            "Feed N heals N. On a card that deals damage, it happens only if an enemy lost HP to it. Healing fills the front bat first and brings dead bats back. Feed beyond max HP becomes Surplus; no other healing does.",
+            "Bite at full HP: 6 damage, and its Feed 2 goes into the Surplus pool.",
+            Concept: true),
+        new("surplus", "Surplus",
+            "The blood pool beside the bats: Feed beyond max HP, up to 20. Take Wing spends it. What is left when a fight ends becomes Reclaimed Blood.",
+            "18 Surplus at the end of a fight banks 1 Reclaimed Blood and 8 toward the next.",
+            Concept: true),
+        new("take_wing", "Take Wing",
+            "An action beside the hand. Pay 10 Surplus (10 more each further time in the same fight): until his next turn, enemies can't make him lose HP. Their statuses still land.",
+            "A boss winds up a 50: Take Wing for 10 Surplus and it lands on nothing.",
+            Concept: true),
+        new("reclaimed_blood", "Reclaimed Blood and Aspects",
+            "Every 10 Surplus left at the end of a fight is 1 Reclaimed Blood, kept for the run. At 8 he is Remembered (one more bat), at 20 the Winged God (Feed heals 1 more), at 35 Written Back In (one more bat). A new bat arrives full.",
+            "A run that keeps about 10 Surplus a fight reaches Remembered early in Act II.",
+            Concept: true),
+        new("shades", "Shades",
+            "One for every bat of his that dies, from any cause, kept for the fight. Some cards count them, some spend them.",
+            "A hit kills a bat: 1 Shade. Bite of the Dead then deals 8."),
+    ];
+
     public static IReadOnlyDictionary<string, string> Extra() =>
         Entries.Concat(Archived.WithApprentice(() => ApprenticeEntries)).Concat(Archived.WithZauberlehrling(() => ZauberlehrlingEntries))
-            .Concat(LieutenantEntries).Concat(Archived.WithNewBureaucrat(() => BureaucratEntries)).SelectMany(e => new[]
+            .Concat(LieutenantEntries).Concat(Archived.WithNewBureaucrat(() => BureaucratEntries)).Concat(WeEntries).SelectMany(e => new[]
             {
                 KeyValuePair.Create($"compendium:{e.Id}", e.Name),
                 KeyValuePair.Create($"compendium.plain:{e.Id}", e.Plain),

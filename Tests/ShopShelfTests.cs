@@ -63,6 +63,7 @@ public class ShopShelfTests
             .Concat(Converter.Apprentice.ApprenticeCards.RewardPool(act))
             .Concat(Converter.Zauberlehrling.ZlCards.RewardPool(act))
             .Concat(Converter.Lieutenant.LieutenantCards.RewardPool(act))
+            .Concat(Converter.We.WeCards.RewardPool(act))
             .Select(c => c.Id).ToHashSet();
 
         Assert.NotEmpty(Offered(act, ShopRelics.GeneralCardShelf));
@@ -80,10 +81,12 @@ public class ShopShelfTests
         var shop = FinalRelics.Pool(Pool.Shop).Concat(FinalRelics.Pool(Pool.Shop, Eligibility.HedgeWitch))
             .Concat(FinalRelics.Pool(Pool.Shop, Eligibility.Apprentice))
             .Concat(FinalRelics.Pool(Pool.Shop, Eligibility.Lieutenant))
+            .Concat(FinalRelics.Pool(Pool.Shop, Eligibility.We))
             .Select(r => r.Id).ToHashSet();
         var normal = FinalRelics.Pool(Pool.Normal).Concat(FinalRelics.Pool(Pool.Normal, Eligibility.HedgeWitch))
             .Concat(FinalRelics.Pool(Pool.Normal, Eligibility.Apprentice))
             .Concat(FinalRelics.Pool(Pool.Normal, Eligibility.Lieutenant))
+            .Concat(FinalRelics.Pool(Pool.Normal, Eligibility.We))
             .Select(r => r.Id).ToHashSet();
 
         Assert.NotEmpty(Offered(act, ShopRelics.ShopRelicShelf));

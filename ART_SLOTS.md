@@ -2,8 +2,8 @@
 
 Generated: `dotnet run --project Converter -- --art-slots ART_SLOTS.md`. **Do not edit by hand.**
 
-**992 pictures**: 576 cards, 270 relics, 142 bodies
-(every enemy, elite and boss) and 4 the player can be. Every one of them is filled today by a PLACEHOLDER — a plate with the file's own
+**1101 pictures**: 662 cards, 292 relics, 142 bodies
+(every enemy, elite and boss) and 5 the player can be. Every one of them is filled today by a PLACEHOLDER — a plate with the file's own
 name and the word placeholder on it, written by `bnb-godot/tools/make-card-art.py`,
 `make-relic-art.py` and `make-enemy-art.py`. A painted picture replaces one by being saved over it, so
 the list below can be worked down in any order and nothing has to be registered anywhere. A slot with no
@@ -54,11 +54,11 @@ The relic briefs below are the design canon's own words
 `BnB_Elite_Relics_MASTER_AND_VISUAL_CANON.md` for #169–210). Frames, palettes and the label rule live
 there in full; only the object line is repeated here, because that is the line that differs per relic.
 
-## Relics — 270 pictures
+## Relics — 292 pictures
 
 The catalogue number is the design canon's, and it is not part of the file name: the id is.
 
-### Normal relics — 86
+### Normal relics — 98
 
 | # | code | title | rarity | the object |
 |---:|---|---|---|---|
@@ -136,6 +136,18 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | — | `lt_relic_full_tang` | Full Tang | rare | The first time each turn you spend Strength on a card, deal 6 damage to the weakest enemy for each Strength spent (at most 3). |
 | — | `lt_relic_scarlet_epaulette` | Scarlet Epaulette | rare | The first time each turn you gain Open Guard, your next Deed this turn strikes its target once more for half of its blow. |
 | — | `lt_relic_commission` | Commission | rare | Your Authority cap is 8. After a victory, keep up to 3 Authority you have left for the start of the next combat. |
+| — | `we_relic_night_perch` | Night Perch | common | Whenever a bat dies, gain 5 Block. |
+| — | `we_relic_copper_fang` | Copper Fang | common | Bite and Swarm Out deal 3 more damage. |
+| — | `we_relic_bone_whistle` | Bone Whistle | common | At the start of your turn, if no bat is missing, gain 3 Block. |
+| — | `we_relic_cracked_bowl` | Cracked Bowl | uncommon | Surplus holds 30 instead of 20. |
+| — | `we_relic_mourning_veil` | Mourning Veil | uncommon | Whenever a bat dies, gain 1 more Shade. |
+| — | `we_relic_rams_horn_drum` | Ram's-Horn Drum | uncommon | Whenever a bat comes back, draw 1 card. |
+| — | `we_relic_owl_feather` | Owl Feather | uncommon | Taking Wing costs 5 less. |
+| — | `we_relic_potters_wheel` | Potter's Wheel | uncommon | Cards that make you lose HP make you lose 1 less. |
+| — | `we_relic_hollow_bones` | Hollow Bones | rare | You have 1 more bat. Your max HP doesn't change, so every bat is smaller. |
+| — | `we_relic_great_wings` | Great Wings | rare | Taking Wing always costs 10. |
+| — | `we_relic_iron_teeth` | Iron Teeth | rare | Your Feed works even when the attack is blocked. |
+| — | `we_relic_death_mask` | Death-Mask | rare | When an enemy leaves you with one bat, you Take Wing at once if you can pay. |
 | — | `bu_relic_blotting_sand` | Blotting Sand | common | Whenever a form is Approved, gain 4 Block. |
 | — | `bu_relic_inkstand` | Inkstand | common | At the start of each fight, apply 3 Paperwork to ALL enemies. |
 | — | `bu_relic_letter_opener` | Letter Opener | common | Whenever you Archive a Junk card, draw 1. |
@@ -149,7 +161,7 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | — | `bu_relic_night_porter` | Night Porter | rare | At the end of your turn, your oldest Queued card resolves. |
 | — | `bu_relic_dead_letter_box` | Dead Letter Box | rare | Whenever you Archive a card, deal 3 damage to ALL enemies. |
 
-### Shop relics — 43
+### Shop relics — 49
 
 | # | code | title | rarity | the object |
 |---:|---|---|---|---|
@@ -190,6 +202,12 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | — | `lt_relic_worn_epaulette` | Order of the Day | shop | The first time each turn you keep an Order, your next Working costs 1 less, this turn or the next. |
 | — | `lt_relic_spur_buckle` | Promissory Note | shop | Once each turn, after a card spends your Strength, you may spend 1 more Strength to gain 1 Energy. |
 | — | `lt_relic_regimental_drum` | Regimental Drum | shop | Start each combat with 1 Open Guard, 1 Authority and 1 Strength. |
+| — | `we_relic_blood_ledger` | Blood Ledger | shop | When you win a fight with no HP lost, gain 1 Reclaimed Blood. Taking Wing costs 5 more. |
+| — | `we_relic_second_heart` | Second Heart | shop | You draw 1 more card each turn. A hit can kill two bats. |
+| — | `we_relic_clay_mask` | Clay Mask | shop | You have 1 more bat. Hits can kill any number of bats. |
+| — | `we_relic_funeral_bell` | Funeral Bell | shop | Whenever a bat dies, deal 6 damage to ALL enemies. Your Feed heals 1 less. |
+| — | `we_relic_gluttons_bowl` | Glutton's Bowl | shop | Your Feed heals 2 more. Taking Wing costs 10 more. |
+| — | `we_relic_tablet_shard` | Tablet Shard | shop | Each Aspect needs 5 less Reclaimed Blood. Each fight starts with your front bat dead. |
 | — | `bu_relic_clerks_bonus` | Clerk's Bonus | shop | When a form is Approved, gain 1 Energy. You can't see tomorrow's form. |
 | — | `bu_relic_express_lane` | Express Lane | shop | Forms have one box fewer. Approved forms don't make Paperwork hit. |
 | — | `bu_relic_burn_bag` | Burn Bag | shop | Whenever you Archive a card, draw 1. At the end of your turn, add a Red Tape to your discard pile. |
@@ -197,7 +215,7 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | — | `bu_relic_witness_box` | Witness Box | shop | Enemies' Doubt makes their attacks deal 50% less instead of 25%. Enemies lose all Doubt at the end of their turn. |
 | — | `bu_relic_lead_seal` | Lead Seal | shop | Each Ratify gives 2 Ratified, but no longer stamps a box. |
 
-### Event relics — 39
+### Event relics — 43
 
 | # | code | title | rarity | the object |
 |---:|---|---|---|---|
@@ -226,6 +244,10 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | 97 | `tablet_of_the_missing_name` | Tablet of the Missing Name | event | A thick stone tablet with a broad rectangular name panel deliberately scraped away, leaving rough borders around a smooth blank center. |
 | 98 | `funerary_linen_coil` | Funerary Linen Coil | event | A compact roll of funerary linen with one long frayed strip unwinding downward. Faint violet funerary marks appear only on the outer wrap. |
 | 99 | `mercy_counterweight` | Mercy Counterweight | event | A small hanging counterweight engraved with a feather on one face and a single shallow crack on the other. A tiny loop allows it to hang from a scale. |
+| — | `we_aspect_remembered` | Remembered | event | Aspect. You have 1 more bat. |
+| — | `we_aspect_winged_god` | Winged God | event | Aspect. Your Feed heals 1 more. |
+| — | `we_aspect_written_back_in` | Written Back In | event | Aspect. You have 1 more bat. |
+| — | `we_relic_reclaimed_blood` | Reclaimed Blood | event | Surplus left at the end of a fight becomes Reclaimed Blood (10 Surplus each). At 8, 20 and 35 you take a new Aspect. |
 | — | `trial_infirmary` | The Infirmary | event | Encounter Trial only: after every fight you win, heal to full. |
 | — | `mod_overtime` | Overtime | event | Run modifier. Enemies start every fight with 1 Strength per act. |
 | — | `mod_statute_of_limitations` | Statute of Limitations | event | Run modifier. From round 8 of a fight, enemies gain 3 Strength every round. |
@@ -527,7 +549,7 @@ ever met in a boss room is drawn as a boss, even if it also turns up as filler.
 | `wax_notary` | Wax Notary | 48 | 2 | The Wax Is Still Warm |
 | `wrong_window_scribe` | Wrong-Window Scribe | 25 | 2 | The Wrong Window |
 
-## Characters — 4 pictures
+## Characters — 5 pictures
 
 Drawn like a body and facing RIGHT — the player stands on the left of the arena.
 
@@ -537,8 +559,9 @@ Drawn like a body and facing RIGHT — the player stands on the left of the aren
 | `hedge_witch` | The Hedge Witch | Turns cards into ingredients and hides behind the pot when she is not cooking. |
 | `lieutenant` | The Lieutenant | New stripes on an old uniform, and always first through the door. |
 | `sorcerers_apprentice` | The Sorcerer's Apprentice | Woke the brooms with half a spell, and cannot remember the word that stops them. |
+| `we` | Wê | The god they spent on clay, come back as a swarm of bats for what was taken. |
 
-## Cards — 576 pictures
+## Cards — 662 pictures
 
 No visual canon was ever written for the cards, so the row carries the card's own rules
 text instead of a brief. Act = the act that unlocks it; the starters, the Junk and the
@@ -1125,7 +1148,97 @@ cards a boss or a door hands over are never offered and have no act.
 | `bu_wax_wafer` | Wax Wafer | working | uncommon | Retain. Apply 2 Seal. |
 | `bu_weeding` | Weeding | working | common | Archive a card from your hand. Draw 1. |
 
-### Given in play — 55
+### Wê — the swarm — 85
+
+| code | title | type | rarity | what it does |
+|---|---|---|---|---|
+| `we_banquet` | Banquet | deed | rare | Deal 20 damage. Feed 8. Exhaust. |
+| `we_bite` | Bite | deed | starter | Deal 6 damage. Feed 2. |
+| `we_bite_of_the_dead` | Bite of the Dead | deed | common | Deal 6 damage, +2 for each Shade. |
+| `we_black_sky` | Black Sky | deed | rare | Deal 4 damage to ALL enemies once for each bat. Exhaust. |
+| `we_blood_bulwark` | Blood Bulwark | working | uncommon | Gain 5 Block, +1 for every 2 Surplus. |
+| `we_blood_for_clay` | Blood for Clay | working | common | Lose 3 HP. Gain 1 Energy. |
+| `we_bloodied_mouths` | Bloodied Mouths | deed | uncommon | Deal 7 damage to ALL enemies. Feed 2 for each enemy that lost HP. |
+| `we_bloodletting` | Bloodletting | working | uncommon | Lose 4 HP. Draw 3 cards. |
+| `we_blot_out_the_moon` | Blot Out the Moon | working | uncommon | Apply 1 Doubt to ALL enemies for each bat. Exhaust. |
+| `we_breath_into_clay` | Breath into Clay | working | uncommon | Lose 6 HP. Gain 3 Energy. Exhaust. |
+| `we_burial_gift` | Burial Gift | deed | uncommon | Deal 9 damage. If it dies, gain 2 Shades. |
+| `we_burn_the_tools` | Burn the Tools | deed | rare | Lose 8 HP. Deal 30 damage. |
+| `we_call_back` | Call Back | working | uncommon | Feed 5. Exhaust. |
+| `we_call_below` | Call Below | working | uncommon | Lose 4 HP. Gain 1 Shade. Draw 1 card. |
+| `we_clay_bite` | Clay Bite | deed | token | Deal 6 damage. Feed 2. Exhaust. |
+| `we_clay_remembers` | Clay Remembers | deed | rare | Deal damage equal to the HP you lost this fight (max 40). Exhaust. |
+| `we_clay_skin` | Clay Skin | working | common | Lose 3 HP. Gain 12 Block. |
+| `we_clothed_like_birds` | Clothed Like Birds | rite | rare | At the end of your turn, deal 3 damage to a random enemy for each missing bat. |
+| `we_cloud_of_teeth` | Cloud of Teeth | deed | common | Deal 2 damage to ALL enemies once for each bat. |
+| `we_dense_swarm` | Dense Swarm | rite | uncommon | While no bat is missing, your attacks deal 2 more damage. |
+| `we_dig_the_canals` | Dig the Canals | working | uncommon | Lose 3 HP. Your next 2 cards this turn cost 1 less. |
+| `we_dirge` | Dirge | deed | uncommon | Deal 2 damage to ALL enemies, +2 for each Shade. |
+| `we_drink_deep` | Drink Deep | deed | common | Deal 13 damage. Feed 4. |
+| `we_dust_bread` | Dust-Bread | working | common | Spend 2 Shades: Feed 7. |
+| `we_dust_their_food` | Dust Their Food | working | rare | Spend all Shades. Feed 5 for each. Exhaust. |
+| `we_fall_away` | Fall Away | working | common | Your front bat dies (not your last). Gain 1 Energy. |
+| `we_feast_of_many` | Feast of Many | deed | rare | Deal 3 damage once for each bat. Feed 1 for each hit that got through. |
+| `we_fired_clay` | Fired Clay | rite | uncommon | Whenever you lose HP on your turn, gain 2 Block. |
+| `we_full_belly` | Full Belly | rite | uncommon | Whenever you Feed at full HP, gain 2 Block. |
+| `we_glut` | Glut | deed | rare | Spend all your Surplus. Deal 3 damage for each. |
+| `we_gorge` | Gorge | deed | uncommon | Deal 10 damage. Feed 3. If it dies, Feed 3 more. |
+| `we_grave_dirt` | Grave Dirt | deed | common | Deal 7 damage. If a bat died since your last turn, deal 7 more. |
+| `we_hang_together` | Hang Together | working | common | Gain 6 Block. Next turn, draw 1 card. |
+| `we_haunting` | Haunting | working | uncommon | Apply 2 Liable. Spend 1 Shade: apply 2 Doubt too. |
+| `we_hearing_in_the_dark` | Hearing in the Dark | working | common | Look at the top 3 cards of your draw pile. Put 1 into your hand and discard the others. |
+| `we_heart_drum` | Heart Drum | rite | rare | Whenever you lose HP on your turn, draw 1 card (at most 3 each turn). |
+| `we_heartbeat` | Heartbeat | working | starter | Draw 2 cards. If a bat died since your last turn, draw 1 more. |
+| `we_heavy_with_blood` | Heavy with Blood | deed | uncommon | Deal 6 damage, +1 for every 2 Surplus. |
+| `we_hive_of_night` | Hive of Night | rite | rare | Gain 1 bat for this fight. It arrives full. |
+| `we_house_of_dust` | House of Dust | rite | rare | Whenever a bat dies, gain 1 more Shade and draw 1 card. |
+| `we_huddle` | Huddle | working | starter | Gain 5 Block. |
+| `we_insatiable` | Insatiable | rite | rare | Your Feed heals 1 more. |
+| `we_leech` | Leech | deed | uncommon | Retain. Deal 6 damage. Feed 3. |
+| `we_lent_to_the_clay` | Lent to the Clay | rite | rare | At the start of your turn, Feed the HP you lost during your last turn. |
+| `we_many_eyes` | Many Eyes | rite | uncommon | At the start of your turn, if no bat is missing, draw 1 card. |
+| `we_martyrs_due` | Martyr's Due | rite | uncommon | Whenever you lose HP on your turn, deal 3 damage to a random enemy. |
+| `we_mixed_with_blood` | Mixed with Blood | working | uncommon | Lose 5 HP. Your next attack this turn deals double damage. |
+| `we_mob` | Mob | deed | uncommon | Deal 4 damage to a random enemy once for each bat. |
+| `we_nip` | Nip | deed | common | Deal 3 damage. Feed 1. |
+| `we_one_cloud` | One Cloud | working | rare | Until your next turn, the first time a bat dies, you Take Wing for free. |
+| `we_open_the_vein` | Open the Vein | deed | common | Deal 8 damage. Feed 2. |
+| `we_overflowing_cup` | Overflowing Cup | working | rare | Double your Surplus. Exhaust. |
+| `we_pick_at_the_bones` | Pick at the Bones | deed | uncommon | Deal 2 damage three times. Feed 1. |
+| `we_pound_the_clay` | Pound the Clay | deed | uncommon | Deal 8 damage twice. If you lost HP this turn, three times. |
+| `we_red_harvest` | Red Harvest | rite | rare | Whenever an enemy dies, Feed 5. |
+| `we_rend` | Rend | deed | common | Lose 2 HP. Deal 11 damage. |
+| `we_restless_dead` | Restless Dead | rite | uncommon | Whenever a bat dies, deal 4 damage to ALL enemies. |
+| `we_return_from_below` | Return from Below | working | rare | Spend all Shades. For every 2, a dead bat comes back full. |
+| `we_rise_again` | Rise Again | working | uncommon | Spend 2 Shades: gain 2 Energy and draw 2 cards. |
+| `we_screech` | Screech | working | common | Apply 1 Doubt to ALL enemies. |
+| `we_sevenfold_dark` | Sevenfold Dark | deed | rare | Deal 5 damage. Repeat once for each Shade (max 6). |
+| `we_shaped_from_clay` | Shaped from Clay | working | uncommon | Lose 4 HP. Add 2 Clay Bites to your hand. |
+| `we_spilt_blood` | Spilt Blood | working | uncommon | Spend 5 Surplus: gain 2 Energy. |
+| `we_spit_blood` | Spit Blood | deed | common | Lose 1 HP. Deal 6 damage. |
+| `we_strike_against_the_gods` | Strike Against the Gods | rite | rare | Cards that make you lose HP cost 1 less. |
+| `we_swarm_of_the_dead_god` | Swarm of the Dead God | rite | rare | At the end of your turn, deal 1 damage to ALL enemies once for each bat. |
+| `we_swarm_out` | Swarm Out | deed | starter | Deal 2 damage once for each bat. |
+| `we_swarm_strike` | Swarm Strike | deed | uncommon | Deal 3 damage, +2 for each bat. |
+| `we_taste_first` | Taste First | deed | uncommon | Deal 3 damage. Your next attack this turn Feeds 2 more. |
+| `we_the_ghost_in_the_clay` | The Ghost in the Clay | rite | uncommon | At the end of your turn, spend 1 Shade to gain 8 Block. |
+| `we_the_ghost_remains` | The Ghost Remains | rite | rare | Dead bats still count for your draw. |
+| `we_the_slaughtered_god` | The Slaughtered God | rite | rare | At the start of your turn, lose 3 HP and gain 1 Energy. |
+| `we_thirst` | Thirst | working | uncommon | This turn, your Feed heals 1 more. Draw 1 card. |
+| `we_thousand_wings` | Thousand Wings | rite | rare | Cards that count your bats count 2 more. |
+| `we_through_the_seven_gates` | Through the Seven Gates | working | rare | Your bats die until one is left. For each, gain 1 Energy and draw 1 card. Exhaust. |
+| `we_twin_fangs` | Twin Fangs | deed | common | Deal 4 damage twice. Feed 2. |
+| `we_umbrella_of_wings` | Umbrella of Wings | working | uncommon | Gain 5 Block. If two or more enemies intend to attack, gain 5 more. |
+| `we_veil_of_shades` | Veil of Shades | working | common | Gain 5 Block, +2 for each Shade. |
+| `we_vein_of_the_world` | Vein of the World | rite | rare | Whenever you Feed, deal that much damage to a random enemy. |
+| `we_vengeful_clay` | Vengeful Clay | deed | uncommon | Deal 4 damage, +2 for each HP you lost this turn (max +16). |
+| `we_wall_of_wings` | Wall of Wings | working | uncommon | Gain 3 Block for each bat. |
+| `we_warm_wings` | Warm Wings | working | common | Gain 6 Block. If your HP is full, draw 1 card. |
+| `we_wet_clay` | Wet Clay | working | common | Gain 5 Block. If you lost HP this turn, gain 5 more. |
+| `we_wingbeat` | Wingbeat | working | common | Gain 4 Block. Draw 1 card for each missing bat (max 3). |
+| `we_wings_of_the_dead` | Wings of the Dead | working | uncommon | Gain 4 Block. Spend all Shades: gain 4 more for each. |
+
+### Given in play — 56
 
 Handed over by a boss, a door or an event rather than offered; never in a reward pool.
 
@@ -1183,6 +1296,7 @@ Handed over by a boss, a door or an event rather than offered; never in a reward
 | `tomb_gold` | Tomb Gold | Gain 25 Gold (paid after the fight). |
 | `unfinished_citation` | Unfinished Citation | Retain. Exhaust. Clear a Reference from a card in hand. Still in hand at turn end: 1 Paperwork. |
 | `uphold_the_article` | Uphold the Article | The Article stands. Gain 6 Block. |
+| `we_take_wing` | Take Wing | Pay 10 Surplus (10 more each further time this fight): until your next turn, enemies can't make you lose HP. |
 | `wheel_chock` | Wheel Chock | Exhaust a card from your hand. The Rolling Stacks Colossus rolls back 1 (up to 3). |
 | `wrong_form` | Wrong Form | Exhaust. Discard another card. |
 | `yield_your_place` | Yield Your Place | Move one place away from the Counter. Gain 6 Block. One queue choice a turn. |

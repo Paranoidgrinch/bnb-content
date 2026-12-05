@@ -130,7 +130,7 @@ Exhaust when played. The Upgrade column lists only what changes. Ids are `we_` +
 | Insatiable | R II | Rite 1 | Your Feed heals 1 more. | When played, draw 2 cards |
 | Overflowing Cup | R III | Working 0 | Double your Surplus. Exhaust. | Retain |
 | Glut | R III | Deed 2 | Spend all your Surplus. Deal 3 damage for each. | 4 each |
-| Vein of the World | R IV | Rite 2 | Whenever you heal, deal that much damage to a random enemy. | to ALL enemies |
+| Vein of the World | R IV | Rite 2 | Whenever you Feed, deal that much damage to a random enemy. | to ALL enemies |
 
 ### 4.2 Swarm (many bats)
 
@@ -147,12 +147,12 @@ Exhaust when played. The Upgrade column lists only what changes. Ids are `we_` +
 | Dense Swarm | U I | Rite 1 | While no bat is missing, your attacks deal 2 more damage. | 3 more |
 | Many Eyes | U I | Rite 1 | At the start of your turn, if no bat is missing, draw 1 card. | + gain 3 Block |
 | Pick at the Bones | U I | Deed 1 | Deal 2 damage three times. Feed 1. | 3 three times |
-| Umbrella of Wings | U I | Working 1 | Gain 5 Block. If an enemy intends to attack more than once, gain 5 more. | 7 and 7 |
+| Umbrella of Wings | U I | Working 1 | Gain 5 Block. If two or more enemies intend to attack, gain 5 more. | 7 and 7 |
 | Blot Out the Moon | U II | Working 2 | Apply 1 Doubt to ALL enemies for each bat. Exhaust. | Retain |
 | Mob | U II | Deed 2 | Deal 4 damage to a random enemy once for each bat. | 5 each |
 | Hive of Night | R I | Rite 3 | Gain 1 bat for this fight. It arrives full. | When played, draw 2 cards |
 | Feast of Many | R II | Deed 2 | Deal 3 damage once for each bat. Feed 1 for each hit that got through. | 4 each |
-| One Cloud | R II | Working 2 | Until your next turn, each enemy can kill at most one of your bats. | Retain |
+| One Cloud | R II | Working 2 | Until your next turn, the first time a bat dies, you Take Wing for free. | Retain |
 | Thousand Wings | R III | Rite 2 | Cards that count your bats count 2 more. | 3 more |
 | Swarm of the Dead God | R III | Rite 3 | At the end of your turn, deal 1 damage to ALL enemies once for each bat. | + gain 1 Block for each bat |
 | Black Sky | R IV | Deed 3 | Deal 4 damage to ALL enemies once for each bat. Exhaust. | 5 each |
@@ -170,7 +170,7 @@ Exhaust when played. The Upgrade column lists only what changes. Ids are `we_` +
 | Fired Clay | U I | Rite 1 | Whenever you lose HP on your turn, gain 2 Block. | 3 Block |
 | Bloodletting | U I | Working 1 | Lose 4 HP. Draw 3 cards. | Draw 4 |
 | Mixed with Blood | U I | Working 1 | Lose 5 HP. Your next attack this turn deals double damage. | Lose 3 HP |
-| Shaped from Clay | U I | Working 1 | Lose 4 HP. Add 2 Bites to your hand. They cost 0 this turn. | Upgraded Bites |
+| Shaped from Clay | U I | Working 1 | Lose 4 HP. Add 2 Clay Bites to your hand (Deed 0: Deal 6 damage. Feed 2. Exhaust.). | Clay Bites+ (9 / Feed 3) |
 | Pound the Clay | U I | Deed 2 | Deal 8 damage twice. If you lost HP this turn, three times. | 11 |
 | Martyr's Due | U I | Rite 1 | Whenever you lose HP on your turn, deal 3 damage to a random enemy. | 5 |
 | Breath into Clay | U II | Working 1 | Lose 6 HP. Gain 3 Energy. Exhaust. | Lose 4 HP |
@@ -224,8 +224,8 @@ Exhaust when played. The Upgrade column lists only what changes. Ids are `we_` +
 | **Hollow Bones** | Rare | You have 1 more bat. Your max HP doesn't change, so every bat is smaller. |
 | **Great Wings** | Rare | Taking Wing always costs 10. |
 | **Iron Teeth** | Rare | Your Feed works even when the attack is blocked. |
-| **Death-Mask** | Rare | When an enemy would kill your last bat, you Take Wing instead if you can pay. |
-| **Blood Ledger** | Shop | When you win a fight at full HP, gain 1 Reclaimed Blood. Taking Wing costs 5 more. |
+| **Death-Mask** | Rare | When an enemy leaves you with one bat, you Take Wing at once if you can pay. |
+| **Blood Ledger** | Shop | When you win a fight with no HP lost, gain 1 Reclaimed Blood. Taking Wing costs 5 more. |
 | **Second Heart** | Shop | You draw 1 more card each turn. A hit can kill two bats. |
 | **Clay Mask** | Shop | You have 1 more bat. Hits can kill any number of bats. |
 | Funeral Bell | Shop | Whenever a bat dies, deal 6 damage to ALL enemies. Your Feed heals 1 less. |
@@ -302,5 +302,10 @@ wand parts); general cards meet his rules through general quantities:
 8. **Gaining a bat** (Hive of Night, an Aspect, Hollow Bones, Clay Mask) adds one bat's worth of max HP, except
    Hollow Bones, which keeps max HP and makes the bats smaller.
 9. **Reclaimed Blood** counts after every fight he survives, before the reward screen; the Aspect notice follows.
-10. **Act V:** god effects that deal damage in one instance (Enlil's flood, Nisaba's sentences) meet the bat limit
+10. **Built (2026-12-05):** Vein of the World answers a Feed (not any heal); Umbrella of Wings counts enemies that
+    intend to attack (intents carry no hit count); One Cloud gives a free Take Wing on the first bat lost; Shaped from
+    Clay makes Clay Bite tokens; Death-Mask fires when an enemy leaves him one bat; Blood Ledger reads the fight's net
+    HP loss. Gaining a bat (Hive of Night, Aspects) raises max HP first, then fills it, then adds the bat, so nothing
+    counts as dying or coming back.
+11. **Act V:** god effects that deal damage in one instance (Enlil's flood, Nisaba's sentences) meet the bat limit
     like any hit; effects that set HP or end the fight are not damage. To check fight by fight while building.

@@ -23,6 +23,7 @@ public static class ArchiveSections
     public const string HedgeWitch = "Hedge Witch";
     public const string Apprentice = "Sorcerer's Apprentice";
     public const string Lieutenant = "Lieutenant";
+    public const string We = "Wê";
     public const string Actions = "Actions"; // a character's own moves — not cards anybody holds
     public const string Fight = "Fight cards";
     // The shelved Bureaucrat's old starters (Archived.Bureaucrat): still in the document as plain cards the tests and
@@ -45,6 +46,7 @@ public static class ArchiveSections
         var witch = Witch.WitchCards.All().Select(c => c.Id.TrimEnd('+')).ToHashSet(StringComparer.Ordinal);
         var apprentice = global::BnbContent.Converter.Apprentice.ApprenticeCards.All().Select(c => c.Id.TrimEnd('+')).ToHashSet(StringComparer.Ordinal);
         var lieutenant = global::BnbContent.Converter.Lieutenant.LieutenantCards.All().Select(c => c.Id.TrimEnd('+')).ToHashSet(StringComparer.Ordinal);
+        var we = global::BnbContent.Converter.We.WeCards.All().Select(c => c.Id.TrimEnd('+')).ToHashSet(StringComparer.Ordinal);
         var shelvedStarters = Archived.Bureaucrat
             ? Cards.BureaucratStarter.All().Where(c => c.Rarity == "starter").Select(c => c.Id.TrimEnd('+')).ToHashSet(StringComparer.Ordinal)
             : [];
@@ -59,7 +61,9 @@ public static class ArchiveSections
                 return Apprentice;
             if (lieutenant.Contains(key))
                 return Lieutenant;
-            if (key is Witch.WitchActions.AddIngredient
+            if (we.Contains(key))
+                return We;
+            if (key is Witch.WitchActions.AddIngredient or global::BnbContent.Converter.We.WeKeywords.TakeWingId
                 || global::BnbContent.Converter.Apprentice.ApprenticeWand.Actions.Contains(key))
                 return Actions;
             if (character.Contains(key) || bnb.GetValueOrDefault(key)?.Rarity == "starter")
@@ -102,6 +106,7 @@ public static class ArchiveSections
                     Relics.RelicAuthoring.Eligibility.HedgeWitch => HedgeWitch,
                     Relics.RelicAuthoring.Eligibility.Apprentice => Apprentice,
                     Relics.RelicAuthoring.Eligibility.Lieutenant => Lieutenant,
+                    Relics.RelicAuthoring.Eligibility.We => We,
                     _ => relic.Pool.ToString(),
                 }
                 : "Other";
