@@ -244,7 +244,7 @@ The catalogue number is the design canon's, and it is not part of the file name:
 | 97 | `tablet_of_the_missing_name` | Tablet of the Missing Name | event | A thick stone tablet with a broad rectangular name panel deliberately scraped away, leaving rough borders around a smooth blank center. |
 | 98 | `funerary_linen_coil` | Funerary Linen Coil | event | A compact roll of funerary linen with one long frayed strip unwinding downward. Faint violet funerary marks appear only on the outer wrap. |
 | 99 | `mercy_counterweight` | Mercy Counterweight | event | A small hanging counterweight engraved with a feather on one face and a single shallow crack on the other. A tiny loop allows it to hang from a scale. |
-| — | `we_aspect_remembered` | Remembered | event | Aspect. You have 1 more bat. |
+| — | `we_aspect_recalled` | Recalled | event | Aspect. You have 1 more bat. |
 | — | `we_aspect_winged_god` | Winged God | event | Aspect. Your Feed heals 1 more. |
 | — | `we_aspect_written_back_in` | Written Back In | event | Aspect. You have 1 more bat. |
 | — | `we_relic_reclaimed_blood` | Reclaimed Blood | event | Surplus left at the end of a fight becomes Reclaimed Blood (10 Surplus each). At 8, 20 and 35 you take a new Aspect. |

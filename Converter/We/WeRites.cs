@@ -55,6 +55,7 @@ public static class WeRites
     public const string GhostRemains = "we_rite_the_ghost_remains";
 
     private static ICombatantTargetSelector Self => CombatantTargetSelectors.Source;
+    private static ICombatantTargetSelector Hurt => WeKeywords.Hurt;
     private static ICombatantTargetSelector It => CombatantTargetSelectors.IterationTarget;
     private static ICombatantTargetSelector Enemies => CombatantTargetSelectors.AllEnemiesOfSource;
 
@@ -77,7 +78,7 @@ public static class WeRites
     // "Whenever you lose HP on your turn": a blow or a price that took HP while it is his turn.
     private static StatusTriggerData OnLostHpOnMyTurn(Func<IEffectNode<DamageReceivedTriggeredEffectContext>> body) =>
         On(TriggerEvent.DamageTaken, DR.If(
-            DR.And(DR.Wears(Self, WeKeywords.MyTurn), DR.AtLeast(DR.Amount, 1)), body()));
+            DR.And(DR.AtLeast(DR.Counter(Hurt, WeKeywords.MyTurn), 1), DR.AtLeast(DR.Amount, 1)), body()));
 
     // ── Feed ─────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -158,13 +159,13 @@ public static class WeRites
 
     private static StatusData FiredClayRite(string id, int block) => Rite(id, "Fired Clay",
         $"Whenever you lose HP on your turn, gain {block} Block.",
-        triggers: [OnLostHpOnMyTurn(() => DR.Block(Self, DR.Times(DR.Stacks(Self, id), block)))]);
+        triggers: [OnLostHpOnMyTurn(() => DR.Block(Hurt, DR.Times(DR.Stacks(Hurt, id), block)))]);
 
     private static StatusData MartyrsDueRite(string id, int damage) => Rite(id, "Martyr's Due",
         $"Whenever you lose HP on your turn, deal {damage} damage to a random enemy.",
         triggers:
         [
-            OnLostHpOnMyTurn(() => new RepeatEffectNode<DamageReceivedTriggeredEffectContext>(DR.Stacks(Self, id),
+            OnLostHpOnMyTurn(() => new RepeatEffectNode<DamageReceivedTriggeredEffectContext>(DR.Stacks(Hurt, id),
                 RandomEnemyHit(DR.C(damage)))),
         ]);
 
@@ -188,8 +189,8 @@ public static class WeRites
         $"Whenever you lose HP on your turn, draw 1 card (at most {most} each turn).",
         triggers:
         [
-            OnLostHpOnMyTurn(() => DR.If(DR.Cmp(DR.Counter(Self, HeartDrumDrawn), ComparisonOperator.Less, DR.C(most)),
-                DR.Seq(DR.Add(Self, HeartDrumDrawn, DR.C(1)), DR.Draw(Self, 1)))),
+            OnLostHpOnMyTurn(() => DR.If(DR.Cmp(DR.Counter(Hurt, HeartDrumDrawn), ComparisonOperator.Less, DR.C(most)),
+                DR.Seq(DR.Add(Hurt, HeartDrumDrawn, DR.C(1)), DR.Draw(Hurt, 1)))),
             On(TriggerEvent.TurnEnded, TE.Set(Self, HeartDrumDrawn, 0)),
         ]);
 

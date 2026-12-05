@@ -80,9 +80,11 @@ public static class RelicRules
         Once("blood_stamped_bond", "Blood-Stamped Bond", "Signed in blood, once per fight.",
             new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
             [
+                // A price paid in HP (DamageKind.Cost): not a blow, so Wê's bat limit does not cut it, and it is no damage
+                // the holder dealt.
                 new DealDamageNode<CardsDrawnTriggeredEffectContext>(
                     CombatantTargetSelectors.Source, new ConstantExpression<CardsDrawnTriggeredEffectContext>(3),
-                    ignoresBlock: true, kind: DamageKind.DamageOverTime),
+                    ignoresBlock: true, kind: DamageKind.Cost),
                 HeldEnergy.Hold<CardsDrawnTriggeredEffectContext>(1),
                 Draw<CardsDrawnTriggeredEffectContext>(1),
             ]), nameof(TriggerEvent.CardsDrawn));
@@ -573,9 +575,10 @@ public static class RelicRules
         [Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(
             new CausalSequenceEffectNode<CardsDrawnTriggeredEffectContext>(
             [
+                // A price paid in HP (DamageKind.Cost), as Blood-Stamped Bond.
                 new DealDamageNode<CardsDrawnTriggeredEffectContext>(
                     CombatantTargetSelectors.Source, new ConstantExpression<CardsDrawnTriggeredEffectContext>(3),
-                    ignoresBlock: true, kind: DamageKind.DamageOverTime),
+                    ignoresBlock: true, kind: DamageKind.Cost),
                 GiveDiscount<CardsDrawnTriggeredEffectContext>(),
             ])), nameof(TriggerEvent.CardsDrawn))]);
 

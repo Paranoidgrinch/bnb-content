@@ -190,7 +190,8 @@ public class CharacterCardAudit
 
     private static string StatusesOf(CombatantState c) =>
         string.Join(" ", c.Statuses
-            .Where(s => s.DefinitionId.value is not ("hedge_witch_cauldron" or "hedge_witch_habits" or "zl_brooms" or "the_applicant" or "lt_command"))
+            .Where(s => s.DefinitionId.value is not ("hedge_witch_cauldron" or "hedge_witch_habits" or "zl_brooms" or "the_applicant" or "lt_command"
+                or "we_bats" or "we_bat_limit"))
             .GroupBy(s => s.DefinitionId.value).OrderBy(g => g.Key, StringComparer.Ordinal)
             .Select(g => $"{g.Key}:{g.Sum(s => s.Stacks)}"));
 
@@ -223,6 +224,15 @@ public class CharacterCardAudit
                 (f.IsOld ? "O" : "") + (f.IsBucket ? $"B{f.Momentum}/w{f.Water}" : $"M{f.Momentum}")
                 + (f.Restless ? "r" : "") + (f.Soaked ? "s" : "")));
             s["puddles"] = $"{line.Puddles} (overflows {line.Overflows}, lost {line.BroomsLost})";
+        }
+        if (hero.Statuses.Any(st => st.DefinitionId.value == BnbContent.Converter.We.WeKeywords.Bats))
+        {
+            var segments = HealthSegments.Count(now.Registry, hero);
+            int C(string counter) => hero.GetCounter(new CounterId(counter));
+            s["bats"] = $"{HealthSegments.Living(hero.Health.Current, hero.Health.Max, segments)}/{segments} front "
+                + HealthSegments.FrontHealth(hero.Health.Current, hero.Health.Max, segments);
+            s["pool"] = $"surplus {C("we_surplus")}/{C("we_surplus_cap")} price {C("we_wing_price")} wings {C("we_wings_taken")} "
+                + $"lost turn {C("we_lost_this_turn")} fight {C("we_lost_this_fight")}";
         }
         if (now.State.GetDesk(now.HeroId) is { } desk)
         {
@@ -457,6 +467,11 @@ public class CharacterCardAudit
                         break;
                     case "end":
                         run.EndTurn();
+                        break;
+                    case "wing":
+                        run.Play.CombatDriver!.UseAction(new CardDefinitionId(BnbContent.Converter.We.WeKeywords.TakeWingId), null);
+                        if (run.Session.Error is { } wingError)
+                            report.AppendLine($"    !! ERROR taking wing: {wingError}");
                         break;
                     case "pick":
                         run.Pick = arg;
@@ -1337,6 +1352,151 @@ public class CharacterCardAudit
                 [], [], Seal(), Tablet()),
             run => run.PlayCard("bu_permit_a38"));
         GeneralRelicsFor("bu-general-relics.txt", Bu, [.. BnbContent.Converter.Bureaucrat.BuCards.StarterDeck], 70, cook: false);
+    }
+
+    // ── Wê ───────────────────────────────────────────────────────────────────────────────────────────────
+
+    private const string We = BnbContent.Converter.We.WeCharacter.Id;
+
+    // Five cards for the hand and five Huddle+ left in the draw pile (seed 1 deals the even places).
+    private static string[] WeDrawPile(params string[] hand) => [.. hand.SelectMany(card => new[] { card, "we_huddle+" })];
+
+    [Fact]
+    public void We_cards()
+    {
+        if (OutDir is null)
+            return;
+        var report = new StringBuilder();
+        foreach (var id in BnbContent.Converter.We.WeCards.All().Select(c => c.Id))
+        {
+            report.AppendLine($"== {id} · {Name(id)} — {Text(id)}");
+            PlayInSetup(report, "fresh: 70 HP, 5 bats, one quiet enemy; five Huddle+ to draw",
+                () => Start(report, We, WeDrawPile(id, "we_bite", "we_huddle", "we_bite", "we_huddle"), [], 70, Tablet(400)), _ => { }, id);
+            PlayInSetup(report, "hurt: 40 HP (3 bats, front 12), 3 Shades, against the biter",
+                () => StartWe(report, WeDrawPile(id, "we_bite", "we_huddle", "we_swarm_out", "we_huddle"), [], 40, [("we_shades", 3)], Seal(300)),
+                _ => { }, id);
+            PlayInSetup(report, "15 Surplus banked at full HP, two enemies, turn 2 after a bite",
+                () => Start(report, We, [id, "we_call_back", "we_call_back", "we_call_back", "we_bite"], [], 70, Seal(300), Tablet(300)),
+                run =>
+                {
+                    run.PlayCard("we_call_back");
+                    run.PlayCard("we_call_back");
+                    run.PlayCard("we_call_back");
+                    run.EndTurn();
+                }, id);
+            report.AppendLine();
+        }
+        Write("we-cards.txt", report);
+    }
+
+    private static Run StartWe(StringBuilder report, string[] deck, string[] relics, int health, (string Status, int Stacks)[] hero,
+        params Member[] members)
+    {
+        var (play, session, _) = FightProbe.Start(Probe(9, hero, members), deck, health, character: We, relics: relics);
+        var run = new Run(play, session, report);
+        run.Answer();
+        return run;
+    }
+
+    [Fact]
+    public void We_relics()
+    {
+        if (OutDir is null)
+            return;
+        var report = new StringBuilder();
+        string[] D(params string[] cards) => [.. cards, .. Enumerable.Repeat("we_huddle", Math.Max(0, 5 - cards.Length))];
+        string[] Big(params string[] cards) => [.. cards.SelectMany(c => new[] { c, "we_huddle" })];
+        Scenario[] all =
+        [
+            new("Night Perch: a bat dies, 5 Block", D("we_fall_away"), ["we_relic_night_perch"], [Tablet()], ["play:we_fall_away"]),
+            new("Copper Fang: Bite and Swarm Out +3", D("we_bite", "we_swarm_out", "we_nip"), ["we_relic_copper_fang"], [Tablet()], ["play:we_bite", "play:we_swarm_out", "play:we_nip"]),
+            new("Bone Whistle: no bat missing at turn start, 3 Block", D("we_bite"), ["we_relic_bone_whistle"], [Tablet()], ["end"]),
+            new("Bone Whistle: a bat missing, nothing", D("we_bite"), ["we_relic_bone_whistle"], [Tablet()], ["end"], Health: 50),
+            new("Cracked Bowl: the pool holds 30", D("we_call_back", "we_call_back", "we_call_back", "we_call_back", "we_call_back"), ["we_relic_cracked_bowl"], [Tablet()], ["play:we_call_back", "play:we_call_back", "play:we_call_back", "play:we_call_back", "play:we_call_back"]),
+            new("Mourning Veil: a bat dies, 2 Shades", D("we_fall_away"), ["we_relic_mourning_veil"], [Tablet()], ["play:we_fall_away"]),
+            new("Ram's-Horn Drum: a bat comes back, draw 1 (52 HP: 4 bats, 4 cards, 4 left to draw)", WeDrawPile("we_call_back", "we_bite", "we_huddle", "we_huddle"), ["we_relic_rams_horn_drum"], [Tablet()], ["play:we_call_back"], Health: 52),
+            new("Owl Feather: Take Wing costs 5", D("we_call_back"), ["we_relic_owl_feather"], [Seal()], ["play:we_call_back", "wing", "end"]),
+            new("Potter's Wheel: lose 1 less", D("we_burn_the_tools", "we_spit_blood"), ["we_relic_potters_wheel"], [Tablet()], ["play:we_burn_the_tools", "play:we_spit_blood"]),
+            new("Hollow Bones: 6 bats, same max HP, draws 6", Big("we_bite", "we_bite", "we_bite"), ["we_relic_hollow_bones"], [Seal()], ["end"]),
+            new("Great Wings: Take Wing always 10", D("we_call_back", "we_call_back", "we_call_back", "we_call_back"), ["we_relic_great_wings"], [Seal()], ["play:we_call_back", "play:we_call_back", "wing", "end", "play:we_call_back", "play:we_call_back", "wing"]),
+            new("Iron Teeth: a blocked Bite still Feeds (the tablet guards on its turn)", D("we_bite"), ["we_relic_iron_teeth"], [Tablet()], ["end", "play:we_bite"]),
+            new("Death-Mask: the first biter leaves one bat, he Takes Wing, the second bites nothing", D("we_call_back", "we_call_back", "we_fall_away", "we_fall_away", "we_fall_away"), ["we_relic_death_mask"], [Seal(300, ("strength", 20)), Seal(300, ("strength", 20))], ["play:we_call_back", "play:we_call_back", "play:we_fall_away", "play:we_fall_away", "play:we_fall_away", "end"]),
+            new("Blood Ledger: Take Wing costs 15", D("we_call_back", "we_call_back", "we_call_back"), ["we_relic_blood_ledger"], [Seal()], ["play:we_call_back", "play:we_call_back", "wing", "play:we_call_back", "wing"]),
+            new("Second Heart: draws 6, a hit kills two bats", Big("we_bite", "we_bite", "we_bite"), ["we_relic_second_heart"], [Seal(300, ("strength", 40))], ["end"]),
+            new("Clay Mask: 6 bats, 84 HP, hits kill any number", D("we_bite"), ["we_relic_clay_mask"], [Seal(300, ("strength", 40))], ["end"]),
+            new("Funeral Bell: a bat dies, 6 to ALL; Feed heals 1 less", D("we_fall_away", "we_call_back"), ["we_relic_funeral_bell"], [Tablet(), Seal()], ["play:we_fall_away", "play:we_call_back"]),
+            new("Glutton's Bowl: Feed +2, Take Wing +10", D("we_call_back", "we_call_back", "we_call_back"), ["we_relic_gluttons_bowl"], [Seal()], ["play:we_call_back", "play:we_call_back", "play:we_call_back", "wing"]),
+            new("Tablet Shard: the fight starts with the front bat dead", D("we_bite"), ["we_relic_tablet_shard"], [Tablet()], ["end"]),
+            new("Recalled: 6 bats", Big("we_bite", "we_bite", "we_bite"), ["we_aspect_recalled"], [Tablet()], ["end"]),
+            new("Winged God: Feed +1", D("we_call_back"), ["we_aspect_winged_god"], [Tablet()], ["play:we_call_back"]),
+            new("Every relic that bends a rule at once", Big("we_bite", "we_call_back", "we_fall_away"), ["we_relic_hollow_bones", "we_relic_second_heart", "we_relic_great_wings", "we_relic_iron_teeth", "we_relic_night_perch", "we_relic_mourning_veil", "we_aspect_recalled", "we_aspect_winged_god"], [Seal(300, ("strength", 30)), Tablet()], ["play:we_bite", "play:we_call_back", "play:we_fall_away", "end", "end"]),
+        ];
+        foreach (var sc in all)
+            RunScenario(report, We, sc);
+        Write("we-relics.txt", report);
+    }
+
+    [Fact]
+    public void We_combinations()
+    {
+        if (OutDir is null)
+            return;
+        var report = new StringBuilder();
+        string[] D(params string[] cards) => [.. cards, .. Enumerable.Repeat("we_huddle", Math.Max(0, 5 - cards.Length))];
+        Scenario[] all =
+        [
+            new("Take Wing against the biter: no HP lost, gone next turn", D("we_call_back", "we_call_back"), [], [Seal(300, ("strength", 30))], ["play:we_call_back", "play:we_call_back", "wing", "end", "end"]),
+            new("A 40-damage hit kills one bat", D("we_huddle"), [], [Seal(300, ("strength", 34))], ["end"]),
+            new("Block first, then the bat limit", D("we_huddle", "we_huddle"), [], [Seal(300, ("strength", 24))], ["play:we_huddle", "play:we_huddle", "end"]),
+            new("Full Belly: Feed at full HP gives Block", D("we_full_belly", "we_call_back", "we_bite"), [], [Tablet()], ["play:we_full_belly", "play:we_call_back", "play:we_bite"]),
+            new("Red Harvest: a kill Feeds 5", D("we_red_harvest", "we_rend"), [], [Tablet(5), Tablet()], ["play:we_red_harvest", "play:we_rend@0"], Health: 50),
+            new("Vein of the World: every Feed hits a random enemy", D("we_vein_of_the_world", "we_call_back", "we_bite"), [], [Tablet(), Seal()], ["play:we_vein_of_the_world", "play:we_call_back", "play:we_bite"]),
+            new("Insatiable + Thirst: Feed bigger", D("we_insatiable", "we_thirst", "we_call_back"), [], [Tablet()], ["play:we_insatiable", "play:we_thirst", "play:we_call_back"]),
+            new("Dense Swarm: attacks +2 while no bat is missing", D("we_dense_swarm", "we_bite", "we_fall_away", "we_bite"), [], [Tablet()], ["play:we_dense_swarm", "play:we_bite", "play:we_fall_away", "play:we_bite"]),
+            new("Many Eyes: no bat missing, draw 1 more", [.. D("we_many_eyes"), "we_bite", "we_bite", "we_bite"], [], [Tablet()], ["play:we_many_eyes", "end"]),
+            new("Thousand Wings + Swarm Out: counts 2 more bats", D("we_thousand_wings", "we_swarm_out"), [], [Tablet()], ["play:we_thousand_wings", "play:we_swarm_out"]),
+            new("Swarm of the Dead God: turn end, 1 to ALL per bat", D("we_swarm_of_the_dead_god"), [], [Tablet(), Tablet()], ["play:we_swarm_of_the_dead_god", "end"]),
+            new("Fired Clay + Martyr's Due + Heart Drum: losing HP on his turn", D("we_fired_clay", "we_martyrs_due", "we_heart_drum", "we_burn_the_tools", "we_spit_blood"), [], [Tablet()], ["play:we_fired_clay", "play:we_martyrs_due", "play:we_heart_drum", "play:we_burn_the_tools", "play:we_spit_blood"]),
+            new("Fired Clay: an enemy's hit is not his turn", D("we_fired_clay"), [], [Seal()], ["play:we_fired_clay", "end"]),
+            new("The Slaughtered God: lose 3, +1 Energy each turn", D("we_the_slaughtered_god"), [], [Tablet()], ["play:we_the_slaughtered_god", "end", "end"]),
+            new("Strike Against the Gods: HP cards cost 1 less", D("we_strike_against_the_gods", "we_burn_the_tools", "we_spit_blood"), [], [Tablet()], ["play:we_strike_against_the_gods", "play:we_burn_the_tools", "play:we_spit_blood"]),
+            new("Lent to the Clay: next turn Feeds what he lost", D("we_lent_to_the_clay", "we_burn_the_tools"), [], [Tablet()], ["play:we_lent_to_the_clay", "play:we_burn_the_tools", "end"]),
+            new("Restless Dead + House of Dust + Fall Away", [.. D("we_restless_dead", "we_house_of_dust", "we_fall_away"), "we_bite", "we_bite"], [], [Tablet(), Tablet()], ["play:we_restless_dead", "play:we_house_of_dust", "play:we_fall_away"]),
+            new("The Ghost in the Clay: turn end spends a Shade for Block", D("we_the_ghost_in_the_clay", "we_fall_away"), [], [Seal()], ["play:we_the_ghost_in_the_clay", "play:we_fall_away", "end"]),
+            new("Clothed Like Birds: turn end, 3 per missing bat (two missing)", D("we_clothed_like_birds", "we_fall_away", "we_fall_away"), [], [Tablet()], ["play:we_fall_away", "play:we_fall_away", "play:we_clothed_like_birds", "end"]),
+            new("The Ghost Remains: dead bats still draw (two dead, still 5)", WeDrawPile("we_the_ghost_remains", "we_fall_away", "we_fall_away", "we_huddle", "we_huddle"), [], [Tablet()], ["play:we_fall_away", "play:we_fall_away", "play:we_the_ghost_remains", "end"]),
+            new("One Cloud: the first bat lost gives a free Take Wing", D("we_one_cloud"), [], [Seal(300, ("strength", 20))], ["play:we_one_cloud", "end", "end"]),
+            new("Hive of Night: one more bat", [.. D("we_hive_of_night"), "we_bite", "we_bite"], [], [Tablet()], ["play:we_hive_of_night", "end"]),
+            new("Mixed with Blood: the next attack doubled, then spent", D("we_mixed_with_blood", "we_bite", "we_bite"), [], [Tablet()], ["play:we_mixed_with_blood", "play:we_bite", "play:we_bite"]),
+            new("Taste First: the next attack Feeds more", D("we_taste_first", "we_bite", "we_bite"), [], [Tablet()], ["play:we_taste_first", "play:we_bite", "play:we_bite"], Health: 50),
+            new("Dig the Canals: next cards cost less", D("we_dig_the_canals", "we_burn_the_tools", "we_open_the_vein"), [], [Tablet()], ["play:we_dig_the_canals", "play:we_burn_the_tools", "play:we_open_the_vein"]),
+            new("Fall Away + Bloodletting below the Energy cap", D("we_fall_away", "we_bloodletting", "we_bite"), [], [Tablet()], ["play:we_bite", "play:we_fall_away", "play:we_bloodletting"], Energy: 3),
+            new("Shaped from Clay: two Clay Bites", D("we_shaped_from_clay"), [], [Tablet()], ["play:we_shaped_from_clay", "play:we_clay_bite", "play:we_clay_bite"]),
+            new("Hang Together: next turn draws 1 more", [.. D("we_hang_together"), "we_bite", "we_bite"], [], [Tablet()], ["play:we_hang_together", "end"]),
+            new("Surplus cap 20: Feed past the cap is lost", D("we_call_back", "we_call_back", "we_call_back", "we_call_back", "we_call_back"), [], [Tablet()], ["play:we_call_back", "play:we_call_back", "play:we_call_back", "play:we_call_back", "play:we_call_back"]),
+            new("Feed heals the front bat and brings a dead one back (25 HP: 2 bats, 2 cards)", ["we_call_back", "we_call_back"], [], [Tablet()], ["play:we_call_back", "play:we_call_back"], Health: 25),
+            new("A blocked Bite does not Feed (the tablet guards on its turn)", D("we_bite"), [], [Tablet()], ["end", "play:we_bite"]),
+            new("One Cloud vs two biters: the first kills a bat, he Takes Wing free, the second bites nothing", D("we_one_cloud"), [], [Seal(300, ("strength", 20)), Seal(300, ("strength", 20))], ["play:we_one_cloud", "end"]),
+            new("Umbrella of Wings: two enemies intend to attack", D("we_umbrella_of_wings"), [], [Seal(), Seal()], ["play:we_umbrella_of_wings"]),
+            new("After losing HP this turn: Wet Clay, Vengeful Clay, Pound the Clay", D("we_spit_blood", "we_wet_clay", "we_vengeful_clay", "we_pound_the_clay"), [], [Tablet()], ["play:we_spit_blood", "play:we_wet_clay", "play:we_vengeful_clay", "play:we_pound_the_clay"]),
+            new("After a bat died since his last turn: Grave Dirt and Heartbeat (4 cards, all in hand both turns)", ["we_grave_dirt", "we_heartbeat", "we_huddle", "we_huddle"], [], [Seal(300, ("strength", 20))], ["end", "play:we_grave_dirt", "play:we_heartbeat"]),
+            new("Kills: Gorge Feeds more, Burial Gift gives Shades (40 HP: 3 bats draw both)", ["we_gorge", "we_burial_gift"], [], [Tablet(10), Tablet(9)], ["play:we_gorge@0", "play:we_burial_gift@1"], Health: 40),
+            new("Two bats lost from one big hit? (no: one)", D("we_huddle"), [], [Seal(300, ("strength", 60))], ["end"], Health: 45),
+        ];
+        foreach (var sc in all)
+            RunScenario(report, We, sc);
+        Write("we-combos.txt", report);
+    }
+
+    [Fact]
+    public void We_general()
+    {
+        if (OutDir is null)
+            return;
+        GeneralCardsFor("we-general-cards.txt",
+            (report, id) => Start(report, We, WeDrawPile(id, "we_bite", "we_huddle", "we_call_back", "we_swarm_out"), [], 70, Seal(), Tablet()),
+            run => run.PlayCard("we_call_back"));
+        GeneralRelicsFor("we-general-relics.txt", We, [.. BnbContent.Converter.We.WeCards.StarterDeck], 70, cook: false);
     }
 
     // What every character can reach beyond its own pool: the general cards and the general relics, listed.

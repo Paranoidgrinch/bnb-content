@@ -46,8 +46,10 @@ public static partial class WeCards
 
     private static CombatNodeModel Liable(int n, string to = Target) => Apply(Cards.Keywords.Liable, n, to);
 
-    // "If it dies": the target lies downed after the blow.
-    private static CombatConditionSpec ItDied => new("downed", Target);
+    // "If it dies": asked as "is it still alive? otherwise…" — a dead target is no longer resolved, so a "downed" test
+    // on it never reads true after the kill (the Lieutenant's Split Lip pattern; audit 2026-12-05).
+    private static CombatNodeModel IfItDied(CombatNodeModel then) =>
+        If(new CombatConditionSpec("isAlive", Target), Seq(), then);
 
     // "Deal N damage, K times."
     private static CombatNodeModel Again(int k, CombatNodeModel body) => Repeat(k, body);

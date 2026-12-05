@@ -120,15 +120,15 @@ public static partial class WeCards
             SetCounter(Surplus, C(0)),
             If(CounterAtLeast(Spent, 1), Strike(Mul(Counter(Spent), per))));
 
-    // A bat gained for the fight: the maximum grows by one bat, it is filled, then the count rises — so nothing died
-    // and nothing came back.
+    // A bat gained for the fight: the maximum and the HP grow by one bat in one step (it arrives full), then the count
+    // rises — the front bat stays where it was, so nothing died and nothing came back (audit 2026-12-05: a raise,
+    // then a heal, re-split a hurt swarm in between and read as a bat dying, Shade included).
     private static CombatNodeModel GainABat()
     {
         return Seq(
             SetCounter(Spent, CombatAmountSpec.Binary("div", new CombatAmountSpec("maxHealth", SelectorKey: You),
                 new CombatAmountSpec("segmentsValue", ReadId: nameof(SegmentField.Count)))),
-            new CombatNodeModel("modifyMaxHealth", You, Counter(Spent)),
-            new CombatNodeModel("heal", You, Counter(Spent)),
+            new CombatNodeModel("raiseMaxHealth", You, Counter(Spent)),
             InstallRite(HiveBat));
     }
 

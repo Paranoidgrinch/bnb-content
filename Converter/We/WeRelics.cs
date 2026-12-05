@@ -37,7 +37,7 @@ public static class WeRelics
     public const string TabletShard = "we_relic_tablet_shard";
 
     // The Aspects (§2.8) and the relic that grants them.
-    public const string AspectRemembered = "we_aspect_remembered";
+    public const string AspectRecalled = "we_aspect_recalled";
     public const string AspectWingedGod = "we_aspect_winged_god";
     public const string AspectWrittenBackIn = "we_aspect_written_back_in";
     public const string ReclaimedBlood = "we_relic_reclaimed_blood";
@@ -46,6 +46,8 @@ public static class WeRelics
     public static readonly RunCounterId BloodDrops = new("we_blood_drops");
     public static readonly RunCounterId AspectReached = new("we_aspect");
     public static readonly RunCounterId ShardsOwned = new("we_tablet_shards");
+    // For the run HUD: the drops the next Aspect needs (0 once all three are reached), kept current on every node.
+    public static readonly RunCounterId NextAspectAt = new("we_next_aspect");
 
     public const int DropsPerBlood = 10;
     public static readonly int[] AspectThresholds = [8, 20, 35];
@@ -82,33 +84,20 @@ public static class WeRelics
     private static StatusTriggerData AtFightStart(IEffectNode<CardsDrawnTriggeredEffectContext> body) =>
         Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(CD.If(CD.Is(CD.Round, 1), body)), nameof(TriggerEvent.CardsDrawn));
 
-    // The Take Wing price from a rule's seat (Death-Mask): as WeKeywords.WingPriceNow.
-    private static ICombatExpression<T, int> WingPrice<T>() where T : class
-    {
-        ICombatExpression<T, int> K(int v) => new ConstantExpression<T>(v);
-        ICombatExpression<T, int> S(string status) => new CombatantStatusStacksExpression<T>(Self, new StatusDefinitionId(status));
-        var rising = new MultiplyExpression<T>(
-            new MultiplyExpression<T>(new CombatantCounterExpression<T>(Self, new CounterId(WeKeywords.WingsTaken)), K(WeKeywords.WingPrice)),
-            new SubtractExpression<T>(K(1), new MinExpression<T>(K(1), S(GreatWings))));
-        return new MaxExpression<T>(K(0), new AddExpression<T>(new AddExpression<T>(K(WeKeywords.WingPrice), rising),
-            new AddExpression<T>(
-                new SubtractExpression<T>(new MultiplyExpression<T>(S(BloodLedger), K(5)), new MultiplyExpression<T>(S(OwlFeather), K(5))),
-                new MultiplyExpression<T>(S(GluttonsBowl), K(10)))));
-    }
-
     // Death-Mask: an enemy's blow leaves him one bat — he Takes Wing at once if the pool can pay.
     private static IEffectNode<SegmentMomentTriggeredEffectContext> TakeWingIfYouCan()
     {
-        var price = WingPrice<SegmentMomentTriggeredEffectContext>();
+        var price = WeKeywords.WingPriceOf<SegmentMomentTriggeredEffectContext>();
         var surplus = SL.Counter(Self, WeKeywords.Surplus);
         return SL.If(
-            SL.And(SL.And(SL.Not(SL.Wears(Self, WeKeywords.MyTurn)), SL.Not(SL.Wears(Self, WeKeywords.OnTheWing))),
+            SL.And(SL.And(SL.Not(SL.AtLeast(SL.Counter(Self, WeKeywords.MyTurn), 1)), SL.Not(SL.Wears(Self, WeKeywords.OnTheWing))),
                 SL.And(SL.Is(new SegmentsValueExpression<SegmentMomentTriggeredEffectContext>(SegmentField.Living), 1),
                     SL.Cmp(surplus, ComparisonOperator.GreaterOrEqual, price))),
             SL.Seq(
                 SL.Set(Self, WeKeywords.Surplus, SL.Minus(surplus, price)),
                 SL.Add(Self, WeKeywords.WingsTaken, SL.C(1)),
-                SL.Apply(Self, WeKeywords.OnTheWing, 1)));
+                SL.Apply(Self, WeKeywords.OnTheWing, 1),
+                SL.Set(Self, WeKeywords.WingPriceShown, WeKeywords.WingPriceOf<SegmentMomentTriggeredEffectContext>())));
     }
 
     // Second Heart and Clay Mask change the one-bat limit when the fight opens.
@@ -208,8 +197,8 @@ public static class WeRelics
 
     private static IEnumerable<BnbRelic> Aspects() =>
     [
-        Aspect(AspectRemembered, "Remembered", "Aspect. You have 1 more bat.",
-            Plain(AspectRemembered, "Remembered", "Aspect. You have 1 more bat.",
+        Aspect(AspectRecalled, "Recalled", "Aspect. You have 1 more bat.",
+            Plain(AspectRecalled, "Recalled", "Aspect. You have 1 more bat.",
                 tags: [StandardCombatIds.HealthSegmentsTag.value])),
         Aspect(AspectWingedGod, "Winged God", "Aspect. Your Feed heals 1 more.",
             Plain(AspectWingedGod, "Winged God", "Aspect. Your Feed heals 1 more.")),
@@ -218,18 +207,34 @@ public static class WeRelics
                 tags: [StandardCombatIds.HealthSegmentsTag.value])),
         new(ReclaimedBlood, "Reclaimed Blood",
             "Surplus left at the end of a fight becomes Reclaimed Blood (10 Surplus each). At 8, 20 and 35 you take a new Aspect.",
-            Pool.Event, Rarity.Event, Eligibility.We, RunPrograms: [BloodProgram()], Source: "Wê"),
+            Pool.Event, Rarity.Event, Eligibility.We, RunPrograms: [BloodProgram(), NextAspectProgram()], Source: "Wê"),
     ];
 
     // After every fight: the Surplus left is banked; each Aspect whose threshold is passed comes, in order. A new bat
     // arrives full: one bat's worth of max HP, healed.
+    private static IRunExpression<int> Threshold(int blood) =>
+        RunExpr.Multiply(RunExpr.Const(DropsPerBlood),
+            RunExpr.Max(RunExpr.Const(0), RunExpr.Subtract(RunExpr.Const(blood),
+                RunExpr.Multiply(RunExpr.Counter(ShardsOwned), RunExpr.Const(ShardDiscount)))));
+
+    // The next Aspect's threshold in drops: 1 for the Aspect reached k, 0 otherwise (max(0, 1 − |reached − k|)),
+    // times that threshold, summed. Written as a change so the counter lands on the value, and computed when it
+    // drains (after the fight's drops and Aspects), not when the event is heard.
+    private static IRunEffectTemplate SetNextAspectAt()
+    {
+        IRunExpression<int> Stage(int k) => RunExpr.Multiply(
+            RunExpr.Max(RunExpr.Const(0), RunExpr.Subtract(RunExpr.Const(1),
+                RunExpr.Abs(RunExpr.Subtract(RunExpr.Counter(AspectReached), RunExpr.Const(k))))),
+            Threshold(AspectThresholds[k]));
+        return RunEffectTemplates.Literal(new ComputedCounterRunEffect(NextAspectAt,
+            RunExpr.Subtract(RunExpr.Add(Stage(0), RunExpr.Add(Stage(1), Stage(2))), RunExpr.Counter(NextAspectAt))));
+    }
+
+    private static ITriggeredRunEffectDefinition NextAspectProgram() =>
+        RunPrograms.On<NodeEnteredRunEvent>(SetNextAspectAt());
+
     private static ITriggeredRunEffectDefinition BloodProgram()
     {
-        IRunExpression<int> Threshold(int blood) =>
-            RunExpr.Multiply(RunExpr.Const(DropsPerBlood),
-                RunExpr.Max(RunExpr.Const(0), RunExpr.Subtract(RunExpr.Const(blood),
-                    RunExpr.Multiply(RunExpr.Counter(ShardsOwned), RunExpr.Const(ShardDiscount)))));
-
         IRunEffectTemplate Step(int reached, int blood, string aspect, bool bat) =>
             RunEffectTemplates.Literal(new ConditionalRunEffect(
                 RunExpr.And(RunExpr.Equal(RunExpr.Counter(AspectReached), RunExpr.Const(reached)),
@@ -243,9 +248,10 @@ public static class WeRelics
 
         return RunPrograms.On<CombatResolvedRunEvent>(
             RunEffectTemplates.ChangeCounter(BloodDrops, RunEventValues.CombatCounter(WeKeywords.Surplus)),
-            Step(0, AspectThresholds[0], AspectRemembered, bat: true),
+            Step(0, AspectThresholds[0], AspectRecalled, bat: true),
             Step(1, AspectThresholds[1], AspectWingedGod, bat: false),
-            Step(2, AspectThresholds[2], AspectWrittenBackIn, bat: true));
+            Step(2, AspectThresholds[2], AspectWrittenBackIn, bat: true),
+            SetNextAspectAt());
     }
 
     public static IReadOnlyList<StatusData> Statuses() => [.. All().Where(r => r.CombatRule is not null).Select(r => r.CombatRule!)];

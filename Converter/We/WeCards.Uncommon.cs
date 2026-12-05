@@ -77,7 +77,7 @@ public static partial class WeCards
         var dirge = Uncommon("we_dirge", "Dirge", DeedTag, 2, "Deal 2 damage to ALL enemies, +2 for each Shade.",
             ForEachEnemy(Strike(Plus(C(2), Mul(Own(Shades), 2)), It)));
         var burialGift = Uncommon("we_burial_gift", "Burial Gift", DeedTag, 1, "Deal 9 damage. If it dies, gain 2 Shades.",
-            Seq(Strike(9), If(ItDied, GainShades(2))));
+            Seq(Strike(9), IfItDied(GainShades(2))));
         var ghostInTheClay = Rite("we_the_ghost_in_the_clay", "The Ghost in the Clay", 2,
             "At the end of your turn, spend 1 Shade to gain 8 Block.", WeRites.GhostInTheClay, "uncommon", 1);
         var callBelow = Uncommon("we_call_below", "Call Below", WorkingTag, 0, "Lose 4 HP. Gain 1 Shade. Draw 1 card.",
@@ -130,7 +130,7 @@ public static partial class WeCards
             haunting, haunting.Upgraded("Apply 3 Liable. Spend 1 Shade: apply 3 Doubt too.", Seq(Liable(3), SpendShades(1, Doubt(3)))),
             dirge, dirge.Upgraded("Deal 4 damage to ALL enemies, +3 for each Shade.",
                 ForEachEnemy(Strike(Plus(C(4), Mul(Own(Shades), 3)), It))),
-            burialGift, burialGift.Upgraded("Deal 12 damage. If it dies, gain 2 Shades.", Seq(Strike(12), If(ItDied, GainShades(2)))),
+            burialGift, burialGift.Upgraded("Deal 12 damage. If it dies, gain 2 Shades.", Seq(Strike(12), IfItDied(GainShades(2)))),
             ghostInTheClay, ghostInTheClay.Upgraded("At the end of your turn, spend 1 Shade to gain 11 Block.",
                 InstallRite(WeRites.GhostInTheClayPlus)),
             callBelow, callBelow.Upgraded("Lose 2 HP. Gain 1 Shade. Draw 1 card.", Seq(LoseHp(2), GainShades(1), Draw(1))),
@@ -139,7 +139,7 @@ public static partial class WeCards
     }
 
     private static CombatNodeModel Gorge(int damage, int feed) =>
-        Seq(Fed(Strike(damage), feed), If(ItDied, FeedNow(FeedOf(feed, attack: false))));
+        Seq(Fed(Strike(damage), feed), IfItDied(FeedNow(FeedOf(feed, attack: false))));
 
     private static CombatNodeModel Vengeful(int flat, int per, int max) =>
         Strike(Plus(C(flat), MinOf(Mul(Counter(LostThisTurn), per), C(max))));

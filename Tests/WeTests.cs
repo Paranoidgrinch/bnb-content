@@ -23,7 +23,7 @@ public class WeTests
     private static int Living(RunPlayback play)
     {
         var hero = Hero(play);
-        var count = Stacks(hero, WeKeywords.Bats);
+        var count = HealthSegments.Count(Now(play).Registry, hero);
         return HealthSegments.Living(hero.Health.Current, hero.Health.Max, count);
     }
 
@@ -119,6 +119,97 @@ public class WeTests
         Assert.Equal(70, Hero(play).Health.Current);
         // Gone at his next turn.
         Assert.Equal(0, Stacks(Hero(play), WeKeywords.OnTheWing));
+    }
+
+    [Fact]
+    public void The_take_wing_button_reads_the_price_and_cap_his_relics_make()
+    {
+        var (play, session, _) = Fight(Ten("we_call_back", "we_huddle", "we_call_back"),
+            relics: [WeRelics.OwlFeather, WeRelics.CrackedBowl]);
+        using var _p = play;
+        // Turn one already knows the relics: 10 − 5 (Owl Feather), cap 20 + 10 (Cracked Bowl).
+        Assert.Equal(5, Counter(Hero(play), WeKeywords.WingPriceShown));
+        Assert.Equal(30, Counter(Hero(play), WeKeywords.SurplusCapShown));
+        Play(play, session, "we_call_back", Hero(play).Id);
+        UseTakeWing(play, session);
+        // The second time this fight costs 10 more.
+        Assert.Equal(15, Counter(Hero(play), WeKeywords.WingPriceShown));
+    }
+
+    [Fact]
+    public void A_won_fight_banks_its_surplus_and_names_the_next_aspect()
+    {
+        var (play, session, enemy) = Fight(
+            ["we_call_back", "we_huddle", "we_bite", "we_huddle", "we_bite", "we_huddle", "we_bite", "we_huddle", "we_bite", "we_huddle"],
+            enemy: Biter, intent: BiteIntent);
+        using var _ = play;
+        Play(play, session, "we_call_back", Hero(play).Id);
+        var banked = Surplus(play);
+        Assert.Equal(5, banked);
+        // Bite it down; every Bite at full HP adds its Feed to the pool, which the fight's end banks.
+        for (var turn = 0; turn < 10 && play.CombatDriver?.Current is not null && Body(play, enemy).Health.Current > 0; turn++)
+        {
+            while (play.CombatDriver?.Current is not null && Now(play).Hand.Any(c => c.DefinitionId.value == "we_bite")
+                   && Body(play, enemy).Health.Current > 0)
+            {
+                Play(play, session, "we_bite", enemy);
+                if (play.CombatDriver?.Current is null) break;
+                banked = Surplus(play);
+            }
+            if (play.CombatDriver?.Current is null || Body(play, enemy).Health.Current <= 0) break;
+            EndTurn(play, session);
+        }
+        while (session.IsAwaitingInterlude)
+            session.Continue();
+        Assert.True(banked >= 5);
+        Assert.Equal(banked, session.Run.GetCounter(WeRelics.BloodDrops));
+        // No Aspect yet: the first one asks for 8 Reclaimed Blood (80 drops).
+        Assert.Equal(0, session.Run.GetCounter(WeRelics.AspectReached));
+        Assert.Equal(80, session.Run.GetCounter(WeRelics.NextAspectAt));
+    }
+
+    // An enemy's blow names the enemy as the event's source: the count must land on him, the one hurt.
+    [Fact]
+    public void An_enemy_blow_counts_as_hp_he_lost_this_fight()
+    {
+        var (play, session, _) = Fight(Ten("we_huddle"), enemy: Biter, intent: BiteIntent);
+        using var _p = play;
+        EndTurn(play, session);
+        Assert.Equal(64, Hero(play).Health.Current);
+        Assert.Equal(6, Counter(Hero(play), WeKeywords.LostThisFight));
+        // Not on his turn: the turn's count stays empty.
+        Assert.Equal(0, Counter(Hero(play), WeKeywords.LostThisTurn));
+    }
+
+    // Hive of Night while hurt: the new bat arrives full and nothing dies on the way (no Shade).
+    [Fact]
+    public void A_bat_gained_while_hurt_arrives_full_and_kills_nothing()
+    {
+        var (play, session, _) = Fight(Ten("we_hive_of_night"), health: 64);
+        using var _p = play;
+        Play(play, session, "we_hive_of_night", Hero(play).Id);
+        Assert.Equal(78, Hero(play).Health.Current);
+        Assert.Equal(84, Hero(play).Health.Max);
+        Assert.Equal(6, Living(play));
+        Assert.Equal(0, Stacks(Hero(play), WeKeywords.Shades));
+    }
+
+    // "If it dies" on a kill (a dead target is no longer resolved, so it is asked as "not alive"): Gorge Feeds again,
+    // Burial Gift gives 2 Shades. A third enemy keeps the fight going.
+    [Fact]
+    public void Kill_bonuses_pay_when_the_target_dies()
+    {
+        var (play, session, _) = FightProbe.Start(
+            FightProbe.Roster("probe.we.kills", 9, (Quiet, QuietIntent, 10), (Biter, BiteIntent, 9), (Twice, TwiceIntent, 300)),
+            ["we_gorge", "we_burial_gift"], 40, character: WeCharacter.Id);
+        using var _p = play;
+        var enemies = Now(play).State.Combatants.Where(c => c.Id != Now(play).HeroId).Select(c => c.Id).ToList();
+        Play(play, session, "we_gorge", enemies[0]);
+        Assert.False(Body(play, enemies[0]).IsAlive);
+        Assert.Equal(46, Hero(play).Health.Current);
+        Play(play, session, "we_burial_gift", enemies[1]);
+        Assert.False(Body(play, enemies[1]).IsAlive);
+        Assert.Equal(2, Stacks(Hero(play), WeKeywords.Shades));
     }
 
     [Fact]

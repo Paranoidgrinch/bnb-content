@@ -71,7 +71,7 @@ Max HP 70 as 5 bats of 14 (draft). Energy 3. He draws one card per living bat.
    | Reclaimed Blood | Aspect | Change |
    |---|---|---|
    | 0 | **Written Off** | 5 bats |
-   | 8 | **Remembered** | +1 bat (6 bats, 84 HP, draws 6) |
+   | 8 | **Recalled** | +1 bat (6 bats, 84 HP, draws 6) |
    | 20 | **Winged God** | his Feed heals 1 more |
    | 35 | **Written Back In** | +1 bat (7 bats, 98 HP, draws 7) |
 
@@ -81,7 +81,7 @@ Max HP 70 as 5 bats of 14 (draft). Energy 3. He draws one card per living bat.
 
 Target pace (fight counts from the 2026-11-23 run: Act I = fights 1–6, II = 7–15, III = 16–26, IV ≈ 27–36):
 
-| Reclaimed Blood per fight | Remembered (8) | Winged God (20) | Written Back In (35) |
+| Reclaimed Blood per fight | Recalled (8) | Winged God (20) | Written Back In (35) |
 |---|---|---|---|
 | 0.5 (weak) | start of Act III | not before Act V | never |
 | 1 (good) | early Act II | mid Act III | end of Act IV |

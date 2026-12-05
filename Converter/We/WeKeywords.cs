@@ -38,7 +38,7 @@ public static class WeKeywords
     // On the Wing: Take Wing's protection until his next turn (§2.6).
     public const string OnTheWing = "we_on_the_wing";
 
-    // Whose turn it is: his, from his turn's opening hand to its end.
+    // Whose turn it is: his, from his turn's opening hand to its end (a counter, 1 or 0, so no badge shows).
     public const string MyTurn = "we_my_turn";
 
     // "This turn, your Feed heals 1 more" (Thirst), gone at his turn's end.
@@ -65,6 +65,10 @@ public static class WeKeywords
 
     // How many times he has Taken Wing this fight (the price rises).
     public const string WingsTaken = "we_wings_taken";
+    // For the Take Wing button: the price and the pool's cap as they stand, kept current by his turn start and every
+    // Take Wing (the rules themselves read WingPrice / the cap directly).
+    public const string WingPriceShown = "we_wing_price";
+    public const string SurplusCapShown = "we_surplus_cap";
 
     // HP lost during his own turn (reset at its end), during the fight, and during his last turn (for Lent to the Clay).
     public const string LostThisTurn = "we_lost_this_turn";
@@ -235,6 +239,10 @@ public static class WeKeywords
 
     private static ICombatantTargetSelector Self => CombatantTargetSelectors.Source;
 
+    // In a DamageTaken trigger the event's SOURCE is whoever dealt the damage (an enemy's blow names the enemy); the
+    // one who lost the HP — him, the bearer — is the event's target.
+    internal static ICombatantTargetSelector Hurt => CombatantTargetSelectors.EventTarget;
+
     // Wê, found by his bats from any seat (a rule heard where the event's source is someone else).
     public static ICombatantTargetSelector Him => CombatantTargetSelectors.FirstTarget(
         CombatantTargetSelectors.WithStatus(CombatantTargetSelectors.AllCombatants, new StatusDefinitionId(Bats)));
@@ -258,7 +266,9 @@ public static class WeKeywords
             // His turn begins: it is his; on the first turn, bats that arrived with relics after the draw are drawn for
             // (the opening hand is all he holds then).
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(CD.Seq(
-                CD.Apply(Self, MyTurn, 1),
+                CD.Set(Self, MyTurn, 1),
+                CD.Set(Self, WingPriceShown, WingPriceOf<CardsDrawnTriggeredEffectContext>()),
+                CD.Set(Self, SurplusCapShown, SurplusCapOf<CardsDrawnTriggeredEffectContext>()),
                 CD.If(CD.Is(CD.Round, 1), new DrawCardsNode<CardsDrawnTriggeredEffectContext>(Self,
                     CD.Max(CD.C(0), CD.Minus(
                         CD.Max(CD.C(MinimumDraw), new SegmentsValueExpression<CardsDrawnTriggeredEffectContext>(SegmentField.Living)),
@@ -266,8 +276,8 @@ public static class WeKeywords
                 nameof(TriggerEvent.CardsDrawn)),
             // HP lost: counted for the fight, and for his turn when it is his.
             On(TriggerEvent.DamageTaken, DR.Seq(
-                DR.Add(Self, LostThisFight, DR.Amount),
-                DR.If(DR.Wears(Self, MyTurn), DR.Add(Self, LostThisTurn, DR.Amount)))),
+                DR.Add(Hurt, LostThisFight, DR.Amount),
+                DR.If(DR.AtLeast(DR.Counter(Hurt, MyTurn), 1), DR.Add(Hurt, LostThisTurn, DR.Amount)))),
             // A bat died: Shades, and the count since his last turn.
             On(TriggerEvent.SegmentLost, SL.Seq(
                 SL.Apply(Self, Shades, SL.Amount),
@@ -277,7 +287,7 @@ public static class WeKeywords
                 TE.Set(Self, LostLastTurn, TE.Counter(Self, LostThisTurn)),
                 TE.Set(Self, LostThisTurn, 0),
                 TE.Set(Self, DiedSince, 0),
-                TE.Remove(Self, MyTurn),
+                TE.Set(Self, MyTurn, 0),
                 TE.Remove(Self, Thirst),
                 TE.Remove(Self, TasteFirst),
                 TE.Remove(Self, MixedWithBlood),
@@ -316,15 +326,32 @@ public static class WeKeywords
     private static StatusData Marker(string id, string name, string text, StatusPolarity polarity = StatusPolarity.Buff) =>
         Status(id, name, polarity, text);
 
+    // The words his cards use, explained where the pointer is on them (Godot's Glossary reads every status's name and
+    // description). Never worn by anybody.
+    public static readonly IReadOnlyList<(string Id, string Name, string Text)> Terms =
+    [
+        ("we_term_feed", "Feed",
+            "Heal that much. On an attack, only if an enemy lost HP to it. Healing past your max HP becomes Surplus."),
+        ("we_term_surplus", "Surplus",
+            "Feed past your max HP, kept for the fight (at most 20). It pays for Take Wing; what is left when the fight " +
+            "ends becomes Reclaimed Blood."),
+        ("we_term_front_bat", "front bat",
+            "Your hurt bat: hits take from it first, healing fills it first."),
+        ("we_term_missing_bat", "missing bat",
+            "A dead bat. Healing brings it back."),
+        ("we_term_aspect", "Aspect",
+            "A lasting change: at 8, 20 and 35 Reclaimed Blood you take the next one, right after the fight."),
+    ];
+
     public static IReadOnlyList<StatusData> All() =>
     [
         BatsStatus(),
         Limit(BatLimit, 1),
         Limit(BatLimitTwo, 2),
         ExtraBat(HiveBat, "Hive of Night", "One more bat for this fight."),
+        .. Terms.Select(t => Status(t.Id, t.Name, StatusPolarity.Neutral, t.Text)),
         Marker(Shades, "Shades", "One for each bat of yours that died this fight. Some cards count or spend them."),
         OnTheWingStatus(),
-        Marker(MyTurn, "Your turn", "It is your turn."),
         Marker(Thirst, "Thirst", "This turn, your Feed heals 1 more for each."),
         .. WithUntilNextDeed(Marker(TasteFirst, "Taste First", "Your next attack this turn Feeds 1 more for each."), TasteFirst),
         .. WithUntilNextDeed(Marker(MixedWithBlood, "Mixed with Blood", "Your next attack this turn deals double damage."),
@@ -338,7 +365,7 @@ public static class WeKeywords
         "Until your next turn, the first time a bat dies, you Take Wing for free.",
         triggers:
         [
-            On(TriggerEvent.SegmentLost, SL.If(SL.Not(SL.Wears(Self, MyTurn)), SL.Seq(
+            On(TriggerEvent.SegmentLost, SL.If(SL.Not(SL.AtLeast(SL.Counter(Self, MyTurn), 1)), SL.Seq(
                 SL.Apply(Self, OnTheWing, 1),
                 SL.Remove(Self, OneCloudWaiting)))),
             Trigger(new EffectProgram<CardsDrawnTriggeredEffectContext>(CD.Remove(Self, OneCloudWaiting)),
@@ -356,7 +383,7 @@ public static class WeKeywords
         ]);
 
     // At his next turn's opening hand, the cards are drawn and the status goes.
-    private static StatusData NextTurnDrawStatus() => Status(NextTurnDraw, "Next turn", StatusPolarity.Buff,
+    private static StatusData NextTurnDrawStatus() => Status(NextTurnDraw, "Hang Together", StatusPolarity.Buff,
         "Next turn, draw 1 card for each.",
         triggers:
         [
@@ -375,14 +402,25 @@ public static class WeKeywords
     public const string TakeWingId = "we_take_wing";
 
     // The price: 10, 10 more for every time already this fight (Great Wings: always 10); Owl Feather 5 less, Blood
-    // Ledger 5 more, Glutton's Bowl 10 more.
-    internal static ICombatExpression<CardPlayContext, int> WingPriceNow =>
-        CP.Plus(
-            CP.Plus(CP.C(WingPrice), new MultiplyExpression<CardPlayContext>(
-                CP.Times(CP.Counter(Self, WingsTaken), WingPrice),
-                CP.Minus(CP.C(1), CP.Min(CP.C(1), CP.Stacks(Self, WeRelics.GreatWings))))),
-            CP.Plus(CP.Minus(CP.Times(CP.Stacks(Self, WeRelics.BloodLedger), 5), CP.Times(CP.Stacks(Self, WeRelics.OwlFeather), 5)),
-                CP.Times(CP.Stacks(Self, WeRelics.GluttonsBowl), 10)));
+    // Ledger 5 more, Glutton's Bowl 10 more; never below 0. Read from his own seat (the card's or rule's source).
+    internal static ICombatExpression<T, int> WingPriceOf<T>() where T : class
+    {
+        ICombatExpression<T, int> K(int v) => new ConstantExpression<T>(v);
+        ICombatExpression<T, int> S(string status) => new CombatantStatusStacksExpression<T>(Self, new StatusDefinitionId(status));
+        var rising = new MultiplyExpression<T>(
+            new MultiplyExpression<T>(new CombatantCounterExpression<T>(Self, new CounterId(WingsTaken)), K(WingPrice)),
+            new SubtractExpression<T>(K(1), new MinExpression<T>(K(1), S(WeRelics.GreatWings))));
+        return new MaxExpression<T>(K(0), new AddExpression<T>(new AddExpression<T>(K(WingPrice), rising),
+            new AddExpression<T>(
+                new SubtractExpression<T>(new MultiplyExpression<T>(S(WeRelics.BloodLedger), K(5)),
+                    new MultiplyExpression<T>(S(WeRelics.OwlFeather), K(5))),
+                new MultiplyExpression<T>(S(WeRelics.GluttonsBowl), K(10)))));
+    }
+
+    // The pool's cap from his own seat: 20, Cracked Bowl 10 more.
+    internal static ICombatExpression<T, int> SurplusCapOf<T>() where T : class =>
+        new AddExpression<T>(new ConstantExpression<T>(SurplusCap), new MultiplyExpression<T>(
+            new CombatantStatusStacksExpression<T>(Self, new StatusDefinitionId(WeRelics.CrackedBowl)), new ConstantExpression<T>(10)));
 
     public static CardData TakeWing() => new()
     {
@@ -394,10 +432,11 @@ public static class WeKeywords
         Costs = [],
         PlayCondition = CP.And(
             CP.Not(CP.Wears(Self, OnTheWing)),
-            CP.Cmp(CP.Counter(Self, Surplus), ComparisonOperator.GreaterOrEqual, CP.Max(CP.C(0), WingPriceNow))),
+            CP.Cmp(CP.Counter(Self, Surplus), ComparisonOperator.GreaterOrEqual, WingPriceOf<CardPlayContext>())),
         Program = new EffectProgram<CardPlayContext>(CP.Seq(
-            CP.Set(Self, Surplus, CP.Minus(CP.Counter(Self, Surplus), CP.Max(CP.C(0), WingPriceNow))),
+            CP.Set(Self, Surplus, CP.Minus(CP.Counter(Self, Surplus), WingPriceOf<CardPlayContext>())),
             CP.Add(Self, WingsTaken, CP.C(1)),
-            CP.Apply(Self, OnTheWing, 1))),
+            CP.Apply(Self, OnTheWing, 1),
+            CP.Set(Self, WingPriceShown, WingPriceOf<CardPlayContext>()))),
     };
 }

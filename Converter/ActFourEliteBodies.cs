@@ -636,7 +636,7 @@ public static partial class ActFour
         yield return Face(DevouredId, "Devoured", "Cards she has eaten from your hand this fight.", stacks: true);
         yield return Face(AmmitsGazeId, "Ammit's Gaze",
             "Ammit is eyeing the most expensive card in your hand. Play it and she eyes the next; whatever she eyes "
-            + "when your turn ends, she devours, unless you feed her a Feather of Truth.");
+            + "when your turn ends, she devours, unless you give her a Feather of Truth.");
     }
 
     // ── The Lioness ───────────────────────────────────────────────────────────────────────────────────────
