@@ -26,7 +26,9 @@ public static class GeneralWax
         // "Until your next turn": both lapse when the bearer's next turn starts. Until 2026-10-02 they were
         // plain markers and held for the rest of the fight — one Wax Reliquary switched the accelerated decay
         // off for good, one Wax Indemnity bought back every hit to the end.
-        UntilNextTurn(WaxReliquary, "Wax Reliquary"),
+        // Audit 2026-12-08: "Holds until your next turn" did not say what holds.
+        UntilNextTurn(WaxReliquary, "Wax Reliquary",
+            "Until your next turn, Ward Wax loses only 1 stack after the enemy turn, even if an attack got through."),
         Marker(VotiveCovenant, "Votive Covenant"),
         Marker(VotiveCovenant + "+", "Votive Covenant+"),
         Marker(DebtOuroboros, "Debt Ouroboros"),
@@ -172,9 +174,10 @@ public static class GeneralWax
         UsesStacks = true,
     };
 
-    private static StatusData UntilNextTurn(string id, string name) => Marker(id, name) with
+    private static StatusData UntilNextTurn(string id, string name, string text = "Holds until your next turn.") =>
+        Marker(id, name) with
     {
-        DescriptionKey = "Holds until your next turn.",
+        DescriptionKey = text,
         Triggers =
         [
             Trigger(new EffectProgram<TurnStartedTriggeredEffectContext>(

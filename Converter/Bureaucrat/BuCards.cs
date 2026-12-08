@@ -107,20 +107,47 @@ public static partial class BuCards
     private const string QueuePrice = "bu_queue_price";
 
     // A Queued card is played when it resolves, so an Unplayable one is never offered (Red Tape would stamp a box).
+    // The pick is asked ONCE and marked: a "chosen" spec is a question each time it is read, so reading the price off
+    // one and queueing another asked the player twice — and a different second answer queued a card the first one
+    // had been priced by (audit 2026-12-08).
+    private const string Queueing = "bu_queueing";
+
     private static CombatNodeModel QueueForLess(int discount)
     {
         var chosen = new CombatCardSpec("chosen", CardZone.Hand, Purpose: "choose a card to Queue", ExcludeTag: UnplayableTag);
+        var card = new CombatCardSpec("iterated");
         return Seq(
-            SetCounter(QueuePrice, CombatAmountSpec.Binary("max",
-                CombatAmountSpec.Binary("sub", new CombatAmountSpec("cardCost", ReadId: Energy.value, ReadCard: chosen), C(discount)),
-                C(0))),
-            new CombatNodeModel("loseResource", You, Counter(QueuePrice), Energy.value),
-            new CombatNodeModel("queueCard", You, Card: chosen, HasCardTarget: true, ToSelectorKey: Target));
+            new CombatNodeModel("markCardInstance", You, Card: chosen, ToTag: Queueing),
+            CombatNodeModel.ForEachCard(You, CardZone.Hand, Seq(
+                    new CombatNodeModel("markCardInstance", You, Card: card, ToTag: Queueing, Relative: true),
+                    SetCounter(QueuePrice, CombatAmountSpec.Binary("max",
+                        CombatAmountSpec.Binary("sub", new CombatAmountSpec("cardCost", ReadId: Energy.value, ReadCard: card), C(discount)),
+                        C(0))),
+                    new CombatNodeModel("loseResource", You, Counter(QueuePrice), Energy.value),
+                    new CombatNodeModel("queueCard", You, Card: card, HasCardTarget: true, ToSelectorKey: Target)),
+                mark: Queueing));
     }
 
     private static CombatNodeModel QueueFree(string purpose = "choose a card to Queue") =>
         new("queueCard", You, Card: new CombatCardSpec("chosen", CardZone.Hand, Purpose: purpose, ExcludeTag: UnplayableTag),
             HasCardTarget: true, ToSelectorKey: Target);
+
+    // "Queue up to N cards": a card prompt cannot be answered with fewer cards than it asks for, so it forced all N
+    // (audit 2026-12-08). The first is asked for at once; each further one only after "Queue another card / Stop",
+    // as Bone Meal asks, and only while the hand still holds a card the Queue takes. `asking` is 1 for a card, which is
+    // still in the hand while it resolves (it is never offered), and 0 for a form.
+    public const string QueueAnother = "Queue another card";
+
+    private static CombatNodeModel QueueUpTo(int cards, int asking) => Seq(QueueFree(), MoreToQueue(cards - 1, asking));
+
+    private static CombatNodeModel MoreToQueue(int left, int asking) =>
+        left <= 0
+            ? Seq()
+            : Seq(
+                Cards.GeneralPoolShapes.SetScratch(Cards.GeneralPoolShapes.Minus(
+                    Cards.GeneralPoolShapes.Minus(CardsInZone(CardZone.Hand), CardsTagged(UnplayableTag)), C(asking))),
+                Cards.GeneralPoolShapes.IfScratch(ComparisonOperator.GreaterOrEqual, 1, CombatNodeModel.ChooseOptions(1, [QueueAnother, "Stop"],
+                    [Seq(QueueFree(), MoreToQueue(left - 1, asking)), Seq()], "Queue")));
 
     // ── Rites ──────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -226,7 +253,7 @@ public static partial class BuCards
             memorandum, memorandum.UpgradedForm([Y, Y, Y], "draw 2."),
             chargeSheet, chargeSheet.UpgradedForm([S], "gain 2 Energy."),
             deposition, deposition.UpgradedForm([D, A, D, Y], "Queue up to 2 cards from your hand for free.",
-                Seq(QueueFree(), QueueFree())),
+                QueueUpTo(2, asking: 0)),
             testimonial, testimonial.UpgradedForm([W, W, W], "gain 14 Block. Apply 2 Doubt to ALL enemies."),
             circular, circular.UpgradedForm([D, D], "every enemy gains 2 Seal."),
             mandate, mandate.UpgradedForm([W, S, D], "draw 3. Gain 1 Energy."),

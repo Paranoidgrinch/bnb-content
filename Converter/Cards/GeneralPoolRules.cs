@@ -95,6 +95,36 @@ public static class GeneralPoolRules
         RowanStatus(),
         StayedStatus(),
         StandingStonesStatus(),
+        .. Terms.Select(t => new StatusData
+        {
+            Id = t.Id,
+            NameKey = t.Name,
+            DescriptionKey = t.Text,
+            Polarity = StatusPolarity.Neutral,
+            StackingBehavior = StatusStackingBehavior.MergeWithExistingInstance,
+            UsesStacks = true,
+        }),
+    ];
+
+    // The words every hero's cards use, explained where the pointer is on them (Godot's Glossary reads every status's
+    // name and description; audit 2026-12-08: "Unread", "Retain", "Exhaust" … had no explanation in the game, only in
+    // the Compendium). Never worn by anybody. "Order" is left out: the Iron Warrant's orders use the word too.
+    public static readonly IReadOnlyList<(string Id, string Name, string Text)> Terms =
+    [
+        ("term_unread", "Unread",
+            "Happens when a card effect moves this card out of your hand without playing it: discarded, Exhausted, " +
+            "put on your draw pile or into the pot. Discarding your hand at the end of the turn does not count."),
+        ("term_retain", "Retain", "This card is not discarded at the end of your turn; it stays in your hand."),
+        ("term_exhaust", "Exhaust",
+            "An Exhausted card goes to your Exhausted pile and is out of this fight. A card with Exhaust does so when played."),
+        ("term_temporary", "Temporary", "This copy Exhausts when played."),
+        ("term_unplayable", "Unplayable", "This card cannot be played."),
+        ("term_pledge", "Pledge",
+            "You may play this card without enough Energy. The Energy you are short becomes Fatigue next turn."),
+        ("term_challenge", "Challenge",
+            "The Lieutenant's promise about one enemy. Keep it before its deadline for the Success reward. One at a time: " +
+            "a new Challenge replaces the old."),
+        ("term_success", "Success", "What you gain when the Order or Challenge before it is kept."),
     ];
 
     // ── the Applicant's listeners ─────────────────────────────────────────────────────────────────────────
@@ -225,8 +255,12 @@ public static class GeneralPoolRules
     internal static ICombatExpression<TContext, bool> MovedOutUnplayed<TContext>() where TContext : class
     {
         var card = new TriggerEventCardInstanceExpression<TContext>();
+        // A Queued card counts as played the moment it is queued (Core: queueCard), so going into the Queue is not
+        // leaving the hand unplayed (audit 2026-12-08: a queued Unread card fired its Unread and was then played).
         return new AndExpression<TContext>(
-            new TriggerEventCardZoneExpression<TContext>(CardZone.Hand, from: true),
+            new AndExpression<TContext>(
+                new TriggerEventCardZoneExpression<TContext>(CardZone.Hand, from: true),
+                new NotExpression<TContext>(new TriggerEventCardZoneExpression<TContext>(CardZone.QueuePile))),
             new AndExpression<TContext>(
                 new NotExpression<TContext>(new TriggerEventCardZoneExpression<TContext>(CardZone.Hand)),
                 new NotExpression<TContext>(

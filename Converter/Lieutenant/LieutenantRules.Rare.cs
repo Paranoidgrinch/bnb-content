@@ -153,7 +153,7 @@ public static partial class LieutenantRules
             new StatusDefinitionId(Obligations.LastWon));
         var heir = CombatantTargetSelectors.FirstTarget(standing);
         return Status(Succession, "Succession", StatusPolarity.Buff,
-            "Once each turn, when you keep a Challenge, Challenge another enemy: hit it with a Deed before it acts " +
+            "Once each turn, when you keep a Challenge, Challenge the first other enemy in line: hit it with a Deed before it acts " +
             "(1 Authority, 1 Strength). If there is none, draw 1 more card next turn.",
             triggers:
             [

@@ -66,7 +66,7 @@ public static partial class BuCards
         var overdueDispatch = Rare("bu_overdue_dispatch", "Overdue Dispatch", DeedTag, 3, "Queue: deal 30 damage.",
             Damage(30), act: 2, queued: true);
         var waitingBench = Rare("bu_waiting_bench", "Waiting Bench", WorkingTag, 1,
-            "Queue up to 3 cards from your hand. They cost 0. Exhaust.", Repeat(3, QueueFree()), act: 3, tags: Exhausts);
+            "Queue up to 3 cards from your hand. They cost 0. Exhaust.", QueueUpTo(3, asking: 1), act: 3, tags: Exhausts);
         var carryForward = Rite("bu_carry_forward", "Carry Forward", 2,
             "At the end of your turn, Queue a card from your hand for free.", BuRites.CarryForward, "rare", 3);
         const string cleared = "bu_cleared";
@@ -136,7 +136,7 @@ public static partial class BuCards
             paperweight, paperweight.Upgraded("Unfinished forms keep their stamps when shuffled back. When played, stamp the next box.",
                 Seq(InstallRite(BuRites.Paperweight + "+"), StampNext)),
             overdueDispatch, overdueDispatch.Upgraded("Queue: deal 40 damage.", Damage(40)),
-            waitingBench, waitingBench.Upgraded("Queue up to 4 cards from your hand. They cost 0. Exhaust.", Repeat(4, QueueFree())),
+            waitingBench, waitingBench.Upgraded("Queue up to 4 cards from your hand. They cost 0. Exhaust.", QueueUpTo(4, asking: 1)),
             carryForward, carryForward.Upgraded("At the end of your turn, Queue up to 2 cards from your hand for free.",
                 InstallRite(BuRites.CarryForward + "+")),
             clearance, clearance.Upgraded("Retain. Resolve all your Queued cards now. Draw 1 for each.", retainInHand: true),

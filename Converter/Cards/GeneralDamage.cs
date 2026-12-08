@@ -18,7 +18,7 @@ public static class GeneralDamage
 
     private static readonly BnbCard PoppetPin = new(
         "poppet_pin", "Poppet Pin", DeedTag, 0,
-        "Deal 4 damage. If you have played 2 or more cards this turn, deal 4 more.",
+        "Deal 4 damage. If you have played 2 or more other cards this turn, deal 4 more.",
         Pin(4));
 
     private static readonly BnbCard BeadlesCudgel = new(
@@ -56,7 +56,7 @@ public static class GeneralDamage
 
     private static readonly BnbCard MidnightToll = new(
         "midnight_toll", "Midnight Toll", DeedTag, 2,
-        "Deal 5 damage for each card you played this turn. Count at most 6.",
+        "Deal 5 damage for each card you played this turn, this one included. Count at most 6.",
         Toll(5),
         Rarity: "uncommon");
 
@@ -79,7 +79,7 @@ public static class GeneralDamage
     [
         ThrownInkpot, ThrownInkpot.Upgraded("Deal 12 damage. Apply 1 Doubt.", Seq(Damage(12), Apply(Keywords.Doubt, 1))),
         PoppetPin, PoppetPin.Upgraded(
-            "Deal 6 damage. If you have played 2 or more cards this turn, deal 6 more.", Pin(6)),
+            "Deal 6 damage. If you have played 2 or more other cards this turn, deal 6 more.", Pin(6)),
         BeadlesCudgel, BeadlesCudgel.Upgraded("Deal 13 damage. If the enemy is Liable, draw 1 card.", Cudgel(13)),
         Hailstones, Hailstones.Upgraded("Deal 4 damage to ALL enemies three times.", Repeat(3, DamageAll(4))),
 
@@ -90,7 +90,7 @@ public static class GeneralDamage
         TallowJudgment, TallowJudgment.Upgraded("Spend up to 6 Ward Wax. Deal 15 damage, +7 per Wax.",
             Judgment(6, 15, 7)),
         MidnightToll, MidnightToll.Upgraded(
-            "Deal 7 damage for each card you played this turn. Count at most 6.", Toll(7)),
+            "Deal 7 damage for each card you played this turn, this one included. Count at most 6.", Toll(7)),
 
         ThirdAndFinalWrit, ThirdAndFinalWrit.Upgraded(
             "Retain. Deal 18 damage. If the enemy has Doubt and Liable, deal it twice.", Writ(18)),

@@ -167,7 +167,7 @@ public static partial class LieutenantCards
         Seq(Apply(Strength, strength, You), Block(5), Apply(LieutenantRules.Succession, 1, You));
 
     private static readonly BnbCard Succession = Rare("lt_succession", "Succession", RiteTag, 2,
-        "Gain 1 Strength and 5 Block. Once each turn, when you keep a Challenge, Challenge another enemy: hit it with a Deed " +
+        "Gain 1 Strength and 5 Block. Once each turn, when you keep a Challenge, Challenge the first other enemy: hit it with a Deed " +
         "before it acts (1 Authority, 1 Strength). If there is none, draw 1 more card next turn.", SuccessionOut(1), 3);
 
     private static CombatNodeModel HardBargainOut(int block) => Seq(Apply(Strength, 1, You), Apply(LieutenantRules.HardBargain, block, You));
@@ -272,7 +272,7 @@ public static partial class LieutenantCards
         Reprimand, Reprimand.Upgraded("Gain 13 Block. You may let your Order fail now: gain 3 Strength and 1 Open Guard.", ReprimandOut(13, 3)),
         ChainOfCommand, ChainOfCommand.Upgraded("Gain 10 Block. You may hold two Orders. If you keep two Orders in a turn, draw 3 more cards next turn.",
             ChainOut(10, 3)),
-        Succession, Succession.Upgraded("Gain 2 Strength and 5 Block. Once each turn, when you keep a Challenge, Challenge another enemy: hit it with a Deed " +
+        Succession, Succession.Upgraded("Gain 2 Strength and 5 Block. Once each turn, when you keep a Challenge, Challenge the first other enemy: hit it with a Deed " +
             "before it acts (1 Authority, 1 Strength). If there is none, draw 1 more card next turn.", SuccessionOut(2)),
         HardBargain, HardBargain.Upgraded("Gain 1 Strength. The first time each turn you spend Strength on a card, draw 1 card and gain 8 Block.",
             HardBargainOut(8)),

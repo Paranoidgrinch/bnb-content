@@ -128,11 +128,11 @@ public static partial class LieutenantCards
         var second = CombatNodeModel.RandomTargets("otherEnemies", CombatAmountSpec.FromConst(1), Damage(other, "iterationTarget"));
         return Seq(Damage(damage),
             SetScratch(new CombatAmountSpec("countTargets", ReadSelector: new CombatSelectorSpec("otherEnemies"))),
-            If(ScratchAtLeast(1), MaySpendAuthority(1, $"deal {other} damage to another enemy", second)));
+            If(ScratchAtLeast(1), MaySpendAuthority(1, $"deal {other} damage to a random other enemy", second)));
     }
 
     private static readonly BnbCard Flank = Uncommon("lt_flank", "Flank", DeedTag, 1,
-        "Deal 10 damage. You may spend 1 Authority to deal 8 damage to another enemy.", FlankHit(10, 8));
+        "Deal 10 damage. You may spend 1 Authority to deal 8 damage to a random other enemy.", FlankHit(10, 8));
 
     private static CombatNodeModel UltimatumHit(int damage, int price = 2) =>
         Seq(Damage(damage), MaySpendAuthority(price, "apply 2 Doubt", Apply(Cards.Keywords.Doubt, 2)));
@@ -319,7 +319,7 @@ public static partial class LieutenantCards
             MakeAnExampleHit(18, whole: true)),
         UnderTheColours, UnderTheColours.Upgraded("The first time each turn you keep an Order, gain 1 Strength and 3 Block.",
             Rite(LieutenantRules.UnderTheColoursPlus)),
-        Flank, Flank.Upgraded("Deal 13 damage. You may spend 1 Authority to deal 13 damage to another enemy.", FlankHit(13, 13)),
+        Flank, Flank.Upgraded("Deal 13 damage. You may spend 1 Authority to deal 13 damage to a random other enemy.", FlankHit(13, 13)),
         Ultimatum, Ultimatum.Upgraded("Deal 11 damage. You may spend 1 Authority to apply 2 Doubt.", UltimatumHit(11, price: 1)),
         Remand, Remand.Upgraded("Gain 11 Block. You may spend 1 Authority: your Challenge survives one more deadline (once per Challenge).",
             Seq(Block(11), IfChallengeOut(MaySpendAuthority(1, "extend your Challenge", Apply(Obligations.RemandPulse, 1, You))))),

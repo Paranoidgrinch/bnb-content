@@ -40,7 +40,7 @@ public static class GeneralDefence
     // Kept; 6 Ward Wax instead of 4 (2026-11-08).
     private static readonly BnbCard TallowReserve = new(
         "tallow_reserve", "Tallow Reserve", WorkingTag, 0,
-        "Needs 6 Block. Lose 6 Block. Gain 6 Ward Wax. Exhaust.",
+        "If you have 6 Block: lose 6 Block, gain 6 Ward Wax. Exhaust.",
         SpendBlockForWax(6, 6),
         Rarity: "uncommon", Tags: [ExhaustTag]);
 
@@ -52,7 +52,7 @@ public static class GeneralDefence
 
     private static readonly BnbCard WaxReliquary = new(
         "wax_reliquary", "Wax Reliquary", WorkingTag, 1,
-        "Gain 5 Ward Wax. Until your next turn, Ward Wax does not decay faster.",
+        "Gain 5 Ward Wax. Until your next turn, Ward Wax loses only 1 stack, even if an attack gets through.",
         Seq(Apply(Keywords.WardWax, 5, You), Apply(GeneralWax.WaxReliquary, 1, You)),
         Rarity: "uncommon", Act: 2);
 
@@ -85,13 +85,13 @@ public static class GeneralDefence
             Seq(Block(9), Salt())),
         BarredDoor, BarredDoor.Upgraded("Retain. Gain 21 Block.", Block(21)),
 
-        TallowReserve, TallowReserve.Upgraded("Needs 6 Block. Lose 6 Block. Gain 9 Ward Wax. Exhaust.",
+        TallowReserve, TallowReserve.Upgraded("If you have 6 Block: lose 6 Block, gain 9 Ward Wax. Exhaust.",
             SpendBlockForWax(6, 9)),
         SealedMantle, SealedMantle.Upgraded(
             "Gain 12 Block. If enemies attack this turn and nothing gets through, gain 4 Ward Wax.",
             Seq(Block(12), Apply(GeneralRites.SealedMantle + "+", 1, You))),
         WaxReliquary, WaxReliquary.Upgraded(
-            "Gain 8 Ward Wax. Until your next turn, Ward Wax does not decay faster.",
+            "Gain 8 Ward Wax. Until your next turn, Ward Wax loses only 1 stack, even if an attack gets through.",
             Seq(Apply(Keywords.WardWax, 8, You), Apply(GeneralWax.WaxReliquary, 1, You))),
         RowanOverTheDoor, RowanOverTheDoor.Upgraded(
             "Gain 10 Block. Until your next turn, every enemy that attacks you gets 1 Doubt.",

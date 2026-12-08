@@ -50,7 +50,7 @@ public static class GeneralExhausted
 
     private static readonly BnbCard CorpseCandle = new(
         "corpse_candle", "Corpse Candle", DeedTag, 0,
-        "Deal 5 damage. Exhaust. Whenever you Exhaust another card while this is Exhausted, return it to your hand.",
+        "Deal 5 damage. Exhaust. Whenever you Exhaust another card while this is Exhausted, return this to your hand.",
         Damage(5),
         Rarity: "uncommon", Tags: [ExhaustTag, GeneralPoolRules.CorpseCandleTag]);
 
@@ -93,7 +93,7 @@ public static class GeneralExhausted
             "Deal 8 damage, plus 6 for each kind of card in your Exhausted pile (Deed, Working, Rite, Junk).",
             Damage(Plus(Const(8), Times(Kinds, 6)))),
         CorpseCandle, CorpseCandle.Upgraded(
-            "Deal 8 damage. Exhaust. Whenever you Exhaust another card while this is Exhausted, return it to your " +
+            "Deal 8 damage. Exhaust. Whenever you Exhaust another card while this is Exhausted, return this to your " +
             "hand.", Damage(8)),
 
         SalamanderInTheGrate, SalamanderInTheGrate.Upgraded(

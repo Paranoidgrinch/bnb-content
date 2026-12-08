@@ -98,16 +98,31 @@ public static class BuRites
             new RepeatEffectNode<CardMovedToZoneTriggeredEffectContext>(Own<CardMovedToZoneTriggeredEffectContext>(id),
                 draw ? CM.Seq(CM.GainEnergy(CM.Self, 1), CM.Draw(CM.Self, 1)) : CM.GainEnergy(CM.Self, 1))))]);
 
-    private static StatusData Carry(string id, string name, int cards) => Rite(id, name,
-        cards == 1
-            ? "At the end of your turn, Queue a card from your hand for free."
-            : $"At the end of your turn, Queue up to {cards} cards from your hand for free.",
-        [On(TriggerEvent.TurnEnded, new RepeatEffectNode<TurnEndedTriggeredEffectContext>(
-            TE.Times(Own<TurnEndedTriggeredEffectContext>(id), cards),
+    // "Up to 2": the second card only after "Queue another card / Stop" (audit 2026-12-08: a card prompt cannot be
+    // answered with fewer cards than it asks for, so both were forced), and only while the hand holds one to take.
+    private static StatusData Carry(string id, string name, int cards)
+    {
+        IEffectNode<TurnEndedTriggeredEffectContext> QueueOne() =>
             new QueueCardNode<TurnEndedTriggeredEffectContext>(CombatantTargetSelectors.Source,
                 new ChosenCardInZoneExpression<TurnEndedTriggeredEffectContext>(CardZone.Hand, "choose a card to Queue",
                     excludeTag: StandardCombatIds.UnplayableTag),
-                CombatantTargetSelectors.LowestHealthEnemyOfSource)))]);
+                CombatantTargetSelectors.LowestHealthEnemyOfSource);
+        var queueable = TE.Minus(
+            new CombatantZoneCardCountExpression<TurnEndedTriggeredEffectContext>(CombatantTargetSelectors.Source, CardZone.Hand),
+            new CombatantZoneCardCountExpression<TurnEndedTriggeredEffectContext>(CombatantTargetSelectors.Source, CardZone.Hand,
+                tag: StandardCombatIds.UnplayableTag));
+        IEffectNode<TurnEndedTriggeredEffectContext> More(int left) => left <= 0
+            ? TE.Seq()
+            : TE.If(TE.AtLeast(queueable, 1), new ChooseOptionsNode<TurnEndedTriggeredEffectContext>(
+                [TE.Seq(QueueOne(), More(left - 1)), TE.Seq()], [BuCards.QueueAnother, "Stop"], purpose: name));
+        return Rite(id, name,
+            cards == 1
+                ? "At the end of your turn, Queue a card from your hand for free."
+                : $"At the end of your turn, Queue up to {cards} cards from your hand for free.",
+            [On(TriggerEvent.TurnEnded, new RepeatEffectNode<TurnEndedTriggeredEffectContext>(
+                Own<TurnEndedTriggeredEffectContext>(id),
+                TE.Seq(QueueOne(), More(cards - 1))))]);
+    }
 
     // ── Archive ──────────────────────────────────────────────────────────────────────────────────────────────
 
