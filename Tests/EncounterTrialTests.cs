@@ -78,7 +78,9 @@ public class EncounterTrialTests
         using var play = new RunPlayback(() => { });
         // Seed 10, not 4 (run review 2026-11-26): the boss relic fixes moved the walk, and on 4 this bot loses the Act III
         // Permit Hare duo over sixteen turns. A playing-strength limit of the bot, not a rule.
-        play.Start(Walk(trial, health: 400), seed: 10, interactive: true, characterId: LieutenantCharacter.Id);
+        // 600 health, not 400 (2026-12-08): the Elsewhere Path's Name the Way strikes now (it was an empty move), and the
+        // random bot no longer lived through the Act III first stage on 400.
+        play.Start(Walk(trial, health: 600), seed: 10, interactive: true, characterId: LieutenantCharacter.Id);
         Assert.Null(play.Error);
         var result = await RunBot.Play(play, new BotOptions { Seed = 10, Budget = 3000 }, new DelegateBotLog(_ => { }));
         Assert.True(result.Error is "" or "none", result.Error);

@@ -89,4 +89,31 @@ public class EnemyAuditTests
     [InlineData("cairn_of_stray_paths.loose_stone", "Loose Stones · 3 dmg per stone")]
     public void A_telegraph_names_the_damage_its_program_deals(string action, string label) =>
         Assert.Equal(label, FightProbe.Game.EnemyActions.First(a => a.Id == action).Intent.Label);
+
+    // User decisions 2026-12-08: the rear Line-Bearers telegraph that they wait while a Bearer ahead stands, the
+    // Priest's Seal strikes as it guards, and the Elsewhere Path's Name the Way does something.
+    [Fact]
+    public void The_rear_line_bearers_telegraph_that_they_wait()
+    {
+        var (play, session, _) = FightProbe.Start(
+            FightProbe.Authored("green_docket_elite_ant_queen_of_the_proper_line", game: FightProbe.Shipped),
+            Enumerable.Repeat("lt_buckler_up", 10).ToList(), 999, character: "lieutenant", game: FightProbe.Shipped);
+        using var _ = play;
+        string Telegraph(string enemy) =>
+            Now(play).UpcomingIntentFor(Now(play).State.Combatants.First(c => c.Id.value == enemy).Id)!.Label;
+        Assert.DoesNotContain("Waits", Telegraph("first_line_bearer"));
+        Assert.StartsWith("Waits in Line", Telegraph("second_line_bearer"));
+        Assert.StartsWith("Waits in Line", Telegraph("third_line_bearer"));
+
+        Now(play).State.Combatants.First(c => c.Id.value == "first_line_bearer").SetLifecycleState(CombatantLifecycleState.Downed);
+        Assert.DoesNotContain("Waits", Telegraph("second_line_bearer"));
+        Assert.StartsWith("Waits in Line", Telegraph("third_line_bearer"));
+        Assert.Null(session.Error);
+    }
+
+    [Theory]
+    [InlineData("surveyor_of_the_errant_cord.seal", "Seal of the Necropolis · 12 dmg, 18 block")]
+    [InlineData("elsewhere_path.name_the_way", "Name the Way · 8 dmg, Doubt +2")]
+    public void The_guarding_and_the_empty_moves_now_do_something(string action, string label) =>
+        Assert.Equal(label, FightProbe.Game.EnemyActions.First(a => a.Id == action).Intent.Label);
 }

@@ -62,6 +62,8 @@ public static class EnemyMapper
         // The refill is the move (audit 2026-12-08: the label showed only its Block).
         // Shown until your first card of the turn picks a road (audit 2026-12-08: it read as a plain guard).
         ["contradictory_signpost.turn_in_place"] = "Turn in Place · 8 block, until your first card picks a road",
+        ["second_line_bearer.waits_in_line"] = "Waits in Line · it acts once no Bearer ahead of it stands",
+        ["third_line_bearer.waits_in_line"] = "Waits in Line · it acts once no Bearer ahead of it stands",
         ["surveyor_of_the_errant_cord.refill"] = "Refilling of the Jars · refills a broken jar, 12 block",
         // Moves whose program is written in code, so the DSL label had only their name (audit 2026-12-08).
         ["cairn_of_stray_paths.loose_stone"] = $"Loose Stones · {ActThree.StoneDamage} dmg per stone",
@@ -180,6 +182,8 @@ public static class EnemyMapper
         "buff" => IntentKind.Buff,
         "debuff" => IntentKind.Debuff,
         "mixed" => IntentKind.Special,
+        // A body that only stands by this turn (the rear Line-Bearers while one ahead stands).
+        "wait" => IntentKind.Unknown,
         var other => throw new ConversionException(where, $"unmapped intent_type '{other}'"),
     };
 }
@@ -394,6 +398,7 @@ public static class EncounterMapper
             "round" => new RoundCondition(Op(), Val()),
             "self_status" => new SelfHasStatusCondition(new StatusDefinitionId(Str(c.Status, "status")), c.MinStacks ?? 1),
             "opponent_status" => new OpponentHasStatusCondition(new StatusDefinitionId(Str(c.Status, "status")), c.MinStacks ?? 1),
+            "ally_status" => new AllyHasStatusCondition(new StatusDefinitionId(Str(c.Status, "status")), c.MinStacks ?? 1),
             "self_counter" => new SelfHasCounterCondition(new CounterId(Str(c.Counter, "counter")), Op(), Val()),
             "self_resource" => new SelfResourceCondition(new ResourceId(Str(c.Resource, "resource")), Op(), Val()),
             "opponent_cards_played" => new OpponentCardsPlayedCondition(Op(), Val(), c.LastTurn ?? true),

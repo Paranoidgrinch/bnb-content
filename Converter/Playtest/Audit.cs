@@ -33,7 +33,7 @@ public static class Audit
     public const int Rounds = 4;
     private const int Seed = 11;
     private const string QuietEnemy = "elsewhere_path";
-    private const string QuietAction = "elsewhere_path.name_the_way";   // an empty sequence: does nothing at all
+    private const string QuietAction = "second_line_bearer.waits_in_line"; // an empty sequence: does nothing at all
     private const string Striker = "filing_beetle";
     private const string StrikeAction = "filing_beetle.mandible_stamp"; // 10 damage, nothing else
     private const string Companion = "petitioners_token";

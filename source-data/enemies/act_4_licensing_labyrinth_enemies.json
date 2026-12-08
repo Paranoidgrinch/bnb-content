@@ -1477,12 +1477,17 @@
       {
         "id": "seal",
         "name": "Seal of the Necropolis",
-        "intent_type": "block",
+        "intent_type": "mixed",
         "actions": [
+          {
+            "type": "deal_damage",
+            "target": "player",
+            "amount": 12
+          },
           {
             "type": "gain_block",
             "target": "owner",
-            "amount": 24
+            "amount": 18
           }
         ]
       },

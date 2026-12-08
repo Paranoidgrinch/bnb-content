@@ -699,8 +699,20 @@
       {
         "id": "name_the_way",
         "name": "Name the Way",
-        "intent_type": "debuff",
-        "actions": []
+        "intent_type": "mixed",
+        "actions": [
+          {
+            "type": "deal_damage",
+            "target": "player",
+            "amount": 8
+          },
+          {
+            "type": "apply_status",
+            "target": "player",
+            "status": "doubt",
+            "amount": 2
+          }
+        ]
       }
     ],
     "starting_statuses": [
@@ -1225,6 +1237,24 @@
             "amount": 13
           }
         ]
+      },
+      {
+        "id": "waits_in_line",
+        "name": "Waits in Line",
+        "intent_type": "wait",
+        "special": true,
+        "actions": []
+      }
+    ],
+    "intent_rules": [
+      {
+        "condition": {
+          "kind": "ally_status",
+          "status": "line_bearer_first",
+          "min_stacks": 1
+        },
+        "action": "waits_in_line",
+        "priority": 50
       }
     ],
     "starting_statuses": [
@@ -1284,6 +1314,34 @@
             "amount": 13
           }
         ]
+      },
+      {
+        "id": "waits_in_line",
+        "name": "Waits in Line",
+        "intent_type": "wait",
+        "special": true,
+        "actions": []
+      }
+    ],
+    "intent_rules": [
+      {
+        "condition": {
+          "kind": "any_of",
+          "conditions": [
+            {
+              "kind": "ally_status",
+              "status": "line_bearer_first",
+              "min_stacks": 1
+            },
+            {
+              "kind": "ally_status",
+              "status": "line_bearer_second",
+              "min_stacks": 1
+            }
+          ]
+        },
+        "action": "waits_in_line",
+        "priority": 50
       }
     ],
     "starting_statuses": [
