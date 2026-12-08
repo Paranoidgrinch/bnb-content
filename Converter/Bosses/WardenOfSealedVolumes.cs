@@ -122,7 +122,7 @@ public static class WardenOfSealedVolumes
                 Self, TakenCounter, new ConstantExpression<TurnStartedTriggeredEffectContext>(0), relative: false));
         return Rule(TheWardenId, "The Warden of Sealed Volumes",
             "Each turn it seals a card from your hand (3 at most). Deal it 20 damage in one turn to free them all.",
-            [Watch("DamageTaken", blow), Watch("TurnStarted", turn)]);
+            [Watch("DamageTaken", blow), Watch("TurnStarted", turn)]) with { ShownCounter = TakenCounter.value };
     }
 
     // How many it holds, on its badge, and what that is worth to its attacks.

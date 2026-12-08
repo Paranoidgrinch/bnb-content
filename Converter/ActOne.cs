@@ -50,7 +50,7 @@ public static class ActOne
     public static IEnumerable<StatusData> Statuses() =>
     [
         Rule(LoopholeId, "Loophole",
-            "Your first Deed each turn that costs Energy costs 1 more. Pay it and its next Block lapses; play no Deed "
+            "Your first Deed each turn that costs Energy costs 1 more. Pay it and the Imp's next Block does nothing; play no Deed "
             + "at all and it gains 1 Strength."),
         Rule(FilingFeeId, "Filing Fee",
             "The Imp's Loophole: your next Deed that costs Energy costs 1 more this turn.",
@@ -59,7 +59,7 @@ public static class ActOne
                 new PassiveModifierData(PassiveModifierPipeline.CardCost, PassiveModifierOperation.AddFlat, 1,
                     RestrictDamageKind: null, RestrictSourceCardTag: CardAuthoring.DeedTag),
             ]),
-        Rule(WaiverId, "Waiver", "The fee was paid: its next Block lapses."),
+        Rule(WaiverId, "Waiver", "The fee was paid: the Imp's next Block does nothing."),
 
         Rule(SpiltSandId, "Spilt Sand", "The sand ran out: its next Turn the Glass falls empty.",
             [On("TurnEnded", E<TurnEndedTriggeredEffectContext>.Remove(E<TurnEndedTriggeredEffectContext>.Self, SpiltSandId))]),
@@ -72,8 +72,8 @@ public static class ActOne
             ]),
 
         Rule(RedTapeId, "Red Tape",
-            "Each turn it wraps a card in your hand: that card costs 1 more. Play a Working to cut it free and take 1 "
-            + "of its Strength."),
+            "Each turn it wraps the first card in your hand that costs Energy: it costs 1 more this turn. Play any Working "
+            + "while it is wrapped to cut it free; the Golem loses 1 Strength."),
 
         Rule(WaitingOrderId, "The Waiting Order",
             "Each turn it calls an Energy cost. Lead with a card of that cost and it costs 0; lead with any other card "

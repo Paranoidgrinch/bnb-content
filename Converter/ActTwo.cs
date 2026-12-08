@@ -755,7 +755,7 @@ public static class ActTwo
             "The alphabet listens for a price you pay twice in a row.",
             [new StatusTriggerData("CardPlayed", JsonSerializer.SerializeToElement(
                 watch, CombatJson.CreateOptions<CardPlayedTriggeredEffectContext>()),
-                StatusTriggerScope.Anywhere)]);
+                StatusTriggerScope.Anywhere)]) with { ShownCounter = LearnedCostCounter.value };
     }
 
     public const string LearnedBiteId = "learned_bite";

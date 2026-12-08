@@ -305,7 +305,7 @@ public static partial class ActFour
     {
         var left = new CombatantDefensivePoolExpression<TurnEndedTriggeredEffectContext>(Applicant, StandardCombatIds.BlockDefensivePool);
         return Face(DryingRuleId, "Drying of the Body",
-            "At the end of its turn the Block you still have dries into its own: it gains that much Block.",
+            "At the end of its turn it gains as much Block as you still have.",
             triggers:
             [
                 On("TurnEnded", new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(Above(left, 0),

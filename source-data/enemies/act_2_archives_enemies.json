@@ -1543,18 +1543,6 @@
         ]
       },
       {
-        "id": "suspend_the_account",
-        "name": "Suspend the Account",
-        "intent_type": "block",
-        "actions": [
-          {
-            "type": "gain_block",
-            "target": "owner",
-            "amount": 18
-          }
-        ]
-      },
-      {
         "id": "account_of_obligation",
         "name": "Account of Obligation",
         "intent_type": "attack",
@@ -1563,6 +1551,18 @@
             "type": "deal_damage",
             "target": "player",
             "amount": 20
+          }
+        ]
+      },
+      {
+        "id": "suspend_the_account",
+        "name": "Suspend the Account",
+        "intent_type": "block",
+        "actions": [
+          {
+            "type": "gain_block",
+            "target": "owner",
+            "amount": 18
           }
         ]
       },

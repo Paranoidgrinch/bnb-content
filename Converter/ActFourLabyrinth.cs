@@ -240,7 +240,9 @@ public static partial class ActFour
             new ForEachTargetEffectNode<TurnEndedTriggeredEffectContext>(WeighingBodies,
                 new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(balanced, trueTurn, @else: crookedTurn)));
 
-        return Face(ScaleProcedureId, "Weighed",
+        // "On the Scales", not "Weighed" (audit 2026-12-08): the Doors of the Cut's measure is called Weighed, and the
+        // two could sit on the hero side by side meaning different things.
+        return Face(ScaleProcedureId, "On the Scales",
             "At the end of your turn each Scale counts your Deeds and Workings. Equal: a Feather. Otherwise: 1 Burdened.",
             triggers:
             [

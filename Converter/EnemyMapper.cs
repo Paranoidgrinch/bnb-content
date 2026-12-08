@@ -59,6 +59,21 @@ public static class EnemyMapper
     private static readonly Dictionary<string, string> LabelOverrides = new(StringComparer.Ordinal)
     {
         ["ant_queen_of_the_proper_line.count_the_proper_order"] = "Count the Proper Order · 12 dmg +4 per standing Bearer",
+        // The refill is the move (audit 2026-12-08: the label showed only its Block).
+        // Shown until your first card of the turn picks a road (audit 2026-12-08: it read as a plain guard).
+        ["contradictory_signpost.turn_in_place"] = "Turn in Place · 8 block, until your first card picks a road",
+        ["surveyor_of_the_errant_cord.refill"] = "Refilling of the Jars · refills a broken jar, 12 block",
+        // Moves whose program is written in code, so the DSL label had only their name (audit 2026-12-08).
+        ["cairn_of_stray_paths.loose_stone"] = $"Loose Stones · {ActThree.StoneDamage} dmg per stone",
+        // The source sheet's numbers, where the program is written in code with others (audit 2026-12-08: the telegraph
+        // promised 8 and the Fish struck for 12; the first Bearer, with nobody ahead of it, never bites for 13).
+        ["streamside_oath_fish.current_strike"] = "Current Strike · 12 dmg",
+        ["first_line_bearer.bite_out_of_order"] = "Bite Out of Order · 9 dmg",
+        ["whispering_catalogue_boss.read_you_back"] =
+            "Read You Back · 3 dmg per Deed you played, 4 block per Working; nothing played: 10 dmg",
+        ["grandmother_web.hospitality_has_its_price"] = "Hospitality Has Its Price · spins 2 threads",
+        ["ant_queen_of_the_proper_line.replace_the_fallen"] = "Replace the Fallen · a fallen Bearer rises",
+        ["living_charter.judicial_review"] = "Judicial Review · 6 dmg, then you uphold the Article or strike it down",
     };
 
     // The telegraph: the intent name plus a plain-language summary of what it DOES, so the player can
@@ -268,53 +283,71 @@ public static class EncounterMapper
     private static IReadOnlyList<EnemyIntentRule>? WithPaperworkGrace(
         string enemyId, BabEnemy enemy, IReadOnlyList<EnemyIntentRule>? rules)
     {
+        var grace = GracePicks(enemy).Select(pick => new EnemyIntentRule(
+            new RoundCondition(ComparisonOperator.Equal, pick.Round),
+            new EnemyActionDefinitionId(EnemyMapper.ActionId(enemyId, pick.Instead.Id)),
+            GracePriority)).ToList();
+        return grace.Count == 0 ? rules : [.. rules ?? [], .. grace];
+    }
+
+    // What each early round plays instead of a cycled move that files Paperwork: the next move of the cycle that
+    // does not. Two exceptions play the same move without the Paperwork (GraceVariants) instead:
+    // · every move files Paperwork, so there is no other to borrow;
+    // · the move borrowed only blocks and is the one the cycle plays next round anyway — it would guard two turns
+    //   running and do nothing else (user, 2026-12-08: the Wax Notary, the Living Certificate and the Middle
+    //   Appellate Step opened Block, Block).
+    private static IReadOnlyList<(int Round, BabIntent Instead)> GracePicks(BabEnemy enemy)
+    {
         var cycle = enemy.Intents.Where(i => i.Special != true).ToList();
+        var picks = new List<(int, BabIntent)>();
         if (cycle.Count == 0)
-            return rules;
-        var grace = new List<EnemyIntentRule>();
+            return picks;
         for (var round = 1; round <= PaperworkGraceRounds; round++)
         {
             var at = (round - 1) % cycle.Count;
             if (!FilesPaperworkOnThePlayer(cycle[at]))
                 continue;
+            var variant = WithoutPaperwork(enemy, cycle[at]);
             var instead = Enumerable.Range(1, cycle.Count - 1)
                 .Select(step => cycle[(at + step) % cycle.Count])
-                .FirstOrDefault(intent => !FilesPaperworkOnThePlayer(intent))
-                // Every move files Paperwork: the same move without it (GraceVariants).
-                ?? GraceVariants(enemy).FirstOrDefault(variant => variant.Id == GraceId(cycle[at].Id));
-            if (instead is null)
-                continue;
-            grace.Add(new EnemyIntentRule(
-                new RoundCondition(ComparisonOperator.Equal, round),
-                new EnemyActionDefinitionId(EnemyMapper.ActionId(enemyId, instead.Id)),
-                GracePriority));
+                .FirstOrDefault(intent => !FilesPaperworkOnThePlayer(intent));
+            if (instead is not null && variant is not null && OnlyBlocks(enemy, instead)
+                && instead.Id == cycle[round % cycle.Count].Id)
+                instead = variant;
+            instead ??= variant;
+            if (instead is not null)
+                picks.Add((round, instead));
         }
-        return grace.Count == 0 ? rules : [.. rules ?? [], .. grace];
+        return picks;
     }
 
-    // For an enemy whose every cycled move files Paperwork on the player, each such move once more, without the
-    // Paperwork — Special, so only the grace rule ever plays it. A move that is nothing but Paperwork has no
-    // stand-in and keeps its cycle.
-    public static IEnumerable<BabIntent> GraceVariants(BabEnemy enemy)
+    // The Paperwork-free stand-ins the early rounds play — Special, so only the grace rule ever plays them. A move
+    // that is nothing but Paperwork has no stand-in.
+    public static IEnumerable<BabIntent> GraceVariants(BabEnemy enemy) =>
+        GracePicks(enemy).Select(pick => pick.Instead).Where(intent => intent.Id.EndsWith(GraceSuffix, StringComparison.Ordinal))
+            .DistinctBy(intent => intent.Id);
+
+    private static BabIntent? WithoutPaperwork(BabEnemy enemy, BabIntent intent)
     {
-        var cycle = enemy.Intents.Where(i => i.Special != true).ToList();
-        if (cycle.Count == 0 || !cycle.All(FilesPaperworkOnThePlayer))
-            yield break;
-        foreach (var intent in cycle.Take(PaperworkGraceRounds))
-        {
-            if (intent.Damage is not null || RawIntentPrograms.For(enemy.Id, intent.Id) is not null)
-                continue;
-            static List<BabEffect>? Without(IReadOnlyList<BabEffect>? effects) =>
-                effects?.Where(e => !(e.Status == Cards.Keywords.Paperwork && e.Target == "player")).ToList();
-            var effects = Without(intent.Effects);
-            var actions = Without(intent.Actions);
-            if ((effects ?? actions ?? []).Count == 0)
-                continue;
-            yield return intent with { Id = GraceId(intent.Id), Effects = effects, Actions = actions, Special = true };
-        }
+        if (intent.Damage is not null || RawIntentPrograms.For(enemy.Id, intent.Id) is not null)
+            return null;
+        static List<BabEffect>? Without(IReadOnlyList<BabEffect>? effects) =>
+            effects?.Where(e => !(e.Status == Cards.Keywords.Paperwork && e.Target == "player")).ToList();
+        var effects = Without(intent.Effects);
+        var actions = Without(intent.Actions);
+        return (effects ?? actions ?? []).Count == 0
+            ? null
+            : intent with { Id = GraceId(intent.Id), Effects = effects, Actions = actions, Special = true };
     }
 
-    private static string GraceId(string intentId) => $"{intentId}__early";
+    private static bool OnlyBlocks(BabEnemy enemy, BabIntent intent) =>
+        intent.Damage is null && RawIntentPrograms.For(enemy.Id, intent.Id) is null
+        && (intent.Effects ?? []).Concat(intent.Actions ?? []).ToList() is { Count: > 0 } all
+        && all.All(effect => effect.Type == "gain_block");
+
+    private const string GraceSuffix = "__early";
+
+    private static string GraceId(string intentId) => intentId + GraceSuffix;
 
     public static bool FilesPaperworkOnThePlayer(BabIntent intent) =>
         (intent.Effects ?? []).Concat(intent.Actions ?? []).Any(effect =>

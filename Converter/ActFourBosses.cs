@@ -435,9 +435,9 @@ public static partial class ActFour
                 FromHalf(HeartRemembersId),
             ]);
         yield return Face(TowardHeartId, "Toward the Heart",
-            "The scale leans to the heart. At the end of your turn the crocodile is owed 6 per step.", stacks: true);
+            "Steps the scale leans to the heart. At the end of your turn each becomes 6 damage he bites you for at the start of his turn.", stacks: true);
         yield return Face(TowardFeatherId, "Toward the Feather",
-            "The scale leans to the feather. At the end of your turn he is owed 8 Block per step.", stacks: true);
+            "Steps the scale leans to the feather. At the end of your turn each becomes 8 Block he gains at the end of his turn.", stacks: true);
         yield return Face(CrocodileWaitsId, "The Crocodile Waits", "At the start of his turn the crocodile bites you for this much.", stacks: true);
         yield return Face(FeatherPanRestsId, "The Feather Pan Rests", "At the end of his turn he gains this much Block.", stacks: true);
         yield return Face(HeartRemembersId, "The Heart Weighs Double", "From half his health every card moves the scale 2 steps.");
@@ -532,7 +532,7 @@ public static partial class ActFour
             triggers: [On("TurnStarted", offer), FromHalf(SeventhYearId)]);
         yield return Face(GrainId, "Grain", "Grain in her stores. At 7 her next action is the Harvest: 49.", stacks: true);
         yield return Face(SeventhYearId, "The Seventh Year",
-            "From half her health her Bounty is 7 HP for 7 cards, and each one is 2 Grain.");
+            "From half her health Her Bounty draws 7 cards instead of 4, gives no Energy, and she stores 2 Grain.");
     }
 
     private static IEnumerable<CardData> RenenutetCards()

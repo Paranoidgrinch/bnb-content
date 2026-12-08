@@ -163,7 +163,7 @@ public static partial class ActThree
                 AtYourTurnsEnd(Frog, swallow),
                 On("TurnStarted", fresh),
                 On("DamageTaken", beaten),
-            ]);
+            ]) with { ShownCounter = FrogBruiseCounter.value };
     }
 
     private static EffectProgram<EnemyActionContext>? FrogIntent(string enemyId, string intentId) => null;

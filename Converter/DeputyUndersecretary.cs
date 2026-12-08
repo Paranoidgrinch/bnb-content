@@ -83,7 +83,7 @@ public static class DeputyUndersecretary
             PerformanceBacklog, FileComplaintId, Resolved: null),
 
         new("matter_response", "Matter: Notice of Missing Response",
-            "Play at least one Attack and one Form this turn.",
+            "Play at least one Deed and one Working this turn.",
             PerformanceBacklog, FileComplaintId,
             () => new AndExpression<TurnEndedTriggeredEffectContext>(
                 new ComparisonExpression<TurnEndedTriggeredEffectContext>(
@@ -93,7 +93,9 @@ public static class DeputyUndersecretary
                     new ConstantExpression<TurnEndedTriggeredEffectContext>(1)),
                 new ComparisonExpression<TurnEndedTriggeredEffectContext>(
                     new CardsPlayedThisTurnWithTagExpression<TurnEndedTriggeredEffectContext>(
-                        CombatantTargetSelectors.Source, new TagId("form")),
+                        // A Working (audit 2026-12-08): "form" was the old name of the type, and no card of any
+                        // hero carries it any more — the Matter could only be met by the Deputy's own Request card.
+                        CombatantTargetSelectors.Source, new TagId(Cards.CardAuthoring.WorkingTag)),
                     ComparisonOperator.GreaterOrEqual,
                     new ConstantExpression<TurnEndedTriggeredEffectContext>(1)))),
     ];
@@ -107,7 +109,8 @@ public static class DeputyUndersecretary
             "The Desk is open: new Matters arrive each turn."),
         PassiveStatuses.NamedMarker(DeskFullId, "The Desk Is Full",
             "The Deputy's next action declares the matter urgent."),
-        PassiveStatuses.NamedMarker(ExecutiveId, "Executive Disposition", "Phase II."),
+        PassiveStatuses.NamedMarker(ExecutiveId, "Executive Disposition",
+            "Phase II: the Desk is full and the Deputy takes over. Your Backlog has become its Executive Files, and it acts on them."),
         PassiveStatuses.NamedMarker(FilingNotedId, "Filing Noted",
             "The Desk has already noted a filing this turn."),
         Stacked(FileComplaintId, "Executive Files",

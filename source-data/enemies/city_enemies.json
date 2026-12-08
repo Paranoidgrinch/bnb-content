@@ -2001,6 +2001,10 @@
     "starting_statuses": [
       {
         "status": "appointment_due_first"
+      },
+      {
+        "status": "due_in",
+        "stacks": 2
       }
     ],
     "tags": [
@@ -2069,6 +2073,10 @@
     "starting_statuses": [
       {
         "status": "appointment_due_second"
+      },
+      {
+        "status": "due_in",
+        "stacks": 3
       }
     ],
     "tags": [
@@ -2137,6 +2145,10 @@
     "starting_statuses": [
       {
         "status": "appointment_due_final"
+      },
+      {
+        "status": "due_in",
+        "stacks": 4
       }
     ],
     "tags": [

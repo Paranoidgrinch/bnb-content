@@ -62,16 +62,17 @@ public static class PassiveStatuses
         // record of what got through each round, which several cards ask about and which therefore has to be
         // kept whether or not the player is wearing anything else.
         Marker(StolenSandId, "Stolen Sand",
-            "Each time Fatigue costs you Energy it banks a grain (max 3); every grain makes Turn the Glass hit harder, as its "
-            + "intent shows. "
+            "Each time Fatigue costs you Energy it banks a grain (shown here, at most 3); every grain makes "
+            + "Turn the Glass hit harder, as its intent shows. "
             + "End your turn with 2 or more Energy unspent and the sand runs out: the grains are lost and its next "
-            + "Turn the Glass falls empty."),
+            + "Turn the Glass falls empty.") with { ShownCounter = StolenSandCounter.value },
         StolenMinute(),
         CorrectAgainstTheEvidence(),
         .. CardTypes.Select(Correction),
         Marker(YourNumberCameUpId, "Your Number Came Up",
             "Whenever a Panic stack on you wears off, the Wisp takes 4 damage."),
         .. Appointments.Select(a => AppointmentDue(a.StatusId, a.Name, a.Description, a.Due, a.Expiry)),
+        Counted(DueInId, "Due In", "Turns until this appointment comes due: when it runs out, it hits you."),
         OfficeHours(),
         Counted(WindowClosedId, "Window Closed",
             "The office is shut. It opens after this many of its own turns. Damage dealt now is banked."),
@@ -532,6 +533,14 @@ public static class PassiveStatuses
 
     private static CounterId AppointmentStartedCounter => new("appointment_started");
 
+    // THE COUNTDOWN ON SHOW (audit 2026-12-08: "counters are not visible"): the countdown is a counter, which no
+    // chip shows, so "Due In" mirrors it as stacks — set from the starting statuses, and re-read at the end of each
+    // of the body's turns, after the tick and after any move that steps it (Move Up the Date).
+    public const string DueInId = "due_in";
+
+    private static IEffectNode<TContext> ShowDue<TContext>() where TContext : class =>
+        ShowCounter<TContext>(DueInId, AppointmentDueCounter);
+
     public static readonly (string StatusId, string Name, string Description, int Due,
         Func<IEffectNode<TurnEndedTriggeredEffectContext>> Expiry)[]
         Appointments =
@@ -574,7 +583,8 @@ public static class PassiveStatuses
 
         // One step per own turn end. The "is it due NOW" test compares against 1 rather than reading the
         // counter it is about to write — within one program a node cannot see an earlier node's write.
-        var program = new EffectProgram<TurnEndedTriggeredEffectContext>(
+        var program = new EffectProgram<TurnEndedTriggeredEffectContext>(new CausalSequenceEffectNode<TurnEndedTriggeredEffectContext>(
+        [
             new ConditionalEffectNode<TurnEndedTriggeredEffectContext>(
                 new ComparisonExpression<TurnEndedTriggeredEffectContext>(
                     remaining, ComparisonOperator.Equal, new ConstantExpression<TurnEndedTriggeredEffectContext>(1)),
@@ -591,7 +601,9 @@ public static class PassiveStatuses
                         remaining, ComparisonOperator.Greater, new ConstantExpression<TurnEndedTriggeredEffectContext>(1)),
                     new SetCombatantCounterNode<TurnEndedTriggeredEffectContext>(
                         self, AppointmentDueCounter,
-                        new ConstantExpression<TurnEndedTriggeredEffectContext>(-1), relative: true))));
+                        new ConstantExpression<TurnEndedTriggeredEffectContext>(-1), relative: true))),
+            ShowDue<TurnEndedTriggeredEffectContext>(),
+        ]));
 
         // The countdown is ARMED at the body's first turn start: starting statuses cannot carry a counter
         // value, and "it is 0" cannot mean both "not started yet" and "already expired" — a separate started
@@ -917,6 +929,8 @@ public static class PassiveStatuses
         return new StatusData
         {
             Id = GatehouseId,
+            // The damage of this turn so far is the badge's number (audit 2026-12-08: the tally was invisible).
+            ShownCounter = GatePressureCounter.value,
             NameKey = "The Gatehouse",
             DescriptionKey = "The portcullis answers how hard you hit in a single turn: enough forces it up the moment the threshold "
 + "is crossed, and a turn that falls short lets it grind back down.",
@@ -984,10 +998,20 @@ public static class PassiveStatuses
                 new SetCombatantCounterNode<TurnStartedTriggeredEffectContext>(
                     CombatantTargetSelectors.Source, QueuePositionCounter, cappedIncrement, relative: false)));
 
+        // The position is the badge's number (audit 2026-12-08: it was a counter nobody could see).
         return Passive(QueueAdvancesId, "The Queue Advances",
-            "Each turn you play 3+ cards, the line moves up; at 3 it hits for 12.",
-            "TurnStarted", program);
+            "Each turn you play 3+ cards, the line moves up 1 (shown here). At 3 it hits you for 12 and starts again.",
+            "TurnStarted", program) with { ShownCounter = QueuePositionCounter.value };
     }
+
+    // A counter no chip shows, mirrored as the stacks of one that does (0 takes the chip away).
+    private static IEffectNode<TContext> ShowCounter<TContext>(string statusId, CounterId counter) where TContext : class =>
+        new CausalSequenceEffectNode<TContext>(
+        [
+            new RemoveStatusNode<TContext>(CombatantTargetSelectors.Source, new StatusDefinitionId(statusId)),
+            new ApplyStatusNode<TContext>(CombatantTargetSelectors.Source, new StatusDefinitionId(statusId),
+                new CombatantCounterExpression<TContext>(CombatantTargetSelectors.Source, counter)),
+        ]);
 
     // "Paper Seals Wax" (Wax Notary): the first debuff that lands on the Notary each player turn gives it 5 Block
     // (until 2026-11-01 only Paperwork did, read off a remembered high-water mark; user: any debuff). Applied or
@@ -1092,8 +1116,10 @@ public static class PassiveStatuses
         return new StatusData
         {
             Id = OneRemainingSealId,
+            ShownCounter = SealDamageThisTurnCounter.value,
             NameKey = "One Remaining Seal",
-            DescriptionKey = "While sealed, your first hit each turn deals 4 less. Deal 18 in one turn to break the seal.",
+            DescriptionKey = "While sealed, your first hit each turn deals 4 less. Deal 18 in one turn (shown here) "
+                + "to break the seal.",
             Polarity = StatusPolarity.Buff,
             StackingBehavior = StatusStackingBehavior.MergeWithExistingInstance,
             UsesStacks = true,
