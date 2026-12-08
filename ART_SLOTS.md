@@ -651,8 +651,8 @@ cards a boss or a door hands over are never offered and have no act.
 | `sealed_mantle` | Sealed Mantle | working | uncommon | Gain 8 Block. If enemies attack this turn and nothing gets through, gain 3 Ward Wax. |
 | `standing_stones` | Standing Stones | working | rare | Your Block does not expire at the start of your next 2 turns. Exhaust. |
 | `stay_of_proceedings` | Recess | working | rare | An enemy's next action does nothing. Exhaust. |
-| `tallow_reserve` | Tallow Reserve | working | uncommon | Needs 6 Block. Lose 6 Block. Gain 6 Ward Wax. Exhaust. |
-| `wax_reliquary` | Wax Reliquary | working | uncommon | Gain 5 Ward Wax. Until your next turn, Ward Wax does not decay faster. |
+| `tallow_reserve` | Tallow Reserve | working | uncommon | If you have 6 Block: lose 6 Block, gain 6 Ward Wax. Exhaust. |
+| `wax_reliquary` | Wax Reliquary | working | uncommon | Gain 5 Ward Wax. Until your next turn, Ward Wax loses only 1 stack, even if an attack gets through. |
 | `waxen_surety` | Waxen Surety | working | common | Gain 7 Ward Wax. |
 
 ### General — Damage — 10
@@ -663,8 +663,8 @@ cards a boss or a door hands over are never offered and have no act.
 | `blacklisted` | Blunt Instrument | deed | uncommon | Discard a card. Deal 18 damage. |
 | `dawn_summons` | Dawn Summons | deed | rare | Deal 16 damage. +10 if it is your first card this turn. |
 | `hailstones` | Hailstones | deed | common | Deal 4 damage to ALL enemies twice. |
-| `midnight_toll` | Midnight Toll | deed | uncommon | Deal 5 damage for each card you played this turn. Count at most 6. |
-| `poppet_pin` | Poppet Pin | deed | common | Deal 4 damage. If you have played 2 or more cards this turn, deal 4 more. |
+| `midnight_toll` | Midnight Toll | deed | uncommon | Deal 5 damage for each card you played this turn, this one included. Count at most 6. |
+| `poppet_pin` | Poppet Pin | deed | common | Deal 4 damage. If you have played 2 or more other cards this turn, deal 4 more. |
 | `tallow_judgment` | Tallow Judgment | deed | uncommon | Spend up to 6 Ward Wax. Deal 10 damage, +5 per Wax. |
 | `third_and_final_writ` | Final Writ | deed | rare | Retain. Deal 12 damage. If the enemy has Doubt and Liable, deal it twice. |
 | `thrown_inkpot` | Thrown Inkpot | deed | common | Deal 8 damage. Apply 1 Doubt. |
@@ -677,7 +677,7 @@ cards a boss or a door hands over are never offered and have no act.
 | `ashen_effigy` | Ashen Effigy | deed | uncommon | Costs 1 less for each 2 cards in your Exhausted pile. Deal 18 damage. |
 | `bone_meal` | Bone Meal | working | common | Exhaust up to 2 cards from your discard pile. Gain 5 Block for each. |
 | `cold_hearth` | Cold Hearth | working | common | Gain 6 Block, plus 3 for each card in your Exhausted pile. Count at most 8. |
-| `corpse_candle` | Corpse Candle | deed | uncommon | Deal 5 damage. Exhaust. Whenever you Exhaust another card while this is Exhausted, return it to your hand. |
+| `corpse_candle` | Corpse Candle | deed | uncommon | Deal 5 damage. Exhaust. Whenever you Exhaust another card while this is Exhausted, return this to your hand. |
 | `last_ember` | Last Ember | working | rare | Play the card you Exhausted most recently again, for free. Exhaust. |
 | `raked_from_the_ashes` | From the Ashes | working | uncommon | Put a card from your Exhausted pile into your hand. It Exhausts when played. Exhaust. |
 | `read_by_firelight` | Read by Firelight | working | uncommon | Exhaust the top 2 cards of your draw pile. You may play them this turn. |
@@ -984,7 +984,7 @@ cards a boss or a door hands over are never offered and have no act.
 | `lt_drum_major` | Drum Major | working | rare | Gain 6 Block and draw 1 card. The first Order you keep before your next turn gives 1 Energy. |
 | `lt_field_pardon` | Field Pardon | working | rare | Gain 10 Block. Every Order and Challenge you have out is kept now. Exhaust. |
 | `lt_first_orders` | First Orders | working | starter | Gain 4 Block. Order: play a Deed later this turn. Success: 1 Authority. |
-| `lt_flank` | Flank | deed | uncommon | Deal 10 damage. You may spend 1 Authority to deal 8 damage to another enemy. |
+| `lt_flank` | Flank | deed | uncommon | Deal 10 damage. You may spend 1 Authority to deal 8 damage to a random other enemy. |
 | `lt_forced_march` | Forced March | working | rare | Gain 3 Strength and 1 Open Guard. At the end of this turn, lose up to 3 of the Strength you still have. |
 | `lt_front_rank` | Front Rank | deed | uncommon | Deal 11 damage, 7 more if you have Open Guard. Then gain 1 Open Guard. |
 | `lt_full_tilt` | Full Tilt | deed | rare | Deal 9 damage. You may spend 1 or 2 more Energy: for each, deal 9 damage again and gain 1 Open Guard. |
@@ -1032,7 +1032,7 @@ cards a boss or a door hands over are never offered and have no act.
 | `lt_splintered_shield` | Splintered Shield | working | rare | Gain 14 Block. You may lose all your Block to gain 1 Strength, 1 Authority and 2 Open Guard. |
 | `lt_split_lip` | Split Lip | deed | common | Deal 9 damage. If this kills the target, draw 1 card; otherwise gain 1 Open Guard. |
 | `lt_stand_down` | Stand Down | working | uncommon | Gain 4 Block. You may spend 1 Authority to withdraw your Challenge and draw 3 cards. |
-| `lt_succession` | Succession | rite | rare | Gain 1 Strength and 5 Block. Once each turn, when you keep a Challenge, Challenge another enemy: hit it with a Deed before it acts (1 Authority, 1 Strength). If there is none, draw 1 more card next turn. |
+| `lt_succession` | Succession | rite | rare | Gain 1 Strength and 5 Block. Once each turn, when you keep a Challenge, Challenge the first other enemy: hit it with a Deed before it acts (1 Authority, 1 Strength). If there is none, draw 1 more card next turn. |
 | `lt_testimony` | Testimony | working | uncommon | Gain 6 Block. Challenge: keep an Order before it acts. Success: 1 Authority, 1 Strength and draw 1 card. |
 | `lt_ultimatum` | Ultimatum | deed | uncommon | Deal 8 damage. You may spend 2 Authority to apply 2 Doubt. |
 | `lt_under_the_colours` | Under the Colours | rite | uncommon | The first time each turn you keep an Order, gain 1 Strength. |
